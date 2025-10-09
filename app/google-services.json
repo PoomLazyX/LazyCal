@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "601888771455",
+    "project_id": "lazycal-database-e2018",
+    "storage_bucket": "lazycal-database-e2018.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:601888771455:android:f9550dae5d647e0239de4a",
+        "android_client_info": {
+          "package_name": "com.example.lazycal_backend"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDWFyTD2LvixeCslJkjkv2iPjuv-GHqH5E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
