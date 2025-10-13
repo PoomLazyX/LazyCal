@@ -43,6 +43,9 @@ class MainActivity : AppCompatActivity() {
         btnLogin.setOnClickListener { login() }
         btnForgot.setOnClickListener { sendReset() }
         btnSignOut.setOnClickListener { signOut() }
+
+
+
     }
 
     private fun signUp() {
