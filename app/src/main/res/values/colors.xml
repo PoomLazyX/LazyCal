@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="white">#FFFFFF</color>
+    <color name="brandGreen">#2EAF6F</color>
+    <color name="textPrimary">#222222</color>
+    <color name="textSecondary">#6B6B6B</color>
+    <color name="textTertiary">#9E9E9E</color>
+    <color name="dotInactive">#D6E8DE</color>
+    <color name="dotActive">#2EAF6F</color>
 </resources>
