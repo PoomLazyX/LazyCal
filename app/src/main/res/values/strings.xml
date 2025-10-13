@@ -1,3 +1,9 @@
 <resources>
-    <string name="app_name">LazyCal_Backend</string>
+    <string name="app_name">Lazy Cal</string>
+    <string name="welcome_to">Welcome to</string>
+    <string name="app_name_lc">Lazy Cal</string>
+    <string name="onboard_subtitle">Discover the impact of your\nfood and fitness</string>
+    <string name="sign_up_free">Sign Up For Free</string>
+    <string name="log_in">Log In</string>
+    <string name="footer_tagline">Track calories, stay healthy</string>
 </resources>

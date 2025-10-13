@@ -5,5 +5,14 @@
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
     </style>
 
-    <style name="Theme.LazyCal" parent="Base.Theme.LazyCal" />
+    <style name="Theme.LazyCal" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- App primary branding color -->
+        <item name="colorPrimary">@color/white</item>
+
+        <!-- Status bar (top system bar) color -->
+        <item name="android:statusBarColor">@color/brandGreen</item>
+
+        <!-- Make icons/text in the status bar dark or light -->
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
 </resources>
