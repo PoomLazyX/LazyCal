@@ -32,6 +32,15 @@
             android:exported="false">
         </activity>
 
+        <activity android:name=".ForgotPWActivity"
+            android:exported="false">
+        </activity>
+
+        <activity
+            android:name=".CheckEmailPWActivity"
+            android:exported="false" >
+        </activity>
+
 <!--        <activity-->
 <!--            android:name=".MainActivity"-->
 <!--            android:exported="false">-->

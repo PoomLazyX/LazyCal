@@ -50,8 +50,7 @@
             android:layout_height="wrap_content"
             android:hint="Enter your email"
             android:inputType="textEmailAddress"
-            android:background="@drawable/edt_box"
-            android:layout_marginTop="4dp" />
+            android:background="@drawable/edt_box" />
 
         <!-- Password -->
         <TextView
@@ -64,25 +63,26 @@
         <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
+
             <EditText
                 android:id="@+id/etPassword"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@drawable/edt_box"
                 android:hint="Enter your password"
                 android:inputType="textPassword"
-                android:background="@drawable/edt_box"
-                android:paddingEnd="48dp"
+                android:drawableEnd="@drawable/ic_visibility_off"
+                android:drawablePadding="8dp"
                 android:paddingStart="12dp"
-                android:layout_centerVertical="true"/>
+                android:paddingEnd="12dp" />
 
-            <ImageView
-                android:id="@+id/ivTogglePassword"
-                android:layout_width="32dp"
-                android:layout_height="wrap_content"
-                android:layout_alignParentEnd="true"
-                android:layout_centerVertical="true"
-                android:padding="8dp"
-                android:src="@drawable/ic_visibility_off"/>
+<!--            <ImageView-->
+<!--                android:id="@+id/ivTogglePassword"-->
+<!--                android:layout_width="wrap_content"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:layout_alignParentEnd="true"-->
+<!--                android:padding="8dp"-->
+<!--                android:src="@drawable/ic_visibility_off"/>-->
         </RelativeLayout>
 
         <TextView
@@ -93,6 +93,9 @@
             android:textSize="12sp"
             android:textColor="@android:color/darker_gray"
             android:layout_gravity="end"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
             android:layout_marginTop="4dp"/>
     </LinearLayout>
 
