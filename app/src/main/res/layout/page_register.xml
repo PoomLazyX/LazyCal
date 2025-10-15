@@ -33,7 +33,7 @@
 
         <!-- Name -->
         <EditText
-            android:id="@+id/etName"
+            android:id="@+id/etname"
             android:background="@drawable/edt_box"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -173,7 +173,7 @@
             android:layout_height="48dp"
             android:text="Sign Up"
             android:background="@drawable/bt_corner"
-            android:textColor="#FFFFFF"
+            android:textColor="#121212"
             android:layout_marginTop="20dp"/>
         <ProgressBar
             android:id="@+id/progress"

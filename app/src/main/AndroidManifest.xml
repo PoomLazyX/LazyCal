@@ -12,6 +12,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.LazyCal">
 
+
         <activity
             android:name=".OnboardingActivity"
             android:exported="true"
@@ -39,6 +40,16 @@
         <activity
             android:name=".CheckEmailPWActivity"
             android:exported="false" >
+        </activity>
+
+        <activity
+            android:name=".HomeActivity"
+            android:exported="false" >
+        </activity>
+
+        <activity
+            android:name=".SpecifyActivity"
+            android:exported="false">
         </activity>
 
 <!--        <activity-->

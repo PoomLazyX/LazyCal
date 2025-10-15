@@ -6,4 +6,12 @@
     <string name="sign_up_free">Sign Up For Free</string>
     <string name="log_in">Log In</string>
     <string name="footer_tagline">Track calories, stay healthy</string>
+
+    <string-array name="blood_types">
+        <item>no select</item>
+        <item>A</item>
+        <item>B</item>
+        <item>AB</item>
+        <item>O</item>
+    </string-array>
 </resources>

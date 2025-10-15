@@ -6,13 +6,16 @@
     </style>
 
     <style name="Theme.LazyCal" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- App primary branding color -->
-        <item name="colorPrimary">@color/white</item>
+        <!-- ของเดิม -->
+<!--        <item name="colorPrimary">@color/white</item>-->
+<!--        <item name="android:statusBarColor">@color/brandGreen</item>-->
+<!--        <item name="android:windowLightStatusBar">true</item>-->
 
-        <!-- Status bar (top system bar) color -->
-        <item name="android:statusBarColor">@color/brandGreen</item>
-
-        <!-- Make icons/text in the status bar dark or light -->
-        <item name="android:windowLightStatusBar">true</item>
+        <!-- ✅ ใช้กับ DatePicker: สีวันถูกเลือก -->
+        <item name="colorSecondaryContainer">@color/brandGreen</item>
+        <item name="colorOnSecondaryContainer">@color/white</item>
     </style>
+
+
+
 </resources>

@@ -19,7 +19,8 @@ class RegisterActivity : AppCompatActivity() {
     // Firebase
     private lateinit var auth: FirebaseAuth
 
-    // UI
+    private lateinit var etname: EditText
+    // U
     private lateinit var btnSignUp: Button
     private lateinit var etEmail: EditText
     private lateinit var etPassword: EditText
@@ -42,6 +43,7 @@ class RegisterActivity : AppCompatActivity() {
         // --------- bind views ----------
         findViewById<ImageButton>(R.id.btnBack)?.setOnClickListener { finish() }
 
+        etname     = findViewById(R.id.etname)
         etEmail = findViewById(R.id.etEmail)
         etPassword = findViewById(R.id.etPassword)
         etConfirm = findViewById(R.id.etConfirmPassword)
@@ -54,6 +56,9 @@ class RegisterActivity : AppCompatActivity() {
 
         val ivTogglePassword: ImageView = findViewById(R.id.ivTogglePassword)
         val ivToggleConfirm: ImageView = findViewById(R.id.ivToggleConfirm)
+
+
+
 
         // --------- toggle แสดง/ซ่อนรหัสผ่าน ----------
         setupPasswordToggle(etPassword, ivTogglePassword)
@@ -80,13 +85,12 @@ class RegisterActivity : AppCompatActivity() {
         val email = etEmail.text.toString().trim()
         val pw = etPassword.text.toString()
         val confirm = etConfirm.text.toString()
+        val name = etname.text.toString().trim()   // << อ่านชื่อจาก etName
 
-        // 1) validate email
+        if (name.isEmpty()) { etname.error = "กรอกชื่อ"; etname.requestFocus(); return }
         if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
             etEmail.error = "อีเมลไม่ถูกต้อง"; etEmail.requestFocus(); return
         }
-        // 2) validate password (ยาว 8–16 และต้องมีอย่างน้อย 2 ประเภท)
-        val strength = evaluatePassword(pw)
         val validLength = pw.length in 8..16
         val has2Kinds = listOf(
             pw.any { it.isDigit() },
@@ -94,14 +98,10 @@ class RegisterActivity : AppCompatActivity() {
             pw.any { !it.isLetterOrDigit() }
         ).count { it } >= 2
         if (!(validLength && has2Kinds)) {
-            etPassword.error = "รหัสผ่าน 8–16 ตัว และต้องมีอย่างน้อย 2 ประเภท (ตัวเลข/ตัวอักษร/สัญลักษณ์)"
-            etPassword.requestFocus()
-            return
+            etPassword.error = "รหัสผ่าน 8–16 ตัว และต้องมีอย่างน้อย 2 ประเภท"
+            etPassword.requestFocus(); return
         }
-        // 3) confirm match
-        if (pw != confirm) {
-            etConfirm.error = "รหัสผ่านไม่ตรงกัน"; etConfirm.requestFocus(); return
-        }
+        if (pw != confirm) { etConfirm.error = "รหัสผ่านไม่ตรงกัน"; etConfirm.requestFocus(); return }
 
         setLoading(true)
         auth.createUserWithEmailAndPassword(email, pw)
@@ -109,14 +109,21 @@ class RegisterActivity : AppCompatActivity() {
                 setLoading(false)
                 if (t.isSuccessful) {
                     Toast.makeText(this, "สมัครสำเร็จ: ${auth.currentUser?.email}", Toast.LENGTH_SHORT).show()
-                    // กลับไปหน้า Login หรือจะพาเข้าหน้า Main ก็ได้
-                    startActivity(Intent(this, LoginActivity::class.java))
-                    finish()
+
+                    // ส่งชื่อไป SpecifyActivity
+                    val i = Intent(this, SpecifyActivity::class.java)
+                    i.putExtra("username", name)   // key "username" ฝั่ง Specify จะรับด้วย intent.getStringExtra("username")
+                    startActivity(i)
+
+                    // ถ้าไม่อยากให้ย้อนกลับ Register:
+                    // finish()
                 } else {
                     Toast.makeText(this, t.exception?.localizedMessage ?: "สมัครไม่สำเร็จ", Toast.LENGTH_LONG).show()
                 }
             }
     }
+
+
 
     private fun setLoading(b: Boolean) {
         progress?.visibility = if (b) View.VISIBLE else View.GONE
