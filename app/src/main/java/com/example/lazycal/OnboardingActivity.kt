@@ -1,6 +1,8 @@
 package com.example.lazycal
 
+import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -14,6 +16,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import android.view.View
 import android.widget.ImageView
+import android.widget.TextView
 import androidx.core.view.children
 import androidx.core.view.setMargins
 import androidx.lifecycle.lifecycleScope
@@ -37,13 +40,23 @@ class OnboardingActivity : AppCompatActivity() {
         binding = ActivityOnboardingBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Buttons keep working
-        binding.btnSignUp.setOnClickListener {
-            Snackbar.make(binding.root, "Sign Up clicked", Snackbar.LENGTH_SHORT).show()
+        var btnlogin : com.google.android.material.button.MaterialButton = findViewById(R.id.btnLogin)
+        btnlogin.setOnClickListener{
+            startActivity(Intent(this, LoginActivity::class.java))
         }
-        binding.btnLogin.setOnClickListener {
-            Snackbar.make(binding.root, "Log In clicked", Snackbar.LENGTH_SHORT).show()
+
+        var btnsignup : com.google.android.material.button.MaterialButton = findViewById(R.id.btnSignUp)
+        btnsignup.setOnClickListener{
+            startActivity(Intent(this, RegisterActivity::class.java))
         }
+
+//        // Buttons keep working
+//        binding.btnSignUp.setOnClickListener {
+//            Snackbar.make(binding.root, "Sign Up clicked", Snackbar.LENGTH_SHORT).show()
+//        }
+//        binding.btnLogin.setOnClickListener {
+//            Snackbar.make(binding.root, "Log In clicked", Snackbar.LENGTH_SHORT).show()
+//        }
 
         // 2) prepare dots (dynamic count == images count)
         setupDots(images.size)

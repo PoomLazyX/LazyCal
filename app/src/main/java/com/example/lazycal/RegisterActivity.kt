@@ -1,32 +1,52 @@
 package com.example.lazycal
 
+import android.content.Intent
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
-import android.widget.EditText
-import android.widget.ImageView
-import android.widget.TextView
+import android.view.View
+import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
+import com.google.firebase.FirebaseApp
+import com.google.firebase.auth.FirebaseAuth
 import kotlin.math.min
 
 class RegisterActivity : AppCompatActivity() {
 
-    // สำหรับวัดความแข็งแรง
+    // Firebase
+    private lateinit var auth: FirebaseAuth
+
+    // UI
+    private lateinit var btnSignUp: Button
+    private lateinit var etEmail: EditText
     private lateinit var etPassword: EditText
+    private lateinit var etConfirm: EditText
+    private var progress: ProgressBar? = null
+
+    // strength badges
     private lateinit var tvLow: TextView
     private lateinit var tvMedium: TextView
     private lateinit var tvHigh: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.page_register)   // ให้ตรงกับชื่อไฟล์ XML ของคุณ
+        setContentView(R.layout.page_register)
 
-        // -------- bind views --------
+        // --------- Firebase ----------
+        FirebaseApp.initializeApp(this)
+        auth = FirebaseAuth.getInstance()
+
+        // --------- bind views ----------
+        findViewById<ImageButton>(R.id.btnBack)?.setOnClickListener { finish() }
+
+        etEmail = findViewById(R.id.etEmail)
         etPassword = findViewById(R.id.etPassword)
-        val etConfirm: EditText = findViewById(R.id.etConfirmPassword)
+        etConfirm = findViewById(R.id.etConfirmPassword)
+        btnSignUp = findViewById(R.id.btnSignUp)
+        progress = findViewById(R.id.progress)   // ถ้าไม่มีใน layout จะเป็น null (ไม่ crash)
 
         tvLow = findViewById(R.id.tvLow)
         tvMedium = findViewById(R.id.tvMedium)
@@ -35,12 +55,12 @@ class RegisterActivity : AppCompatActivity() {
         val ivTogglePassword: ImageView = findViewById(R.id.ivTogglePassword)
         val ivToggleConfirm: ImageView = findViewById(R.id.ivToggleConfirm)
 
-        // -------- toggle แสดง/ซ่อนรหัสผ่าน (ใช้ฟังก์ชันเดียว) --------
+        // --------- toggle แสดง/ซ่อนรหัสผ่าน ----------
         setupPasswordToggle(etPassword, ivTogglePassword)
         setupPasswordToggle(etConfirm, ivToggleConfirm)
 
-        // -------- password strength --------
-        updateStrengthBadge(Strength.LOW) // ค่าเริ่มต้น
+        // --------- strength meter ----------
+        updateStrengthBadge(Strength.LOW)
         etPassword.addTextChangedListener(object : TextWatcher {
             override fun afterTextChanged(s: Editable?) {
                 val strength = evaluatePassword(s?.toString().orEmpty())
@@ -49,27 +69,89 @@ class RegisterActivity : AppCompatActivity() {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
         })
+
+        // --------- Sign Up ----------
+        btnSignUp.setOnClickListener { signUp() }
     }
 
-    // === toggle helper ===
+    // ============== Actions ==============
+
+    private fun signUp() {
+        val email = etEmail.text.toString().trim()
+        val pw = etPassword.text.toString()
+        val confirm = etConfirm.text.toString()
+
+        // 1) validate email
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            etEmail.error = "อีเมลไม่ถูกต้อง"; etEmail.requestFocus(); return
+        }
+        // 2) validate password (ยาว 8–16 และต้องมีอย่างน้อย 2 ประเภท)
+        val strength = evaluatePassword(pw)
+        val validLength = pw.length in 8..16
+        val has2Kinds = listOf(
+            pw.any { it.isDigit() },
+            pw.any { it.isLetter() },
+            pw.any { !it.isLetterOrDigit() }
+        ).count { it } >= 2
+        if (!(validLength && has2Kinds)) {
+            etPassword.error = "รหัสผ่าน 8–16 ตัว และต้องมีอย่างน้อย 2 ประเภท (ตัวเลข/ตัวอักษร/สัญลักษณ์)"
+            etPassword.requestFocus()
+            return
+        }
+        // 3) confirm match
+        if (pw != confirm) {
+            etConfirm.error = "รหัสผ่านไม่ตรงกัน"; etConfirm.requestFocus(); return
+        }
+
+        setLoading(true)
+        auth.createUserWithEmailAndPassword(email, pw)
+            .addOnCompleteListener { t ->
+                setLoading(false)
+                if (t.isSuccessful) {
+                    Toast.makeText(this, "สมัครสำเร็จ: ${auth.currentUser?.email}", Toast.LENGTH_SHORT).show()
+                    // กลับไปหน้า Login หรือจะพาเข้าหน้า Main ก็ได้
+                    startActivity(Intent(this, LoginActivity::class.java))
+                    finish()
+                } else {
+                    Toast.makeText(this, t.exception?.localizedMessage ?: "สมัครไม่สำเร็จ", Toast.LENGTH_LONG).show()
+                }
+            }
+    }
+
+    private fun setLoading(b: Boolean) {
+        progress?.visibility = if (b) View.VISIBLE else View.GONE
+        btnSignUp.isEnabled = !b
+        etEmail.isEnabled = !b
+        etPassword.isEnabled = !b
+        etConfirm.isEnabled = !b
+        btnSignUp.alpha = if (b) 0.6f else 1f
+    }
+
+    // ============== Password Toggle ==============
+
     private fun setupPasswordToggle(editText: EditText, toggleIcon: ImageView) {
         var visible = false
+        // เริ่มต้นเป็นซ่อน
+        editText.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        toggleIcon.setImageResource(R.drawable.ic_visibility_off)
+
         toggleIcon.setOnClickListener {
             visible = !visible
             if (visible) {
                 editText.inputType =
                     InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
-                toggleIcon.setImageResource(R.drawable.ic_visibility_off)       // ไอคอนตาเปิด
+                toggleIcon.setImageResource(R.drawable.ic_visibility_off) // ตาเปิด
             } else {
                 editText.inputType =
                     InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-                toggleIcon.setImageResource(R.drawable.ic_visibility_off)   // ไอคอนตาปิด
+                toggleIcon.setImageResource(R.drawable.ic_visibility_off) // ตาปิด
             }
-            editText.setSelection(editText.text.length) // ให้ cursor อยู่ท้ายข้อความ
+            editText.setSelection(editText.text?.length ?: 0)
         }
     }
 
-    // === strength ===
+    // ============== Strength meter ==============
+
     enum class Strength { LOW, MEDIUM, HIGH }
 
     private fun evaluatePassword(pw: String): Strength {
@@ -112,9 +194,9 @@ class RegisterActivity : AppCompatActivity() {
         neutral(tvLow); neutral(tvMedium); neutral(tvHigh)
 
         when (level) {
-            Strength.LOW -> { tvLow.background = pill(red);   tvLow.setTextColor(white); tvLow.setTypeface(null, Typeface.BOLD) }
+            Strength.LOW    -> { tvLow.background = pill(red);   tvLow.setTextColor(white); tvLow.setTypeface(null, Typeface.BOLD) }
             Strength.MEDIUM -> { tvMedium.background = pill(mid); tvMedium.setTextColor(dark); tvMedium.setTypeface(null, Typeface.BOLD) }
-            Strength.HIGH -> { tvHigh.background = pill(green); tvHigh.setTextColor(white); tvHigh.setTypeface(null, Typeface.BOLD) }
+            Strength.HIGH   -> { tvHigh.background = pill(green); tvHigh.setTextColor(white); tvHigh.setTypeface(null, Typeface.BOLD) }
         }
     }
 }
