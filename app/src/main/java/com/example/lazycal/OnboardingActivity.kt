@@ -3,6 +3,7 @@ package com.example.lazycal
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import android.view.MotionEvent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -15,6 +16,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import android.view.View
+import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.view.children
@@ -49,6 +51,20 @@ class OnboardingActivity : AppCompatActivity() {
         btnsignup.setOnClickListener{
             startActivity(Intent(this, RegisterActivity::class.java))
         }
+
+        val btnSignUp: Button = findViewById(R.id.btnSignUp)
+        val btnLogin: Button = findViewById(R.id.btnLogin)
+
+
+
+        // เอฟเฟกต์โฮเวอร์/กด ให้ทุกปุ่ม
+        listOf(btnLogin, btnSignUp, ).forEach { b ->
+            addHoverGrowEffect(b)
+            addPressShrinkEffect(b)
+        }
+
+
+
 
 //        // Buttons keep working
 //        binding.btnSignUp.setOnClickListener {
@@ -141,4 +157,28 @@ class OnboardingActivity : AppCompatActivity() {
 
     // small dp extension
     private val Int.dp get() = (this * resources.displayMetrics.density).toInt()
+}
+
+private fun addHoverGrowEffect(view: View, growTo: Float = 1.06f, duration: Long = 120L) {
+    view.setOnHoverListener { v, e ->
+        when (e.action) {
+            MotionEvent.ACTION_HOVER_ENTER ->
+                v.animate().scaleX(growTo).scaleY(growTo).setDuration(duration).start()
+            MotionEvent.ACTION_HOVER_EXIT  ->
+                v.animate().scaleX(1f).scaleY(1f).setDuration(duration).start()
+        }
+        false
+    }
+}
+
+private fun addPressShrinkEffect(view: View, shrinkTo: Float = 0.98f, duration: Long = 70L) {
+    view.setOnTouchListener { v, e ->
+        when (e.action) {
+            MotionEvent.ACTION_DOWN ->
+                v.animate().scaleX(shrinkTo).scaleY(shrinkTo).setDuration(duration).start()
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
+                v.animate().scaleX(1f).scaleY(1f).setDuration(duration).start()
+        }
+        false
+    }
 }

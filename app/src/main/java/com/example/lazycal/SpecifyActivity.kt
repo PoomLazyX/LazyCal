@@ -3,6 +3,7 @@ package com.example.lazycal
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.*
@@ -63,6 +64,15 @@ class SpecifyActivity : AppCompatActivity() {
         setupBloodTypeSpinner()
 
         btnOk.setOnClickListener { saveProfileAndGoHome() }
+
+        val btnOk: Button = findViewById(R.id.btnOk)
+
+
+        // เอฟเฟกต์โฮเวอร์/กด ให้ทุกปุ่ม
+        listOf(btnOk).forEach { b ->
+            addHoverGrowEffect(b)
+            addPressShrinkEffect(b)
+        }
     }
 
     private fun setupBirthdatePicker() {
@@ -201,5 +211,29 @@ class SpecifyActivity : AppCompatActivity() {
     private fun setSaving(saving: Boolean) {
         btnOk.isEnabled = !saving
         btnOk.alpha = if (saving) 0.6f else 1f
+    }
+
+    private fun addHoverGrowEffect(view: View, growTo: Float = 1.06f, duration: Long = 120L) {
+        view.setOnHoverListener { v, e ->
+            when (e.action) {
+                MotionEvent.ACTION_HOVER_ENTER ->
+                    v.animate().scaleX(growTo).scaleY(growTo).setDuration(duration).start()
+                MotionEvent.ACTION_HOVER_EXIT  ->
+                    v.animate().scaleX(1f).scaleY(1f).setDuration(duration).start()
+            }
+            false
+        }
+    }
+
+    private fun addPressShrinkEffect(view: View, shrinkTo: Float = 0.98f, duration: Long = 70L) {
+        view.setOnTouchListener { v, e ->
+            when (e.action) {
+                MotionEvent.ACTION_DOWN ->
+                    v.animate().scaleX(shrinkTo).scaleY(shrinkTo).setDuration(duration).start()
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
+                    v.animate().scaleX(1f).scaleY(1f).setDuration(duration).start()
+            }
+            false
+        }
     }
 }

@@ -2,6 +2,7 @@ package com.example.lazycal
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -22,6 +23,7 @@ class ForgotPWActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.page_forgotpassword)
 
+
         // ปุ่มย้อนกลับ (มีใน XML)
         findViewById<ImageButton>(R.id.btnBack)?.setOnClickListener { finish() }
         findViewById<androidx.appcompat.widget.AppCompatButton>(R.id.btnSubmit)?.setOnClickListener { finish() }
@@ -36,6 +38,12 @@ class ForgotPWActivity : AppCompatActivity() {
 
         // ส่งอีเมลรีเซ็ตรหัสผ่าน
         btnSubmit.setOnClickListener { sendReset() }
+
+        // เอฟเฟกต์โฮเวอร์/กด ให้ทุกปุ่ม
+        listOf(btnSubmit).forEach { b ->
+            addHoverGrowEffect(b)
+            addPressShrinkEffect(b)
+        }
     }
 
     private fun sendReset() {
@@ -70,5 +78,28 @@ class ForgotPWActivity : AppCompatActivity() {
         btnSubmit.isEnabled = !loading
         etEmail.isEnabled = !loading
         btnSubmit.alpha = if (loading) 0.6f else 1f
+    }
+    private fun addHoverGrowEffect(view: View, growTo: Float = 1.06f, duration: Long = 120L) {
+        view.setOnHoverListener { v, e ->
+            when (e.action) {
+                MotionEvent.ACTION_HOVER_ENTER ->
+                    v.animate().scaleX(growTo).scaleY(growTo).setDuration(duration).start()
+                MotionEvent.ACTION_HOVER_EXIT  ->
+                    v.animate().scaleX(1f).scaleY(1f).setDuration(duration).start()
+            }
+            false
+        }
+    }
+
+    private fun addPressShrinkEffect(view: View, shrinkTo: Float = 0.98f, duration: Long = 70L) {
+        view.setOnTouchListener { v, e ->
+            when (e.action) {
+                MotionEvent.ACTION_DOWN ->
+                    v.animate().scaleX(shrinkTo).scaleY(shrinkTo).setDuration(duration).start()
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
+                    v.animate().scaleX(1f).scaleY(1f).setDuration(duration).start()
+            }
+            false
+        }
     }
 }

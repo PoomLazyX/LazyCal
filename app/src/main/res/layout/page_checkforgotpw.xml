@@ -2,6 +2,8 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/white"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:padding="24dp">
 
     <ImageButton
@@ -40,13 +42,14 @@
             android:layout_height="wrap_content"
             android:text="We’ve sent you an email with instructions on how to rest your password" />
 
-        <androidx.appcompat.widget.AppCompatButton
+        <Button
             android:id="@+id/btnok"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:text="ok"
+            android:layout_height="wrap_content"
+            app:backgroundTint="@color/brandGreen"
+            android:text="Ok"
             android:background="@drawable/bt_corner"
-            android:textColor="#FFFFFF"
+            android:textColor="#000000"
             android:layout_marginTop="20dp"/>
 
     </LinearLayout>

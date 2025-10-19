@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
+    android:background="@color/white"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:context=".OnboardingActivity"
@@ -109,17 +110,16 @@
         </LinearLayout>
 
         <!-- Sign up -->
-        <com.google.android.material.button.MaterialButton
+        <Button
             android:id="@+id/btnSignUp"
             style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="0dp"
+            android:background="@drawable/bt_corner"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textColor="#121212"
             android:text="@string/sign_up_free"
             android:textAllCaps="false"
-            android:insetTop="14dp"
-            android:insetBottom="14dp"
-            app:cornerRadius="24dp"
+
             app:backgroundTint="@color/brandGreen"
             app:layout_constraintTop_toBottomOf="@id/dots"
             app:layout_constraintStart_toStartOf="parent"
@@ -127,17 +127,21 @@
             android:layout_marginTop="20dp"/>
 
         <!-- Log in (link style) -->
-        <com.google.android.material.button.MaterialButton
+        <Button
             android:id="@+id/btnLogin"
             style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="@drawable/bt_corner"
             android:text="@string/log_in"
             android:textColor="@color/brandGreen"
             android:textAllCaps="false"
             app:layout_constraintTop_toBottomOf="@id/btnSignUp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
             android:layout_marginTop="8dp"/>
 
         <!-- Footer -->

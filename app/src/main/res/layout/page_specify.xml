@@ -38,7 +38,6 @@
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etBirthdate"
-                android:textColor="@color/brandGreen"
                 android:textColorHint="@color/brandGreen"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -119,14 +118,14 @@
     </LinearLayout>
 
 
-    <com.google.android.material.button.MaterialButton
+    <Button
         android:id="@+id/btnOk"
         style="@style/Widget.Material3.Button"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="wrap_content"
         android:text="OK"
-        android:backgroundTint="#3bb273"
-        app:cornerRadius="10dp"
+        android:background="@drawable/bt_corner"
+        app:backgroundTint="#3bb273"
         android:textColor="#121212"
         android:layout_alignParentBottom="true"
         android:layout_margin="16dp"/>

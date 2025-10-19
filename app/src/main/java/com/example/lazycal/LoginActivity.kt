@@ -7,6 +7,7 @@ import android.text.method.HideReturnsTransformationMethod
 import android.text.method.PasswordTransformationMethod
 import android.view.MotionEvent
 import android.view.View
+import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -20,10 +21,11 @@ class LoginActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.page_login)
 
-        val btnLogin: MaterialButton = findViewById(R.id.btnLogin)
-        val btnGoogle: MaterialButton = findViewById(R.id.btnGoogle)
-        val btnApple: MaterialButton = findViewById(R.id.btnApple)
-        val btnFacebook: MaterialButton = findViewById(R.id.btnFacebook)
+        val btnLogin: Button = findViewById(R.id.btnLogin)
+        val btnGoogle: Button = findViewById(R.id.btnGoogle)
+        val btnApple: Button = findViewById(R.id.btnApple)
+        val btnFacebook: Button = findViewById(R.id.btnFacebook)
+
 
         // เอฟเฟกต์โฮเวอร์/กด ให้ทุกปุ่ม
         listOf(btnLogin, btnGoogle, btnApple, btnFacebook).forEach { b ->
