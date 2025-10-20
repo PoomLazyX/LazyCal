@@ -13,7 +13,7 @@
         android:layout_centerHorizontal="true"
         android:id="@+id/tvTitle"
         android:textColor="#333333"
-        android:text="Please specify"
+        android:text="Personal Info"
         android:textSize="28sp"/>
 
     <LinearLayout

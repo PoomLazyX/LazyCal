@@ -116,13 +116,10 @@ class RegisterActivity : AppCompatActivity() {
                 if (t.isSuccessful) {
                     Toast.makeText(this, "สมัครสำเร็จ: ${auth.currentUser?.email}", Toast.LENGTH_SHORT).show()
 
-                    // ส่งชื่อไป SpecifyActivity
-                    val i = Intent(this, SpecifyActivity::class.java)
-                    i.putExtra("username", name)   // key "username" ฝั่ง Specify จะรับด้วย intent.getStringExtra("username")
+                    val i = Intent(this, HomeActivity::class.java)
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK) // 👈 ล้างสแตก
                     startActivity(i)
-
-                    // ถ้าไม่อยากให้ย้อนกลับ Register:
-                    // finish()
+                    // ไม่ต้อง finish() เพิ่ม
                 } else {
                     Toast.makeText(this, t.exception?.localizedMessage ?: "สมัครไม่สำเร็จ", Toast.LENGTH_LONG).show()
                 }
