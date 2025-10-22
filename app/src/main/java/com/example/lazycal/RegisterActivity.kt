@@ -116,29 +116,17 @@ class RegisterActivity : AppCompatActivity() {
                 if (t.isSuccessful) {
                     Toast.makeText(this, "สมัครสำเร็จ: ${auth.currentUser?.email}", Toast.LENGTH_SHORT).show()
 
-                    // ส่งชื่อไป SpecifyActivity
-                    val i = Intent(this, SpecifyActivity::class.java)
-                    i.putExtra("username", name)   // key "username" ฝั่ง Specify จะรับด้วย intent.getStringExtra("username")
+                    val i = Intent(this, SpecifyActivity::class.java).apply {
+                        putExtra("etname", name) // ส่งชื่อไปให้หน้า Specify
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    }
                     startActivity(i)
-
-                    // ถ้าไม่อยากให้ย้อนกลับ Register:
-                    // finish()
                 } else {
                     Toast.makeText(this, t.exception?.localizedMessage ?: "สมัครไม่สำเร็จ", Toast.LENGTH_LONG).show()
                 }
             }
     }
 
-
-
-    private fun setLoading(b: Boolean) {
-        progress?.visibility = if (b) View.VISIBLE else View.GONE
-        btnSignUp.isEnabled = !b
-        etEmail.isEnabled = !b
-        etPassword.isEnabled = !b
-        etConfirm.isEnabled = !b
-        btnSignUp.alpha = if (b) 0.6f else 1f
-    }
 
     // ============== Password Toggle ==============
 
@@ -182,6 +170,15 @@ class RegisterActivity : AppCompatActivity() {
             }
             false
         }
+    }
+
+    private fun setLoading(b: Boolean) {
+        progress?.visibility = if (b) View.VISIBLE else View.GONE
+        btnSignUp.isEnabled = !b
+        etEmail.isEnabled = !b
+        etPassword.isEnabled = !b
+        etConfirm.isEnabled = !b
+        btnSignUp.alpha = if (b) 0.6f else 1f
     }
 
     // ============== Strength meter ==============
@@ -257,5 +254,4 @@ private fun addPressShrinkEffect(view: View, shrinkTo: Float = 0.98f, duration: 
         false
     }
 }
-
 

@@ -2,23 +2,16 @@ package com.example.lazycal
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.view.MotionEvent
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import com.example.lazycal.R
 import com.example.lazycal.databinding.ActivityOnboardingBinding
-import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import android.view.View
 import android.widget.Button
-import android.widget.ImageView
-import android.widget.TextView
+
 import androidx.core.view.children
 import androidx.core.view.setMargins
 import androidx.lifecycle.lifecycleScope

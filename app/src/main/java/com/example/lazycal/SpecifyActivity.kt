@@ -1,239 +1,211 @@
 package com.example.lazycal
 
+import android.app.DatePickerDialog
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
-import android.view.MotionEvent
-import android.view.View
-import android.view.ViewGroup
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.material.datepicker.CalendarConstraints
-import com.google.android.material.datepicker.DateValidatorPointBackward
-import com.google.android.material.datepicker.MaterialDatePicker
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 import com.google.firebase.Firebase
-import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
-import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.firestore
-import java.text.ParseException
-import java.text.SimpleDateFormat
-import java.util.*
+import java.time.LocalDate
+import java.time.Period
+import java.util.Calendar
+import java.util.Locale
 
 class SpecifyActivity : AppCompatActivity() {
 
-    // Firebase
-    private lateinit var auth: FirebaseAuth
-    private val db = Firebase.firestore
-
-    // Views (ไม่มีช่องกรอกชื่อที่นี่)
-    private lateinit var etBirthdate: TextInputEditText
+    private lateinit var etBirthdate: EditText
     private lateinit var rgSex: RadioGroup
+    private lateinit var rbMale: RadioButton
+    private lateinit var rbFemale: RadioButton
     private lateinit var etHeight: EditText
     private lateinit var etWeight: EditText
     private lateinit var spinnerBloodType: Spinner
-    private lateinit var btnOk: com.google.android.material.button.MaterialButton
+    private lateinit var spinnerActivityLevel: Spinner
+    private lateinit var btnOk: Button
 
-    private val dobFormat = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault())
-
-    // รับชื่อที่ส่งมาจาก Register
-    private var passedName: String? = null
+    enum class Sex { MALE, FEMALE }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.page_specify)
+        setContentView(R.layout.page_specify) // ← ใช้ชื่อ XML ของคุณ
 
-        auth = Firebase.auth
-
-        // ✅ รับค่าชื่อโดยใช้คีย์ "etname" (และ fallback "username" เผื่อโค้ดเดิม)
-        passedName = intent.getStringExtra("etname")
-            ?: intent.getStringExtra("username")
-                    ?: auth.currentUser?.displayName   // เผื่อมีตั้งใน Auth
-
-        // bind views
         etBirthdate = findViewById(R.id.etBirthdate)
         rgSex = findViewById(R.id.rgSex)
+        rbMale = findViewById(R.id.rbMale)
+        rbFemale = findViewById(R.id.rbFemale)
         etHeight = findViewById(R.id.etHeight)
         etWeight = findViewById(R.id.etWeight)
         spinnerBloodType = findViewById(R.id.spinnerBloodType)
+        spinnerActivityLevel = findViewById(R.id.spinnerActivityLevel)
         btnOk = findViewById(R.id.btnOk)
 
-        setupBirthdatePicker()
-        setupBloodTypeSpinner()
+        // date picker
+        etBirthdate.setOnClickListener { showDatePicker() }
 
-        btnOk.setOnClickListener { saveProfileAndGoHome() }
-
-        val btnOk: Button = findViewById(R.id.btnOk)
-
-
-        // เอฟเฟกต์โฮเวอร์/กด ให้ทุกปุ่ม
-        listOf(btnOk).forEach { b ->
-            addHoverGrowEffect(b)
-            addPressShrinkEffect(b)
+        // adapters (ต้องมี arrays.xml: blood_types, activity_levels)
+        ArrayAdapter.createFromResource(
+            this, R.array.blood_types, android.R.layout.simple_spinner_item
+        ).also { ad ->
+            ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            spinnerBloodType.adapter = ad
         }
+        ArrayAdapter.createFromResource(
+            this, R.array.activity_levels, android.R.layout.simple_spinner_item
+        ).also { ad ->
+            ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            spinnerActivityLevel.adapter = ad
+        }
+
+        btnOk.setOnClickListener { onSubmit() }
     }
 
-    private fun setupBirthdatePicker() {
-        val til = etBirthdate.parent.parent as TextInputLayout
-
-        val constraints = CalendarConstraints.Builder()
-            .setStart(Calendar.getInstance().apply { set(1900, 0, 1) }.timeInMillis)
-            .setEnd(System.currentTimeMillis())
-            .setValidator(DateValidatorPointBackward.now())
-            .build()
-
-        val picker = MaterialDatePicker.Builder.datePicker()
-            .setTitleText("Select birthdate")
-            .setCalendarConstraints(constraints)
-            .build()
-
-        val showPicker = { picker.show(supportFragmentManager, "dob") }
-        etBirthdate.setOnClickListener { showPicker() }
-        til.setEndIconOnClickListener { showPicker() }
-
-        picker.addOnPositiveButtonClickListener { millis ->
-            etBirthdate.setText(dobFormat.format(Date(millis)))
-        }
+    private fun showDatePicker() {
+        val cal = Calendar.getInstance()
+        DatePickerDialog(
+            this,
+            { _, y, m, d ->
+                etBirthdate.setText(String.format("%04d/%02d/%02d", y, m + 1, d))
+            },
+            cal.get(Calendar.YEAR),
+            cal.get(Calendar.MONTH),
+            cal.get(Calendar.DAY_OF_MONTH)
+        ).show()
     }
 
-    private fun setupBloodTypeSpinner() {
-        val items = resources.getStringArray(R.array.blood_types).toMutableList()
-        val adapter = object : ArrayAdapter<String>(
-            this, android.R.layout.simple_spinner_item, items
-        ) {
-            override fun isEnabled(position: Int) = position != 0
-            override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
-                val v = super.getDropDownView(position, convertView, parent) as TextView
-                v.setTextColor(if (position == 0) Color.GRAY else Color.BLACK)
-                return v
-            }
+    private fun onSubmit() {
+        val birthStr = etBirthdate.text?.toString()?.trim().orEmpty()
+        val sex = when (rgSex.checkedRadioButtonId) {
+            R.id.rbMale -> Sex.MALE
+            R.id.rbFemale -> Sex.FEMALE
+            else -> null
         }
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinnerBloodType.adapter = adapter
-        spinnerBloodType.setSelection(0)
+        val height = etHeight.text?.toString()?.toDoubleOrNull()
+        val weight = etWeight.text?.toString()?.toDoubleOrNull()
+        val blood = spinnerBloodType.selectedItem?.toString()?.trim().orEmpty()
+        val actLabel = spinnerActivityLevel.selectedItem?.toString()?.trim().orEmpty()
+
+        if (birthStr.isEmpty()) { toast("Please select birthday"); return }
+        if (sex == null) { toast("Please select sex"); return }
+        if (height == null || height <= 0) { toast("Height must be > 0"); return }
+        if (weight == null || weight <= 0) { toast("Weight must be > 0"); return }
+        if (actLabel.isEmpty()) { toast("Please select activity"); return }
+
+        val age = calcAgeFrom(birthStr) ?: run { toast("Invalid date format: use YYYY/MM/DD"); return }
+        // --- เปลี่ยนมาใช้ฟังก์ชันใหม่ ---
+        val factor = activityFactorFromLabel(actLabel)
+        val bmr = bmrMifflinStJeor(weight, height, age, sex)
+        val tdee = bmr * factor
+
+        // บันทึก Firestore แล้วค่อยเด้งไปหน้า Home
+        saveToFirestore(
+            birthdate = birthStr,
+            age = age,
+            sex = sex.name,
+            heightCm = height,
+            weightKg = weight,
+            bloodType = blood,
+            activityLabel = actLabel,
+            activityFactor = factor,
+            bmr = bmr,
+            tdee = tdee
+        )
     }
 
-    private fun saveProfileAndGoHome() {
-        val user = auth.currentUser
-        if (user == null) {
-            Toast.makeText(this, "ยังไม่ได้ล็อกอิน", Toast.LENGTH_LONG).show()
+    private fun saveToFirestore(
+        birthdate: String,
+        age: Int,
+        sex: String,
+        heightCm: Double,
+        weightKg: Double,
+        bloodType: String,
+        activityLabel: String,
+        activityFactor: Double,
+        bmr: Double,
+        tdee: Double
+    ) {
+        val uid = Firebase.auth.currentUser?.uid
+        if (uid == null) {
+            toast("Not logged in")
             return
         }
 
-        val username = passedName?.trim().orEmpty()   // ← ใช้ชื่อที่รับมาด้วยคีย์ etname
-        val birthdateStr = etBirthdate.text?.toString()?.trim().orEmpty()
-        val heightStr = etHeight.text.toString().trim()
-        val weightStr = etWeight.text.toString().trim()
-        val selectedSexId = rgSex.checkedRadioButtonId
-        val bloodType = spinnerBloodType.selectedItem?.toString().orEmpty()
+        // กันกดซ้ำตอนเซฟ
+        btnOk.isEnabled = false
 
-        // validate
-        if (username.isEmpty()) {  // กันกรณี Register ไม่ได้ส่งมา
-            Toast.makeText(this, "ไม่พบชื่อจากการสมัคร", Toast.LENGTH_LONG).show()
-            return
-        }
-        if (birthdateStr.isEmpty()) { etBirthdate.error = "เลือกวันเกิด"; etBirthdate.requestFocus(); return }
-        if (selectedSexId == -1) { Toast.makeText(this, "โปรดเลือกเพศ", Toast.LENGTH_LONG).show(); return }
-        if (spinnerBloodType.selectedItemPosition == 0) { Toast.makeText(this, "โปรดเลือกกรุ๊ปเลือด", Toast.LENGTH_LONG).show(); return }
-        if (heightStr.isEmpty()) { etHeight.error = "กรอกส่วนสูง (ซม.)"; etHeight.requestFocus(); return }
-        if (weightStr.isEmpty()) { etWeight.error = "กรอกน้ำหนัก (กก.)"; etWeight.requestFocus(); return }
-
-        val height = heightStr.toDoubleOrNull()
-        val weight = weightStr.toDoubleOrNull()
-        if (height == null || height <= 0) { etHeight.error = "ส่วนสูงไม่ถูกต้อง"; etHeight.requestFocus(); return }
-        if (weight == null || weight <= 0) { etWeight.error = "น้ำหนักไม่ถูกต้อง"; etWeight.requestFocus(); return }
-
-        val sex = findViewById<RadioButton>(selectedSexId).text.toString()
-        val sexLower = sex.lowercase(Locale.getDefault())
-
-        val age = parseAgeFromDob(birthdateStr)
-        if (age == null || age < 0 || age > 120) {
-            etBirthdate.error = "รูปแบบวันเกิดไม่ถูกต้อง"; etBirthdate.requestFocus(); return
-        }
-
-        val heightM = height / 100.0
-        val bmi = weight / (heightM * heightM)
-        val bmr = if (sexLower == "ชาย" || sexLower == "male") {
-            (10 * weight) + (6.25 * height) - (5 * age) + 5
-        } else {
-            (10 * weight) + (6.25 * height) - (5 * age) - 161
-        }
-        val tdee = bmr * 1.2
-
-        val profile = hashMapOf(
-            "uid" to user.uid,
-            "username" to username,      // ← ใช้ค่าจาก etname ที่รับมา
-            "email" to user.email,
-            "birthdate" to birthdateStr,
-            "age" to age,
-            "sex" to sex,
-            "height" to height,
-            "weight" to weight,
-            "bloodtype" to bloodType,
-            "bmi" to bmi,
+        val data = hashMapOf(
+            "birthdate" to birthdate,
+            "ageYears" to age,
+            "sex" to sex, // "MALE"/"FEMALE"
+            "heightCm" to heightCm,
+            "weightKg" to weightKg,
+            "bloodType" to bloodType,
+            "activityLabel" to activityLabel, // เก็บข้อความทั้งบรรทัดไว้ด้วย
+            "activityFactor" to activityFactor, // และเก็บค่าที่ใช้คำนวณ
             "bmr" to bmr,
             "tdee" to tdee,
-            "timestamp" to FieldValue.serverTimestamp()
+            "updatedAt" to com.google.firebase.Timestamp.now()
         )
 
-        setSaving(true)
-        db.collection("user").document(user.uid)
-            .set(profile)
+        // โครงสร้าง: users/{uid}  (merge เผื่อมีฟิลด์อื่นในอนาคต)
+        Firebase.firestore.collection("users")
+            .document(uid)
+            .set(data, SetOptions.merge())
             .addOnSuccessListener {
-                Toast.makeText(this, "บันทึกข้อมูลสำเร็จ", Toast.LENGTH_SHORT).show()
-                startActivity(
-                    Intent(this, HomeActivity::class.java)
-                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
-                finish()
+                toast("Saved ✅")
+                goHome()
             }
             .addOnFailureListener { e ->
-                setSaving(false)
-                Toast.makeText(this, "บันทึกข้อมูลไม่สำเร็จ: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                btnOk.isEnabled = true
+                toast("Save failed: ${e.message}")
             }
     }
 
-    private fun parseAgeFromDob(dob: String): Int? {
-        return try {
-            val birth = dobFormat.parse(dob) ?: return null
-            val dobCal = Calendar.getInstance().apply { time = birth }
-            val today = Calendar.getInstance()
-            var age = today.get(Calendar.YEAR) - dobCal.get(Calendar.YEAR)
-            if (today.get(Calendar.DAY_OF_YEAR) < dobCal.get(Calendar.DAY_OF_YEAR)) age--
-            age
-        } catch (_: ParseException) {
-            null
+    private fun goHome() {
+        // เคลียร์ stack เล็กน้อย ป้องกันกดย้อนกลับแล้วกลับมาหน้านี้
+        val intent = Intent(this, HomeActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+        startActivity(intent)
+        finish() // ปิดหน้านี้
+    }
+
+    private fun calcAgeFrom(yyyyMMdd: String): Int? {
+        val parts = yyyyMMdd.replace("-", "/").split("/")
+        if (parts.size != 3) return null
+        val y = parts[0].toIntOrNull() ?: return null
+        val m = parts[1].toIntOrNull() ?: return null
+        val d = parts[2].toIntOrNull() ?: return null
+        val birth = try { LocalDate.of(y, m, d) } catch (_: Exception) { return null }
+        val today = LocalDate.now()
+        val age = Period.between(birth, today).years
+        return if (age in 0..120) age else null
+    }
+
+    // +++ โค้ดใหม่ที่เพิ่มเข้ามา +++
+    private fun activityFactorFromLabel(label: String): Double {
+        val s = label.lowercase(Locale.getDefault())
+        return when {
+            // นั่งๆ นอนๆ
+            "sedentary" in s || "little or no exercise" in s -> 1.2
+            // เบา 1–3 วัน/สัปดาห์
+            "lightly active" in s || "exercise 1-3" in s -> 1.375
+            // กลาง 3–5 วัน/สัปดาห์
+            "moderately active" in s || "exercise 3-5" in s -> 1.55
+            // หนัก 6–7 วัน/สัปดาห์
+            "very active" in s || "exercise 6-7" in s -> 1.725
+            // หนักมาก และทำงานใช้แรง
+            "extra active" in s || "very hard exercise" in s -> 1.9
+            else -> 1.2
         }
     }
 
-    private fun setSaving(saving: Boolean) {
-        btnOk.isEnabled = !saving
-        btnOk.alpha = if (saving) 0.6f else 1f
+    private fun bmrMifflinStJeor(weightKg: Double, heightCm: Double, ageYears: Int, sex: Sex): Double {
+        val base = 10.0 * weightKg + 6.25 * heightCm - 5.0 * ageYears
+        return if (sex == Sex.MALE) base + 5.0 else base - 161.0
     }
 
-    private fun addHoverGrowEffect(view: View, growTo: Float = 1.06f, duration: Long = 120L) {
-        view.setOnHoverListener { v, e ->
-            when (e.action) {
-                MotionEvent.ACTION_HOVER_ENTER ->
-                    v.animate().scaleX(growTo).scaleY(growTo).setDuration(duration).start()
-                MotionEvent.ACTION_HOVER_EXIT  ->
-                    v.animate().scaleX(1f).scaleY(1f).setDuration(duration).start()
-            }
-            false
-        }
-    }
-
-    private fun addPressShrinkEffect(view: View, shrinkTo: Float = 0.98f, duration: Long = 70L) {
-        view.setOnTouchListener { v, e ->
-            when (e.action) {
-                MotionEvent.ACTION_DOWN ->
-                    v.animate().scaleX(shrinkTo).scaleY(shrinkTo).setDuration(duration).start()
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
-                    v.animate().scaleX(1f).scaleY(1f).setDuration(duration).start()
-            }
-            false
-        }
-    }
+    private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
 }

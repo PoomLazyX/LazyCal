@@ -70,8 +70,6 @@
                 android:drawablePadding="8dp"
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp" />
-
-
         </RelativeLayout>
 
         <!-- Confirm Password -->
@@ -175,5 +173,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"/>
+
+
     </LinearLayout>
 </RelativeLayout>

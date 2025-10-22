@@ -13,7 +13,7 @@
         android:layout_centerHorizontal="true"
         android:id="@+id/tvTitle"
         android:textColor="#333333"
-        android:text="Please specify"
+        android:text="Personal Info"
         android:textSize="28sp"/>
 
     <LinearLayout
@@ -115,6 +115,26 @@
            />
         </RelativeLayout>
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ActivityLevel"
+            android:layout_marginTop="8dp"
+            android:textStyle="bold"
+            android:textSize="18sp"/>
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="@drawable/edt_box"
+            android:layout_marginTop="8dp">
+            <Spinner
+                android:id="@+id/spinnerActivityLevel"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:entries="@array/activity_levels" />
+        </RelativeLayout>
+
+
     </LinearLayout>
 
 
@@ -129,6 +149,8 @@
         android:textColor="#121212"
         android:layout_alignParentBottom="true"
         android:layout_margin="16dp"/>
+
+
 
 
 
