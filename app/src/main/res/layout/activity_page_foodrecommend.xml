@@ -52,96 +52,76 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvSubtitle"
-
         android:clipToPadding="false"
         />
 
-    <com.google.android.material.tabs.TabLayout
-        android:id="@+id/tabLayoutDots"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/viewPagerFood"
-        app:tabBackground="@drawable/tab_selector"
-        app:tabGravity="center"
-        app:tabIndicatorHeight="0dp" />
-
-    <HorizontalScrollView
-        android:id="@+id/chipScrollView"
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/chipGroupFilters"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:scrollbars="none"
+        app:singleSelection="true"
+        app:singleLine="false"
+        android:gravity="center"
         android:layout_marginTop="16dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        app:layout_constraintTop_toBottomOf="@id/tabLayoutDots"
+        android:layout_marginStart="65dp"
+        android:layout_marginEnd="48dp"
+        app:layout_constraintTop_toBottomOf="@id/viewPagerFood"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipGroupFilters"
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipLowFat"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:singleSelection="true">
+            android:layout_marginHorizontal="4dp"
+            app:chipStrokeWidth="0dp"
+            android:text="ไขมันต่ำ" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipLowFat"
-                style="@style/Widget.MaterialComponents.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="ไขมันต่ำ" />
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipHighProtein"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="4dp"
+            app:chipStrokeWidth="0dp"
+            android:text="โปรตีนสูง" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipHighProtein"
-                style="@style/Widget.MaterialComponents.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="โปรตีนสูง" />
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipHighFiber"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="4dp"
+            app:chipStrokeWidth="0dp"
+            android:text="ไฟเบอร์สูง" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipHighFiber"
-                style="@style/Widget.MaterialComponents.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="ไฟเบอร์สูง" />
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipLowSugar"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="4dp"
+            app:chipStrokeWidth="0dp"
+            android:text="น้ำตาลต่ำ" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipLowSugar"
-                style="@style/Widget.MaterialComponents.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="น้ำตาลต่ำ" />
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipHighCarb"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="4dp"
+            app:chipStrokeWidth="0dp"
+            android:text="เน้นแป้ง" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipHighCarb"
-                style="@style/Widget.MaterialComponents.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="เน้นแป้ง" />
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipLowCarb"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="4dp"
+            app:chipStrokeWidth="0dp"
+            android:text="แป้งน้อย" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipLowCarb"
-                style="@style/Widget.MaterialComponents.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="แป้งน้อย" />
-
-        </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnBloodType"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
-        android:layout_marginEnd="24dp"
-        android:layout_marginBottom="32dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="12dp"
-        android:text="คำแนะนำสำหรับกรุ๊ป O"
-        android:textSize="16sp"
-        app:cornerRadius="24dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
-
+    </com.google.android.material.chip.ChipGroup>
 </androidx.constraintlayout.widget.ConstraintLayout>

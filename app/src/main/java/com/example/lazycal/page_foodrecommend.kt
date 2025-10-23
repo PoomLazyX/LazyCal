@@ -11,10 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
-// import androidx.viewpager2.widget.ViewPager2 // <--- ไม่ใช้แล้ว
 import com.google.android.material.chip.ChipGroup
-import com.google.android.material.tabs.TabLayout
-// import com.google.android.material.tabs.TabLayoutMediator // <--- ไม่ใช้แล้ว
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 
@@ -33,14 +30,10 @@ data class FoodItem(
 
 class page_foodrecommend : AppCompatActivity() {
 
-    // === เปลี่ยนจาก ViewPager2 เป็น RecyclerView ===
     private lateinit var foodRecyclerView: RecyclerView
-    private lateinit var tabLayout: TabLayout
     private lateinit var chipGroup: ChipGroup
     private lateinit var foodAdapter: FoodCardAdapter
     private lateinit var db: FirebaseFirestore
-
-    // === ตัวจัดการ Layout (ใหม่) ===
     private lateinit var layoutManager: LinearLayoutManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,65 +41,30 @@ class page_foodrecommend : AppCompatActivity() {
         setContentView(R.layout.activity_page_foodrecommend)
 
         // --- Initialize Views ---
-        // === เปลี่ยน ID และ Type ===
         foodRecyclerView = findViewById(R.id.viewPagerFood)
-        tabLayout = findViewById(R.id.tabLayoutDots)
         chipGroup = findViewById(R.id.chipGroupFilters)
         db = FirebaseFirestore.getInstance()
 
-        // --- Initialize Adapter (เหมือนเดิม) ---
+        // --- Initialize Adapter ---
         foodAdapter = FoodCardAdapter(emptyList())
 
-        // === ตั้งค่า RecyclerView (ใหม่ทั้งหมด) ===
-        // 1. ตั้งค่า Layout Manager ให้เป็นแนวนอน
+        // === ตั้งค่า RecyclerView ===
         layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         foodRecyclerView.layoutManager = layoutManager
-
-        // 2. ตั้งค่า Adapter
         foodRecyclerView.adapter = foodAdapter
-
-        // 3. (สำคัญ) ทำให้มันเลื่อนทีละหน้าเหมือน ViewPager
         val snapHelper = PagerSnapHelper()
         snapHelper.attachToRecyclerView(foodRecyclerView)
 
-        // 4. (ใหม่) สร้าง "จุด" เชื่อมกับ TabLayout
-        setupDotsWithRecyclerView()
-
-        // --- ตั้งค่า Listener ให้ ChipGroup (เหมือนเดิม) ---
+        // --- ตั้งค่า Listener ให้ ChipGroup ---
         setupChipGroupListener()
 
-        // --- โหลดข้อมูลครั้งแรก (เหมือนเดิม) ---
+        // --- โหลดข้อมูลครั้งแรก ---
         loadFoodDataFromFirestore("all")
-    }
-
-    // === (ใหม่) ฟังก์ชันสำหรับอัปเดต "จุด" เวลาเลื่อน ===
-    private fun setupDotsWithRecyclerView() {
-        foodRecyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                super.onScrolled(recyclerView, dx, dy)
-                // หาตำแหน่งของ item ที่อยู่ตรงกลางจอที่สุด
-                val firstVisibleItemPosition = layoutManager.findFirstVisibleItemPosition()
-                if (firstVisibleItemPosition != RecyclerView.NO_POSITION) {
-                    val currentTab = tabLayout.getTabAt(firstVisibleItemPosition)
-                    if (currentTab != null && !currentTab.isSelected) {
-                        currentTab.select()
-                    }
-                }
-            }
-        })
-    }
-
-    // === (ใหม่) ฟังก์ชันสำหรับสร้าง "จุด" ใน TabLayout ===
-    private fun setupTabLayout(count: Int) {
-        tabLayout.removeAllTabs() // ล้างของเก่า
-        for (i in 0 until count) {
-            tabLayout.addTab(tabLayout.newTab()) // ไม่ต้องตั้งชื่อ
-        }
     }
 
 
     private fun setupChipGroupListener() {
-        // ... (โค้ดส่วนนี้เหมือนเดิมเป๊ะๆ ไม่ต้องแก้) ...
+        // ... (โค้ดข้างในเหมือนเดิม) ...
         chipGroup.setOnCheckedStateChangeListener { group, checkedIds ->
 
             val filterKey = if (checkedIds.isEmpty()) {
@@ -127,7 +85,7 @@ class page_foodrecommend : AppCompatActivity() {
     }
 
     private fun loadFoodDataFromFirestore(filterKey: String) {
-        // ... (โค้ดส่วนนี้เหมือนเดิมเป๊ะๆ) ...
+        // ... (โค้ด Query เหมือนเดิม) ...
 
         val queryBase: Query = db.collection("foods")
         val finalQuery = if (filterKey == "all") {
@@ -146,8 +104,7 @@ class page_foodrecommend : AppCompatActivity() {
                     }
                 }
 
-                // === (อัปเดต) เมื่อได้ข้อมูลมา ให้สร้าง "จุด" ด้วย ===
-                setupTabLayout(tempList.size)
+                // setupTabLayout(tempList.size) // <--- ลบการเรียกฟังก์ชันนี้
 
                 foodAdapter.updateData(tempList)
                 Log.d("FirestoreDebug", "Successfully loaded ${tempList.size} items.")
@@ -165,7 +122,7 @@ class page_foodrecommend : AppCompatActivity() {
     // --- Adapter Class (เหมือนเดิมเป๊ะๆ ไม่ต้องแก้) ---
     class FoodCardAdapter(private var foodList: List<FoodItem>) :
         RecyclerView.Adapter<FoodCardAdapter.FoodViewHolder>() {
-
+        // ... (โค้ดข้างใน Adapter เหมือนเดิม) ...
         class FoodViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
             val tvFoodName: TextView = itemView.findViewById(R.id.tvFoodName)
             val tvServingSize: TextView = itemView.findViewById(R.id.tvServingSize)
