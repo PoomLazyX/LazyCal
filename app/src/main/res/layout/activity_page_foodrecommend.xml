@@ -76,6 +76,7 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="4dp"
             app:chipStrokeWidth="0dp"
+            android:backgroundTint="#a0eacf"
             android:text="ไขมันต่ำ" />
 
         <com.google.android.material.chip.Chip
@@ -85,6 +86,7 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="4dp"
             app:chipStrokeWidth="0dp"
+            android:backgroundTint="#a0eacf"
             android:text="โปรตีนสูง" />
 
         <com.google.android.material.chip.Chip
@@ -94,6 +96,7 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="4dp"
             app:chipStrokeWidth="0dp"
+            android:backgroundTint="#a0eacf"
             android:text="ไฟเบอร์สูง" />
 
         <com.google.android.material.chip.Chip
@@ -103,6 +106,7 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="4dp"
             app:chipStrokeWidth="0dp"
+            android:backgroundTint="#a0eacf"
             android:text="น้ำตาลต่ำ" />
 
         <com.google.android.material.chip.Chip
@@ -112,6 +116,7 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="4dp"
             app:chipStrokeWidth="0dp"
+            android:backgroundTint="#a0eacf"
             android:text="เน้นแป้ง" />
 
         <com.google.android.material.chip.Chip
@@ -121,6 +126,7 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="4dp"
             app:chipStrokeWidth="0dp"
+            android:backgroundTint="#a0eacf"
             android:text="แป้งน้อย" />
 
     </com.google.android.material.chip.ChipGroup>

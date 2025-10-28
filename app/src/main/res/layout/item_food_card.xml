@@ -7,17 +7,16 @@
     android:layout_height="wrap_content"
     android:layout_marginTop="8dp"
     android:layout_marginBottom="8dp"
-
     android:layout_marginStart="24dp"
     android:layout_marginEnd="24dp"
-
     app:cardCornerRadius="16dp"
     app:cardElevation="4dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="20dp">
+        android:padding="20dp"
+        android:background="@android:color/white">
 
         <TextView
             android:id="@+id/tvFoodName"
