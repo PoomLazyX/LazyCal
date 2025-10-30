@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="ThemeOverlay.LazyCal" parent="Theme.Material3.DayNight.NoActionBar" />
+    <!-- Row/widget style used by the popup -->
+    <style name="Widget.LazyCal.PopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/popup_bg</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:listPreferredItemPaddingStart">16dp</item>
+        <item name="android:listPreferredItemPaddingEnd">16dp</item>
+        <item name="android:divider">@android:color/transparent</item>
+    </style>
+
+    <!-- THEME OVERLAY NAME YOU WILL REFERENCE IN KOTLIN -->
+    <style name="ThemeOverlay.LazyCal.PopupMenu">
+        <item name="popupMenuStyle">@style/Widget.LazyCal.PopupMenu</item>
+    </style>
+
+    <style name="WeekDay">
+        <item name="android:layout_width">32dp</item>
+        <item name="android:layout_height">32dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/textSecondary</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="WeekDaySelected" parent="WeekDay">
+        <item name="android:background">@drawable/day_selected_bg</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+    <declare-styleable name="CalGaugeView">
+        <attr name="gaugeMax" format="float"/>
+        <attr name="gaugeValue" format="float"/>
+        <attr name="gaugeStartAngle" format="float"/>
+        <attr name="gaugeSweepAngle" format="float"/>
+        <attr name="gaugeStrokeWidth" format="dimension"/>
+        <attr name="gaugeBgColor" format="color"/>
+        <attr name="gaugeProgressColor" format="color"/>
+        <attr name="gaugeTextColor" format="color"/>
+    </declare-styleable>
+    <style name="GlassIcon">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_margin">2dp</item>
+    </style>
+
+</resources>

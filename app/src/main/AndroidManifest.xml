@@ -13,8 +13,9 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.LazyCal">
-
-
+        <activity
+            android:name=".CalculatorActivity"
+            android:exported="false" />
         <activity
             android:name=".SplashActivity"
             android:exported="true">
@@ -23,44 +24,29 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-
         <activity
             android:name=".HomeActivity"
             android:exported="false"
             android:theme="@style/Theme.LazyCal" />
-
-
         <activity
             android:name=".OnboardingActivity"
             android:exported="false"
             android:theme="@style/Theme.LazyCal" />
-
         <activity
             android:name=".LoginActivity"
             android:exported="false" />
-
         <activity
             android:name=".RegisterActivity"
             android:exported="false" />
-
         <activity
             android:name=".ForgotPWActivity"
             android:exported="false" />
-
         <activity
             android:name=".CheckEmailPWActivity"
             android:exported="false" />
-
         <activity
             android:name=".SpecifyActivity"
             android:exported="false" />
-
-        <!-- ถ้ามี MainActivity และไม่ได้ใช้แล้ว ให้คอมเมนต์ไว้ได้ -->
-        <!--
-        <activity
-            android:name=".MainActivity"
-            android:exported="false" />
-        -->
     </application>
+
 </manifest>
