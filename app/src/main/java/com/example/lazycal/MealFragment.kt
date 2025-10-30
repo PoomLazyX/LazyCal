@@ -150,11 +150,7 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
         if (!food.imageUrl.isNullOrBlank()) {
             ivIcon.load(food.imageUrl) {
                 crossfade(true)
-                placeholder(R.drawable.img_rice)
-                error(R.drawable.img_rice)
             }
-        } else {
-            ivIcon.setImageResource(R.drawable.img_rice)
         }
 
         // state
