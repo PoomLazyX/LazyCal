@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import android.widget.ImageButton
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
@@ -39,6 +40,11 @@ class page_foodrecommend : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_page_foodrecommend)
+
+        val btnClose = findViewById<ImageButton>(R.id.btnClose)
+        btnClose.setOnClickListener {
+            finish()
+        }
 
         // --- Initialize Views ---
         foodRecyclerView = findViewById(R.id.viewPagerFood)
