@@ -10,7 +10,7 @@
     android:layout_marginStart="24dp"
     android:layout_marginEnd="24dp"
     app:cardCornerRadius="16dp"
-    app:cardElevation="4dp">
+    app:cardElevation="6dp"> <!-- Increased elevation for better depth -->
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -18,92 +18,174 @@
         android:padding="20dp"
         android:background="@android:color/white">
 
+        <!-- Food Name -->
         <TextView
             android:id="@+id/tvFoodName"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:textColor="@android:color/black"
-            android:textSize="20sp"
+            android:textColor="#212121"
+            android:textSize="22sp"
             android:textStyle="bold"
+            android:includeFontPadding="false"
+            app:layout_constraintEnd_toStartOf="@+id/btnCalories"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             tools:text="ข้าวผัดกะเพราหมูสับ" />
 
+        <!-- Serving Size -->
         <TextView
             android:id="@+id/tvServingSize"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:textColor="@android:color/darker_gray"
-            android:textSize="16sp"
+            android:textColor="#757575"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toStartOf="@+id/btnCalories"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvFoodName"
             tools:text="1 ถ้วย" />
 
+        <!-- Calories Button (Material Button used as Chip/Tag) -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCalories"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:backgroundTint="#34A853"
+            android:layout_height="40dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:minWidth="0dp"
+            android:backgroundTint="#4CAF50"
             android:textColor="@android:color/white"
-            app:cornerRadius="16dp"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:cornerRadius="20dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            tools:text="999 kcal" />
+            app:layout_constraintBottom_toTopOf="@id/tvFat"
+            tools:text="650 kcal" />
 
-        <TextView
-            android:id="@+id/tvFat"
-            android:layout_width="0dp"
+        <!-- NUTRITION LIST START -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:textColor="@android:color/black"
-            android:textSize="16sp"
-            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvServingSize"
-            tools:text="ไขมัน 5 g" />
+            app:layout_constraintStart_toStartOf="parent">
 
-        <TextView
-            android:id="@+id/tvProtein"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="@android:color/black"
-            android:textSize="16sp"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvFat"
-            tools:text="โปรตีน 10 g" />
+            <!-- Fat -->
+            <TextView
+                android:id="@+id/tvFatLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ไขมัน"
+                android:textColor="#424242"
+                android:textSize="16sp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
-        <TextView
-            android:id="@+id/tvFiber"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="@android:color/black"
-            android:textSize="16sp"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvProtein"
-            tools:text="ไฟเบอร์ 2 mg" />
+            <TextView
+                android:id="@+id/tvFat"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#212121"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="@id/tvFatLabel"
+                tools:text="25 g" />
 
-        <TextView
-            android:id="@+id/tvSugar"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="@android:color/black"
-            android:textSize="16sp"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvFiber"
-            tools:text="น้ำตาล 3 g" />
+            <!-- Protein -->
+            <TextView
+                android:id="@+id/tvProteinLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="โปรตีน"
+                android:textColor="#424242"
+                android:textSize="16sp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvFatLabel" />
 
-        <TextView
-            android:id="@+id/tvCarbs"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="@android:color/black"
-            android:textSize="16sp"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvSugar"
-            tools:text="คาร์บ 20 g" />
+            <TextView
+                android:id="@+id/tvProtein"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#212121"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="@id/tvProteinLabel"
+                tools:text="28 g" />
+
+            <!-- Fiber -->
+            <TextView
+                android:id="@+id/tvFiberLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="ไฟเบอร์"
+                android:textColor="#424242"
+                android:textSize="16sp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvProteinLabel" />
+
+            <TextView
+                android:id="@+id/tvFiber"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#212121"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="@id/tvFiberLabel"
+                tools:text="2 mg" />
+
+            <!-- Sugar -->
+            <TextView
+                android:id="@+id/tvSugarLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="น้ำตาล"
+                android:textColor="#424242"
+                android:textSize="16sp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvFiberLabel" />
+
+            <TextView
+                android:id="@+id/tvSugar"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#212121"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="@id/tvSugarLabel"
+                tools:text="3 g" />
+
+            <!-- Carbs -->
+            <TextView
+                android:id="@+id/tvCarbsLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="คาร์โบไฮเดรต"
+                android:textColor="#424242"
+                android:textSize="16sp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvSugarLabel" />
+
+            <TextView
+                android:id="@+id/tvCarbs"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#212121"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="@id/tvCarbsLabel"
+                tools:text="80 g" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+        <!-- NUTRITION LIST END -->
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>
