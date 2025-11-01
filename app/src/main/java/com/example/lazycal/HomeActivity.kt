@@ -98,7 +98,7 @@ class HomeActivity : AppCompatActivity() {
 
         binding.cardFoodRec.setOnClickListener {
             // TODO: navigate to your Food Recommendations page
-            Toast.makeText(this, "Open Food Recommendations", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, page_foodrecommend::class.java));
         }
         glassViews.forEachIndexed { index, iv ->
             iv.setOnClickListener { onGlassClicked(index) }
