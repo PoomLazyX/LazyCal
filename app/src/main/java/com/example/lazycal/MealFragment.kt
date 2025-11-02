@@ -80,6 +80,8 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
             else -> "Meal"
         }
 
+
+
         val btnBack = view.findViewById<ImageView>(R.id.btnBack)
         btnBack.setOnClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
 

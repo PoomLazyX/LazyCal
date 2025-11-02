@@ -254,4 +254,3 @@ private fun addPressShrinkEffect(view: View, shrinkTo: Float = 0.98f, duration: 
         false
     }
 }
-

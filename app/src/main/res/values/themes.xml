@@ -5,11 +5,8 @@
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
     </style>
 
+
     <style name="Theme.LazyCal" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- ของเดิม -->
-<!--        <item name="colorPrimary">@color/white</item>-->
-<!--        <item name="android:statusBarColor">@color/brandGreen</item>-->
-<!--        <item name="android:windowLightStatusBar">true</item>-->
 
         <!-- ✅ ใช้กับ DatePicker: สีวันถูกเลือก -->
         <item name="colorSecondaryContainer">@color/brandGreen</item>
@@ -21,7 +18,6 @@
         <item name="strokeWidth">0dp</item>
         <item name="cornerSize">50%</item> <!-- ทำให้กลม -->
     </style>
-
 
 
 

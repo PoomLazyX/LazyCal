@@ -184,7 +184,6 @@ class SpecifyActivity : AppCompatActivity() {
         return if (age in 0..120) age else null
     }
 
-    // +++ โค้ดใหม่ที่เพิ่มเข้ามา +++
     private fun activityFactorFromLabel(label: String): Double {
         val s = label.lowercase(Locale.getDefault())
         return when {
