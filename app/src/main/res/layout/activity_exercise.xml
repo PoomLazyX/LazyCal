@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_gradient">
+    android:background="b">
 
   <TextView android:id="@+id/title"
       android:layout_width="match_parent"
@@ -34,7 +34,7 @@
       android:layout_marginStart="16dp"
       android:layout_marginTop="16dp"
       android:layout_marginEnd="16dp"
-      android:background="@color/brandGreen"
+      android:background="#EAF7EF"
       android:drawableStart="@drawable/ic_search"
       android:drawablePadding="10dp"
       android:hint="Search for an exercise"
@@ -93,10 +93,10 @@
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="16dp"
-        android:background="@drawable/bt_corner"
+        android:background="#EAF7EF"
         android:text="Create a New Exercise"
         android:textAllCaps="false"
-        android:textColor="@android:color/white" />
+        android:textColor="@color/textPrimary" />
   </FrameLayout>
 
 </RelativeLayout>

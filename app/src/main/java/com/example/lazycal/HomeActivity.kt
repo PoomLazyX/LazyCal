@@ -104,6 +104,11 @@ class HomeActivity : AppCompatActivity() {
             iv.setOnClickListener { onGlassClicked(index) }
         }
 
+        binding.cardExercise.setOnClickListener {
+            // TODO: navigate to your Exercise page
+            startActivity(Intent(this, ExerciseActivity::class.java));
+        }
+
         // Header row toggles expand/collapse
         val toggle = View.OnClickListener { toggleFoodCard() }
         binding.foodHeader.setOnClickListener(toggle)
@@ -253,4 +258,6 @@ class HomeActivity : AppCompatActivity() {
             }
             .show()
     }
+
+
 }

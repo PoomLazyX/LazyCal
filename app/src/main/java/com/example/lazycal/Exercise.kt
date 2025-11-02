@@ -72,88 +72,105 @@ class ExerciseActivity : AppCompatActivity() {
             } else false
         }
 
-        // ===== Two-stage swipe: First reveals button, second deletes =====
-        val clampPx = (resources.displayMetrics.density * 60f).toInt() // Button width
-        val clampedPos = mutableSetOf<Int>() // Positions that are clamped open
-        val lastDx = mutableMapOf<Int, Float>() // Last swipe distance (negative value)
+        // ===== Two-stage swipe: first reveal, second delete =====
+        val clampPx = (resources.displayMetrics.density * 60f).toInt()
+        val clamped = mutableSetOf<Int>() // positions that are currently "opened"
 
-        fun isClamped(vh: RecyclerView.ViewHolder) = clampedPos.contains(vh.bindingAdapterPosition)
+        fun isClamped(vh: RecyclerView.ViewHolder) =
+            clamped.contains(vh.bindingAdapterPosition)
 
         fun setClamped(vh: RecyclerView.ViewHolder, value: Boolean) {
             val pos = vh.bindingAdapterPosition
-            if (value) clampedPos.add(pos) else clampedPos.remove(pos)
+            if (pos != RecyclerView.NO_POSITION) {
+                if (value) clamped.add(pos) else clamped.remove(pos)
+            }
         }
 
         val swipe = object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
 
-            override fun onMove(rv: RecyclerView, vh: RecyclerView.ViewHolder, t: RecyclerView.ViewHolder) = false
+            override fun onMove(
+                rv: RecyclerView,
+                vh: RecyclerView.ViewHolder,
+                target: RecyclerView.ViewHolder
+            ) = false
 
+            // เรียกเมื่อปัดครบ threshold เท่านั้น
             override fun onSwiped(vh: RecyclerView.ViewHolder, dir: Int) {
                 val pos = vh.bindingAdapterPosition
-                val dx = lastDx[pos] ?: 0f
+                if (pos == RecyclerView.NO_POSITION) return
 
-                // If not yet clamped or swipe is not deep enough, clamp it open and refresh
-                val firstStage = !isClamped(vh)
-                val notDeepEnough = dx > -clampPx * 1.6f // Must swipe > 1.6x button width to delete
-                if (firstStage || notDeepEnough) {
+                if (!isClamped(vh)) {
+                    // จังหวะแรก: แค่เปิดปุ่มค้าง → ยกเลิกการลบ
                     setClamped(vh, true)
-                    adapter.notifyItemChanged(pos)
+                    adapter.notifyItemChanged(pos) // reset สถานะ "ถูกลบ" ของ ITH
                     return
                 }
 
-                // Second stage & deep enough swipe -> real delete
+                // จังหวะที่สอง: ลบจริง
                 val item = adapter.getItemAt(pos)
                 vm.delete(item)
                 setClamped(vh, false)
-                lastDx.remove(pos)
             }
 
-            override fun getSwipeThreshold(vh: RecyclerView.ViewHolder): Float = 0.35f
+            // ครั้งแรกให้ threshold สูงเพื่อไม่ให้ onSwiped ถูกเรียกง่าย ๆ
+            override fun getSwipeThreshold(vh: RecyclerView.ViewHolder): Float =
+                if (isClamped(vh)) 0.35f else 2.0f
 
             override fun onChildDraw(
-                c: Canvas, rv: RecyclerView, vh: RecyclerView.ViewHolder,
-                dX: Float, dY: Float, actionState: Int, isCurrentlyActive: Boolean
+                c: Canvas,
+                rv: RecyclerView,
+                vh: RecyclerView.ViewHolder,
+                dX: Float,
+                dY: Float,
+                actionState: Int,
+                isCurrentlyActive: Boolean
             ) {
                 val v = vh.itemView
-                val pos = vh.bindingAdapterPosition
+                if (vh.bindingAdapterPosition == RecyclerView.NO_POSITION) return
 
-                if (vh.bindingAdapterPosition == -1) return
-
-                // Draw red background + "Delete"
+                // วาดพื้นหลังแดง + "Delete"
                 if (dX < 0 || isClamped(vh)) {
                     val bg = Paint().apply { color = Color.parseColor("#E53935") }
-                    val reveal = if (isClamped(vh)) clampPx.toFloat() else (-dX).coerceAtMost(clampPx.toFloat())
+                    val reveal = if (isClamped(vh)) clampPx.toFloat()
+                    else (-dX).coerceAtMost(clampPx.toFloat())
                     c.drawRect(v.right - reveal, v.top.toFloat(), v.right.toFloat(), v.bottom.toFloat(), bg)
 
                     val text = "Delete"
                     val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 42f }
                     val tw = tp.measureText(text)
-                    c.drawText(text, v.right - clampPx / 2 - tw / 2, v.top + v.height / 2f + 14f, tp)
+                    c.drawText(text, v.right - clampPx / 2f - tw / 2f, v.top + v.height / 2f + 14f, tp)
                 }
 
-                // Control item's translation and clamped state
-                var targetX = dX
-                if (isClamped(vh)) {
-                    targetX = dX - clampPx
+                // ระหว่างลาก: จำกัดช่วง [-clampPx, 0]
+                val base = if (isClamped(vh)) dX - clampPx else dX
+                val tx = base.coerceIn(-clampPx.toFloat(), 0f)
+                v.translationX = tx
+
+                // ปล่อยนิ้ว: ตัดสินใจ "ค้าง/ปิด" แล้ว SNAP ไปตำแหน่งสุดท้าย
+                if (!isCurrentlyActive) {
+                    if (!isClamped(vh) && tx <= -clampPx / 2f) {
+                        setClamped(vh, true)
+                        v.translationX = -clampPx.toFloat()
+                    } else if (isClamped(vh) && tx > -clampPx / 2f) {
+                        setClamped(vh, false)
+                        v.translationX = 0f
+                    } else {
+                        v.translationX = if (isClamped(vh)) -clampPx.toFloat() else 0f
+                    }
                 }
-                v.translationX = targetX
-                lastDx[pos] = dX
+
+                super.onChildDraw(c, rv, vh, dX, dY, actionState, isCurrentlyActive)
             }
 
             override fun clearView(rv: RecyclerView, vh: RecyclerView.ViewHolder) {
                 super.clearView(rv, vh)
-                val wasClamped = isClamped(vh)
-
-                if (vh.itemView.translationX < -clampPx / 2 && !wasClamped) {
-                    setClamped(vh, true)
-                } else if (vh.itemView.translationX > -clampPx / 2 && wasClamped) {
-                    setClamped(vh, false)
-                }
+                // ย้ำตำแหน่งสุดท้ายหลัง animation
                 vh.itemView.translationX = if (isClamped(vh)) -clampPx.toFloat() else 0f
             }
         }
 
         ItemTouchHelper(swipe).attachToRecyclerView(rv)
+
     }
 
     private fun applyFilter(query: String, emptyView: TextView) {

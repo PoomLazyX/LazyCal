@@ -51,6 +51,12 @@
         <activity
             android:name=".CalculatorActivity"
             android:exported="false" />
+        <activity
+            android:name=".ExerciseActivity"
+            android:exported="false" />
+        <activity
+            android:name=".NewExerciseActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

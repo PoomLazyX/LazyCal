@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_gradient">
+    android:background="@color/white">
 
   <TextView
       android:id="@+id/title"
@@ -26,60 +26,70 @@
       android:src="@drawable/ic_arrow_back"
       app:tint="@color/textPrimary" />
 
-  <EditText
-      android:id="@+id/description"
+  <TextView
+      android:id="@+id/textExercise"
+      android:layout_width="match_parent"
+      android:layout_height="25dp"
+      android:layout_marginTop="16dp"
+      android:layout_marginStart="15dp"
+      android:layout_below="@id/title"
+      android:textSize="20dp"
+      android:text="Exercise"
+      />
+
+  <!-- Exercise picker -->
+  <com.google.android.material.textfield.MaterialAutoCompleteTextView
+      android:id="@+id/actvExercise"
       android:layout_width="match_parent"
       android:layout_height="50dp"
-      android:layout_below="@id/title"
-      android:layout_marginTop="16dp"
+      android:layout_below="@+id/textExercise"
       android:layout_marginStart="10dp"
       android:layout_marginEnd="10dp"
-      android:background="@color/brandGreen"
-      android:hint="Description"
+      android:layout_marginTop="5dp"
+      android:background="#EAF7EF"
+      android:hint="Select an exercise"
       android:paddingStart="20dp"
       android:textColor="@color/textPrimary"
       android:textColorHint="@color/textSecondary" />
 
+  <TextView
+      android:id="@+id/textTime"
+      android:layout_width="match_parent"
+      android:layout_height="25dp"
+      android:layout_marginTop="16dp"
+      android:layout_marginStart="15dp"
+      android:layout_below="@id/actvExercise"
+      android:textSize="20dp"
+      android:text="Time (minutes)"
+      />
+
+  <!-- How long (minutes)? (Required) -->
   <EditText
       android:id="@+id/etMinutes"
       android:layout_width="match_parent"
       android:layout_height="50dp"
-      android:layout_below="@id/description"
+      android:layout_below="@id/textTime"
       android:layout_marginStart="10dp"
       android:layout_marginEnd="10dp"
-      android:layout_marginTop="12dp"
+      android:layout_marginTop="5dp"
+      android:background="#EAF7EF"
+      android:hint="How long ?"
       android:inputType="number"
-      android:background="@color/brandGreen"
-      android:hint="How long (minutes)? (Required)"
       android:paddingStart="20dp"
       android:textColor="@color/textPrimary"
       android:textColorHint="@color/textSecondary" />
 
+  <!-- Start Time (ของเดิม) -->
   <EditText
-      android:id="@+id/etCalories"
+      android:id="@+id/etStartTime"
       android:layout_width="match_parent"
       android:layout_height="50dp"
       android:layout_below="@id/etMinutes"
       android:layout_marginStart="10dp"
       android:layout_marginEnd="10dp"
       android:layout_marginTop="12dp"
-      android:inputType="number"
-      android:background="@color/brandGreen"
-      android:hint="Calories Burned (Required)"
-      android:paddingStart="20dp"
-      android:textColor="@color/textPrimary"
-      android:textColorHint="@color/textSecondary" />
-
-  <EditText
-      android:id="@+id/etStartTime"
-      android:layout_width="match_parent"
-      android:layout_height="50dp"
-      android:layout_below="@id/etCalories"
-      android:layout_marginStart="10dp"
-      android:layout_marginEnd="10dp"
-      android:layout_marginTop="12dp"
       android:focusable="false"
-      android:background="@color/brandGreen"
+      android:background="#EAF7EF"
       android:hint="Start Time"
       android:paddingStart="20dp"
       android:textColor="@color/textPrimary"
@@ -92,7 +102,7 @@
       android:layout_alignParentBottom="true"
       android:layout_margin="16dp"
       android:text="Save"
-      android:background="@drawable/bt_corner"
+      android:background="#EAF7EF"
       android:textAllCaps="false"
-      android:textColor="@android:color/white" />
+      android:textColor="@color/textPrimary" />
 </RelativeLayout>
