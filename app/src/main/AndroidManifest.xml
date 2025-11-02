@@ -14,6 +14,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.LazyCal">
         <activity
+            android:name=".EditProfile"
+            android:exported="false" />
+        <activity
             android:name=".page_foodrecommend"
             android:exported="false" />
         <activity
