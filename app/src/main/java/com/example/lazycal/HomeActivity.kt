@@ -2,70 +2,79 @@ package com.example.lazycal
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Button
-import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
-import com.google.firebase.auth.FirebaseAuth
 import android.view.View
 import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.view.ContextThemeWrapper
+import androidx.appcompat.widget.PopupMenu
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.view.isVisible
 import androidx.transition.AutoTransition
 import androidx.transition.TransitionManager
 import com.example.lazycal.databinding.PageHomeBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.firebase.auth.FirebaseAuth
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
-import androidx.appcompat.view.ContextThemeWrapper
-import androidx.appcompat.widget.PopupMenu
-import androidx.core.content.ContextCompat
-import androidx.core.graphics.drawable.DrawableCompat
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.firestore
 import kotlin.math.roundToInt
-// ------------------------------
 
 class HomeActivity : AppCompatActivity() {
+
     private lateinit var dayCells: List<View>
     private lateinit var tvDows:  List<TextView>
     private lateinit var tvDates: List<TextView>
+
     private var calMax = 2300
     private var foodCal = 0       // calories consumed today
     private var exerciseCal = 0
+
     // Macro goals (g)
     private var carbsGoal = 100
     private var fatGoal = 100
     private var proteinGoal = 100
+
     // Macro progress (g)
     private var carbsG = 0
     private var fatG = 0
     private var proteinG = 0
+
     private val maxGlasses = 8
     private var waterCount = 0
     private lateinit var glassViews: List<ImageView>
+
     private lateinit var binding: PageHomeBinding
     private var foodExpanded = false
 
-    // ---- NEW: ratios (ปรับได้) ----
+    // ---- Ratios (ปรับได้) ----
     private val CARB_RATIO    = 0.50
     private val PROTEIN_RATIO = 0.20
     private val FAT_RATIO     = 0.30
-    // ---- NEW: Firestore listener ----
+
+    // ---- Firestore listener ----
     private var intakeListener: ListenerRegistration? = null
+
+    // ------------------------------
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = PageHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        // Overflow menu
         binding.btnOverflow.setOnClickListener { v ->
             val themedCtx = ContextThemeWrapper(this, R.style.ThemeOverlay_LazyCal_PopupMenu)
             val popup = PopupMenu(themedCtx, v)
             popup.menuInflater.inflate(R.menu.home_menu, popup.menu)
             popup.setForceShowIcon(true)
+
             val tint = ContextCompat.getColor(this, R.color.textPrimary)
             for (i in 0 until popup.menu.size()) {
                 popup.menu.getItem(i).icon?.let { d ->
@@ -84,18 +93,26 @@ class HomeActivity : AppCompatActivity() {
         }
 
         // map ids (0..6)
-        dayCells = listOf(binding.dayCell0, binding.dayCell1, binding.dayCell2,
-            binding.dayCell3, binding.dayCell4, binding.dayCell5, binding.dayCell6)
-        tvDows   = listOf(binding.tvDow0, binding.tvDow1, binding.tvDow2,
-            binding.tvDow3, binding.tvDow4, binding.tvDow5, binding.tvDow6)
-        tvDates  = listOf(binding.tvDate0, binding.tvDate1, binding.tvDate2,
-            binding.tvDate3, binding.tvDate4, binding.tvDate5, binding.tvDate6)
+        dayCells = listOf(
+            binding.dayCell0, binding.dayCell1, binding.dayCell2,
+            binding.dayCell3, binding.dayCell4, binding.dayCell5, binding.dayCell6
+        )
+        tvDows   = listOf(
+            binding.tvDow0, binding.tvDow1, binding.tvDow2,
+            binding.tvDow3, binding.tvDow4, binding.tvDow5, binding.tvDow6
+        )
+        tvDates  = listOf(
+            binding.tvDate0, binding.tvDate1, binding.tvDate2,
+            binding.tvDate3, binding.tvDate4, binding.tvDate5, binding.tvDate6
+        )
 
-        setupWeekRow()
+        setupWeekRow()   // เติม label + วันที่ + ไฮไลต์วันนี้
+
         glassViews = listOf(
             binding.glass0, binding.glass1, binding.glass2, binding.glass3,
             binding.glass4, binding.glass5, binding.glass6, binding.glass7
         )
+
         calMax = 2300
         foodCal = 0
         exerciseCal = 0
@@ -103,64 +120,72 @@ class HomeActivity : AppCompatActivity() {
         updateMacrosUI()
         renderWaterRow()
 
+        // Navigation cards
         binding.cardCalculator.setOnClickListener {
             startActivity(Intent(this, CalculatorActivity::class.java))
         }
         binding.cardFoodRec.setOnClickListener {
-            startActivity(Intent(this, page_foodrecommend::class.java));
+            startActivity(Intent(this, page_foodrecommend::class.java))
         }
+        binding.cardExercise.setOnClickListener {
+            startActivity(Intent(this, ExerciseActivity::class.java))
+        }
+
+        // Water tracker clicks
         glassViews.forEachIndexed { index, iv ->
             iv.setOnClickListener { onGlassClicked(index) }
         }
 
-        // ----- Expand/Collapse Food today -----
-        val foodHeader  = findViewById<View>(R.id.foodHeader)
-        val foodContent = findViewById<View>(R.id.foodContent)
-        val ivFoodArrow = findViewById<ImageView>(R.id.ivFoodArrow)
-        foodHeader.setOnClickListener {
-            val show = foodContent.visibility != View.VISIBLE
-            foodContent.visibility = if (show) View.VISIBLE else View.GONE
-            ivFoodArrow.setImageResource(
-                if (show) R.drawable.ic_expand_more else R.drawable.ic_expand_more
-            )
-        }
+        // Header row toggles expand/collapse (ใช้แอนิเมชันและ arrow rotation แบบ baseline)
+        val toggle = View.OnClickListener { toggleFoodCard() }
+        binding.foodHeader.setOnClickListener(toggle)
+        binding.ivFoodArrow.setOnClickListener(toggle)
 
-        // ----- ตั้งค่าแถวอาหาร 4 มื้อ -----
-        setFoodRow(findViewById(R.id.rowBreakfast), "Breakfast", R.drawable.ic_breakfast, "breakfast")
-        setFoodRow(findViewById(R.id.rowLunch),     "Lunch",     R.drawable.ic_lunch,     "lunch")
-        setFoodRow(findViewById(R.id.rowDinner),    "Dinner",    R.drawable.ic_dinner,    "dinner")
-        setFoodRow(findViewById(R.id.rowSnacks),    "Snacks",    R.drawable.ic_snack,     "snack")
+        // ตั้งค่าแถวอาหาร 4 มื้อ (ใช้ binding แบบ baseline แต่ส่ง mealType ไปด้วย)
+        setFoodRow(root = binding.rowBreakfast.root, title = "Breakfast", iconRes = R.drawable.ic_breakfast, mealType = "breakfast")
+        setFoodRow(root = binding.rowLunch.root,     title = "Lunch",     iconRes = R.drawable.ic_lunch,     mealType = "lunch")
+        setFoodRow(root = binding.rowDinner.root,    title = "Dinner",    iconRes = R.drawable.ic_dinner,    mealType = "dinner")
+        setFoodRow(root = binding.rowSnacks.root,    title = "Snacks",    iconRes = R.drawable.ic_snack,     mealType = "snack")
 
-        // ---- NEW: โหลดเป้าหมายจาก Firestore (tdee/bmr) ----
+        // โหลดเป้าหมายจาก Firestore (tdee/bmr)
         loadUserGoalsFromFirestore()
     }
 
-    // ---- NEW: start/stop realtime listener ----
+    // ---- start/stop realtime listener ----
     override fun onStart() {
         super.onStart()
         startIntakeListener()
     }
+
     override fun onStop() {
         super.onStop()
         stopIntakeListener()
     }
+
     private fun stopIntakeListener() {
         intakeListener?.remove()
         intakeListener = null
     }
 
+    // ------------------------------ UI helpers ------------------------------
+
     private fun setupWeekRow() {
         val today = LocalDate.now()
         val startOfWeek = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY))
         val dowLabels = arrayOf("S","M","T","W","Th","F","Sa")
+
         for (i in 0..6) {
             val date = startOfWeek.plusDays(i.toLong())
             tvDows[i].text  = dowLabels[i]
             tvDates[i].text = date.dayOfMonth.toString()
+
+            // default style
             tvDows[i].setTextColor(getColor(R.color.textSecondary))
             tvDates[i].setTextColor(getColor(R.color.textSecondary))
             dayCells[i].background = null
         }
+
+        // highlight TODAY
         val idxToday = ChronoUnit.DAYS.between(startOfWeek, today).toInt()
         if (idxToday in 0..6) {
             dayCells[idxToday].background = getDrawable(R.drawable.bg_today_chip)
@@ -181,15 +206,17 @@ class HomeActivity : AppCompatActivity() {
         binding.tvExerciseCal.text = exerciseCal.toString()
     }
 
-    // you can call these from your buttons / log screens
+    // call from other screens
     fun addFood(kcal: Int) {
         foodCal = (foodCal + kcal).coerceAtLeast(0)
         updateCalUI()
     }
+
     fun addExercise(kcal: Int) {
         exerciseCal = (exerciseCal + kcal).coerceAtLeast(0)
         updateCalUI()
     }
+
     fun setCalorieGoal(newMax: Int) {
         calMax = newMax.coerceAtLeast(1)
         updateCalUI()
@@ -209,7 +236,6 @@ class HomeActivity : AppCompatActivity() {
         binding.tvProteinGrams.text = "${proteinG}/${proteinGoal}g"
     }
 
-    // Call these when adding food entries:
     fun addCarbs(g: Int)   { carbsG   = (carbsG + g).coerceAtLeast(0);   updateMacrosUI() }
     fun addFat(g: Int)     { fatG     = (fatG + g).coerceAtLeast(0);     updateMacrosUI() }
     fun addProtein(g: Int) { proteinG = (proteinG + g).coerceAtLeast(0); updateMacrosUI() }
@@ -222,6 +248,7 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun renderWaterRow() {
+        // Set each glass to full / plus / empty
         for (i in 0 until maxGlasses) {
             val res = when {
                 i < waterCount -> R.drawable.glass_full
@@ -229,21 +256,25 @@ class HomeActivity : AppCompatActivity() {
                 else -> R.drawable.glass_empty
             }
             glassViews[i].setImageResource(res)
-            updateWaterLabel()
+            updateWaterLabel() // (ตามโค้ดเดิม เรียกในลูปเพื่อไม่ให้ behavior เปลี่ยน)
         }
     }
 
     private fun onGlassClicked(index: Int) {
         when {
+            // tap on the "+" glass -> fill it
             index == waterCount && waterCount < maxGlasses -> {
                 waterCount++
                 renderWaterRow()
             }
+            // tap on the latest full glass -> unfill it
             index == waterCount - 1 && waterCount > 0 -> {
                 waterCount--
                 renderWaterRow()
             }
-            else -> { }
+            else -> {
+                // ignore
+            }
         }
     }
 
@@ -253,10 +284,14 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun toggleFoodCard() {
+        // Animate size change + arrow rotation (baseline behavior)
         TransitionManager.beginDelayedTransition(binding.cardFood, AutoTransition())
         foodExpanded = !foodExpanded
         binding.foodContent.isVisible = foodExpanded
-        binding.ivFoodArrow.animate().rotation(if (foodExpanded) 180f else 0f).setDuration(150).start()
+        binding.ivFoodArrow.animate()
+            .rotation(if (foodExpanded) 180f else 0f)
+            .setDuration(150)
+            .start()
     }
 
     private fun setFoodRow(root: View, title: String, iconRes: Int, mealType: String) {
@@ -286,18 +321,19 @@ class HomeActivity : AppCompatActivity() {
     }
 
     // =========================
-    // NEW: Goals from Firestore
+    // Goals from Firestore
     // =========================
     private fun loadUserGoalsFromFirestore() {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
-        Firebase.firestore.collection("users")
+        Firebase.firestore
+            .collection("users")
             .document(uid)
             .get()
             .addOnSuccessListener { doc ->
-                val tdee = doc.getDouble("tdee")
+                val bmr = doc.getDouble("bmr")
                 // val bmr  = doc.getDouble("bmr") // เผื่อใช้ต่อยอด
-                if (tdee != null && tdee > 0) {
-                    applyGoalsFromTdee(tdee)
+                if (bmr != null && bmr > 0) {
+                    applyGoalsFromTdee(bmr)
                 }
             }
             .addOnFailureListener {
@@ -316,7 +352,7 @@ class HomeActivity : AppCompatActivity() {
     }
 
     // ==================================
-    // NEW: Realtime intake (วันนี้เท่านั้น)
+    // Realtime intake (วันนี้เท่านั้น)
     // ==================================
     private fun startIntakeListener() {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
@@ -359,7 +395,7 @@ class HomeActivity : AppCompatActivity() {
             }
     }
 
-    // ---- NEW: ให้ตรงรูปแบบ dd-MM-yyyy ----
+    // ---- รูปแบบ dd-MM-yyyy ----
     private fun todayKey(): String {
         val cal = java.util.Calendar.getInstance()
         val d = String.format("%02d", cal.get(java.util.Calendar.DAY_OF_MONTH))

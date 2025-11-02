@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white">
+
+  <TextView
+      android:id="@+id/title"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="16dp"
+      android:gravity="center"
+      android:text="New Exercise"
+      android:textColor="@color/textPrimary"
+      android:textSize="24sp"
+      android:textStyle="bold" />
+
+  <ImageButton
+      android:id="@+id/btnBack"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_margin="20dp"
+      android:background="?attr/selectableItemBackgroundBorderless"
+      android:contentDescription="Back"
+      android:src="@drawable/ic_arrow_back"
+      app:tint="@color/textPrimary" />
+
+  <TextView
+      android:id="@+id/textExercise"
+      android:layout_width="match_parent"
+      android:layout_height="25dp"
+      android:layout_marginTop="16dp"
+      android:layout_marginStart="15dp"
+      android:layout_below="@id/title"
+      android:textSize="20dp"
+      android:text="Exercise"
+      />
+
+  <!-- Exercise picker -->
+  <com.google.android.material.textfield.MaterialAutoCompleteTextView
+      android:id="@+id/actvExercise"
+      android:layout_width="match_parent"
+      android:layout_height="50dp"
+      android:layout_below="@+id/textExercise"
+      android:layout_marginStart="10dp"
+      android:layout_marginEnd="10dp"
+      android:layout_marginTop="5dp"
+      android:background="#EAF7EF"
+      android:hint="Select an exercise"
+      android:paddingStart="20dp"
+      android:textColor="@color/textPrimary"
+      android:textColorHint="@color/textSecondary" />
+
+  <TextView
+      android:id="@+id/textTime"
+      android:layout_width="match_parent"
+      android:layout_height="25dp"
+      android:layout_marginTop="16dp"
+      android:layout_marginStart="15dp"
+      android:layout_below="@id/actvExercise"
+      android:textSize="20dp"
+      android:text="Time (minutes)"
+      />
+
+  <!-- How long (minutes)? (Required) -->
+  <EditText
+      android:id="@+id/etMinutes"
+      android:layout_width="match_parent"
+      android:layout_height="50dp"
+      android:layout_below="@id/textTime"
+      android:layout_marginStart="10dp"
+      android:layout_marginEnd="10dp"
+      android:layout_marginTop="5dp"
+      android:background="#EAF7EF"
+      android:hint="How long ?"
+      android:inputType="number"
+      android:paddingStart="20dp"
+      android:textColor="@color/textPrimary"
+      android:textColorHint="@color/textSecondary" />
+
+  <!-- Start Time (ของเดิม) -->
+  <EditText
+      android:id="@+id/etStartTime"
+      android:layout_width="match_parent"
+      android:layout_height="50dp"
+      android:layout_below="@id/etMinutes"
+      android:layout_marginStart="10dp"
+      android:layout_marginEnd="10dp"
+      android:layout_marginTop="12dp"
+      android:focusable="false"
+      android:background="#EAF7EF"
+      android:hint="Start Time"
+      android:paddingStart="20dp"
+      android:textColor="@color/textPrimary"
+      android:textColorHint="@color/textSecondary" />
+
+  <androidx.appcompat.widget.AppCompatButton
+      android:id="@+id/btnSave"
+      android:layout_width="match_parent"
+      android:layout_height="52dp"
+      android:layout_alignParentBottom="true"
+      android:layout_margin="16dp"
+      android:text="Save"
+      android:background="#EAF7EF"
+      android:textAllCaps="false"
+      android:textColor="@color/textPrimary" />
+</RelativeLayout>
