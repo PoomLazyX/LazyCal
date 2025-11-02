@@ -330,10 +330,10 @@ class HomeActivity : AppCompatActivity() {
             .document(uid)
             .get()
             .addOnSuccessListener { doc ->
-                val bmr = doc.getDouble("bmr")
+                val tdee = doc.getDouble("tdee")
                 // val bmr  = doc.getDouble("bmr") // เผื่อใช้ต่อยอด
-                if (bmr != null && bmr > 0) {
-                    applyGoalsFromTdee(bmr)
+                if (tdee != null && tdee > 0) {
+                    applyGoalsFromTdee(tdee)
                 }
             }
             .addOnFailureListener {
