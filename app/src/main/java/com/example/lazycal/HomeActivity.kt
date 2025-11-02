@@ -107,7 +107,7 @@ class HomeActivity : AppCompatActivity() {
             startActivity(Intent(this, CalculatorActivity::class.java))
         }
         binding.cardFoodRec.setOnClickListener {
-            Toast.makeText(this, "Open Food Recommendations", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, page_foodrecommend::class.java));
         }
         glassViews.forEachIndexed { index, iv ->
             iv.setOnClickListener { onGlassClicked(index) }

@@ -67,7 +67,7 @@ class LoginActivity : AppCompatActivity() {
                 .addOnCompleteListener { task ->
                     btnLogin.isEnabled = true
                     if (task.isSuccessful) {
-                        val i = Intent(this, HomeActivity::class.java)
+                        val i = Intent(this, page_foodrecommend::class.java)
                         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                         startActivity(i)
                     } else {
