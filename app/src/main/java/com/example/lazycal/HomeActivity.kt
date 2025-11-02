@@ -3,6 +3,7 @@ package com.example.lazycal
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
@@ -81,11 +82,14 @@ class HomeActivity : AppCompatActivity() {
                     DrawableCompat.setTint(DrawableCompat.wrap(d), tint)
                 }
             }
+
+            //go to Edit Profile
             popup.setOnMenuItemClickListener { item ->
                 when (item.itemId) {
-                    R.id.action_profile -> { Toast.makeText(this, "Profile", Toast.LENGTH_SHORT).show(); true }
-                    R.id.action_settings -> { Toast.makeText(this, "Settings", Toast.LENGTH_SHORT).show(); true }
-                    R.id.action_sign_out -> { confirmSignOut(); true }
+                    R.id.action_profile -> { val intent = Intent(this, EditProfile::class.java)
+                        startActivity(intent)
+                        true
+                    }
                     else -> false
                 }
             }
