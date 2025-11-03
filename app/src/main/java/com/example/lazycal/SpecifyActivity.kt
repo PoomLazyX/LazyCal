@@ -26,11 +26,14 @@ class SpecifyActivity : AppCompatActivity() {
     private lateinit var spinnerActivityLevel: Spinner
     private lateinit var btnOk: Button
 
+    // ★ เก็บ username ที่รับมาจาก Register/Firebase ไว้ใช้ตอนบันทึก
+    private var usernameFromRegister: String = "User"
+
     enum class Sex { MALE, FEMALE }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.page_specify) // ← ใช้ชื่อ XML ของคุณ
+        setContentView(R.layout.page_specify)
 
         etBirthdate = findViewById(R.id.etBirthdate)
         rgSex = findViewById(R.id.rgSex)
@@ -41,6 +44,17 @@ class SpecifyActivity : AppCompatActivity() {
         spinnerBloodType = findViewById(R.id.spinnerBloodType)
         spinnerActivityLevel = findViewById(R.id.spinnerActivityLevel)
         btnOk = findViewById(R.id.btnOk)
+
+        // ★ 1) รับ username จาก RegisterActivity (putExtra("etname", name))
+        val fromExtra = intent.getStringExtra("etname")?.trim()
+        val fromDisplay = Firebase.auth.currentUser?.displayName?.trim()
+        val fromEmail = Firebase.auth.currentUser?.email?.substringBefore('@')?.trim()
+        usernameFromRegister = when {
+            !fromExtra.isNullOrEmpty()   -> fromExtra
+            !fromDisplay.isNullOrEmpty() -> fromDisplay
+            !fromEmail.isNullOrEmpty()   -> fromEmail
+            else -> "User"
+        }
 
         // date picker
         etBirthdate.setOnClickListener { showDatePicker() }
@@ -94,13 +108,13 @@ class SpecifyActivity : AppCompatActivity() {
         if (actLabel.isEmpty()) { toast("Please select activity"); return }
 
         val age = calcAgeFrom(birthStr) ?: run { toast("Invalid date format: use YYYY/MM/DD"); return }
-        // --- เปลี่ยนมาใช้ฟังก์ชันใหม่ ---
         val factor = activityFactorFromLabel(actLabel)
         val bmr = bmrMifflinStJeor(weight, height, age, sex)
         val tdee = bmr * factor
 
-        // บันทึก Firestore แล้วค่อยเด้งไปหน้า Home
+        // ★ 2) ส่ง username เข้า saveToFirestore ด้วย
         saveToFirestore(
+            username = usernameFromRegister,
             birthdate = birthStr,
             age = age,
             sex = sex.name,
@@ -115,6 +129,7 @@ class SpecifyActivity : AppCompatActivity() {
     }
 
     private fun saveToFirestore(
+        username : String = "",
         birthdate: String,
         age: Int,
         sex: String,
@@ -132,27 +147,26 @@ class SpecifyActivity : AppCompatActivity() {
             return
         }
 
-        // กันกดซ้ำตอนเซฟ
         btnOk.isEnabled = false
 
         val data = hashMapOf(
-            "birthdate" to birthdate,
+            "username" to username,              // ★ บันทึกชื่อผู้ใช้จาก Register
+            "birthdate" to birthdate,            // เก็บแบบ String (ตามหน้าปัจจุบัน)
             "ageYears" to age,
-            "sex" to sex, // "MALE"/"FEMALE"
+            "sex" to sex,                         // "MALE"/"FEMALE"
             "heightCm" to heightCm,
             "weightKg" to weightKg,
             "bloodType" to bloodType,
-            "activityLabel" to activityLabel, // เก็บข้อความทั้งบรรทัดไว้ด้วย
-            "activityFactor" to activityFactor, // และเก็บค่าที่ใช้คำนวณ
+            "activityLabel" to activityLabel,     // เก็บ label ไว้ดูย้อนหลัง
+            "activityFactor" to activityFactor,   // ค่าที่ใช้คำนวณ
             "bmr" to bmr,
             "tdee" to tdee,
             "updatedAt" to com.google.firebase.Timestamp.now()
         )
 
-        // โครงสร้าง: users/{uid}  (merge เผื่อมีฟิลด์อื่นในอนาคต)
         Firebase.firestore.collection("users")
             .document(uid)
-            .set(data, SetOptions.merge())
+            .set(data, SetOptions.merge())        // merge กันฟิลด์อื่นทับ
             .addOnSuccessListener {
                 toast("Saved ✅")
                 goHome()
@@ -164,12 +178,11 @@ class SpecifyActivity : AppCompatActivity() {
     }
 
     private fun goHome() {
-        // เคลียร์ stack เล็กน้อย ป้องกันกดย้อนกลับแล้วกลับมาหน้านี้
         val intent = Intent(this, HomeActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
         }
         startActivity(intent)
-        finish() // ปิดหน้านี้
+        finish()
     }
 
     private fun calcAgeFrom(yyyyMMdd: String): Int? {
@@ -187,15 +200,10 @@ class SpecifyActivity : AppCompatActivity() {
     private fun activityFactorFromLabel(label: String): Double {
         val s = label.lowercase(Locale.getDefault())
         return when {
-            // นั่งๆ นอนๆ
             "sedentary" in s || "little or no exercise" in s -> 1.2
-            // เบา 1–3 วัน/สัปดาห์
             "lightly active" in s || "exercise 1-3" in s -> 1.375
-            // กลาง 3–5 วัน/สัปดาห์
             "moderately active" in s || "exercise 3-5" in s -> 1.55
-            // หนัก 6–7 วัน/สัปดาห์
             "very active" in s || "exercise 6-7" in s -> 1.725
-            // หนักมาก และทำงานใช้แรง
             "extra active" in s || "very hard exercise" in s -> 1.9
             else -> 1.2
         }

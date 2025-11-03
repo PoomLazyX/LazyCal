@@ -90,6 +90,11 @@ class HomeActivity : AppCompatActivity() {
                         startActivity(intent)
                         true
                     }
+                    R.id.action_sign_out -> {
+                        // ✅ เรียก dialog ยืนยันแล้ว logout ตามที่เขียนไว้
+                        confirmSignOut()
+                        true
+                    }
                     else -> false
                 }
             }
