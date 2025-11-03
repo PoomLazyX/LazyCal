@@ -42,4 +42,8 @@
         <item name="android:layout_margin">2dp</item>
     </style>
 
+    <style name="ToolbarTitleText" parent="TextAppearance.Widget.AppCompat.Toolbar.Title">
+        <item name="android:textSize">160sp</item>
+        <item name="android:textColor">@android:color/black</item>
+    </style>
 </resources>

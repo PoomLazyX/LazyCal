@@ -19,7 +19,13 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import java.text.SimpleDateFormat
 import java.util.*
-
+import android.text.InputType
+import android.widget.EditText
+import android.view.Gravity
+import android.view.View
+import com.google.android.material.textfield.TextInputLayout
+import androidx.transition.AutoTransition
+import androidx.transition.TransitionManager
 
 class EditProfile : AppCompatActivity() {
 
@@ -29,6 +35,19 @@ class EditProfile : AppCompatActivity() {
     private val userId: String get() = auth.currentUser?.uid ?: "demoUser1"
 
     // Views
+    // Username dropdown
+    private lateinit var tilUsernameInput: TextInputLayout
+    private lateinit var etUsernameInput: TextInputEditText
+
+    // Height / Weight / Target dropdown
+    private lateinit var tilHeightInput: TextInputLayout
+    private lateinit var etHeightInput: TextInputEditText
+
+    private lateinit var tilWeightInput: TextInputLayout
+    private lateinit var etWeightInput: TextInputEditText
+
+    private lateinit var tilTargetInput: TextInputLayout
+    private lateinit var etTargetInput: TextInputEditText
     private lateinit var tvBirth: TextView
     private lateinit var tvGender: TextView
     private lateinit var tvBlood: TextView
@@ -41,7 +60,6 @@ class EditProfile : AppCompatActivity() {
     private var dobCal = Calendar.getInstance()
 
     // ★ Username views
-    private lateinit var etUsername: TextInputEditText
     private lateinit var tvCurrentUsername: TextView
 
     private fun formatBirth(cal: Calendar): String =
@@ -56,15 +74,9 @@ class EditProfile : AppCompatActivity() {
 
         //current name
         tvCurrentUsername = findViewById(R.id.tvCurrentUsernameValue)
-        etUsername = findViewById(R.id.etUsername)
 
         // Toolbar
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
-        setSupportActionBar(toolbar)
-        supportActionBar?.apply {
-            title = HtmlCompat.fromHtml("<b>Edit Profile</b>", HtmlCompat.FROM_HTML_MODE_LEGACY)
-            setDisplayHomeAsUpEnabled(true)
-        }
         toolbar.setNavigationOnClickListener {
             onBackPressedDispatcher.onBackPressed()
         }
@@ -79,15 +91,60 @@ class EditProfile : AppCompatActivity() {
         tvPolicy = findViewById(R.id.tvPolicyValue)
         iconGender = findViewById(R.id.iconGender)
         tvActivityLevel = findViewById(R.id.tvActivityLevelValue)
-
+        tilUsernameInput = findViewById(R.id.tilUsernameInput)
+        etUsernameInput  = findViewById(R.id.etUsernameInput)
+        tilHeightInput = findViewById(R.id.tilHeightInput)
+        etHeightInput  = findViewById(R.id.etHeightInput)
+        tilWeightInput = findViewById(R.id.tilWeightInput)
+        etWeightInput  = findViewById(R.id.etWeightInput)
+        tilTargetInput = findViewById(R.id.tilTargetInput)
+        etTargetInput  = findViewById(R.id.etTargetInput)
 
         // click handlers
+        // Username → dropdown
+        findViewById<LinearLayout>(R.id.rowUsername).setOnClickListener {
+            toggleTextDropdown(
+                container = tilUsernameInput,
+                editText = etUsernameInput,
+                labelTextView = tvCurrentUsername
+            )
+        }
         findViewById<LinearLayout>(R.id.rowBirth).setOnClickListener { pickDate() }
         findViewById<LinearLayout>(R.id.rowGender).setOnClickListener { pickGender() }
         findViewById<LinearLayout>(R.id.rowBlood).setOnClickListener { pickList("Bloodtype", arrayOf("A","B","AB","O")) { tvBlood.text = it } }
-        //findViewById<LinearLayout>(R.id.rowHeight).setOnClickListener { pickNumber("Height (cm.)", 120, 220, extractInt(tvHeight.text.toString())) { tvHeight.text = "$it cm." } }
-        //findViewById<LinearLayout>(R.id.rowWeight).setOnClickListener { pickNumber("Weight (kg.)", 30, 200, extractInt(tvWeight.text.toString())) { tvWeight.text = "$it kg." } }
-        //findViewById<LinearLayout>(R.id.rowTargetWeight).setOnClickListener { pickNumber("Weight Goal (kg.)", 30, 200, extractInt(tvTarget.text.toString())) { tvTarget.text = "$it kg." } }
+        // Height
+        findViewById<LinearLayout>(R.id.rowHeight).setOnClickListener {
+            toggleNumberDropdown(
+                container = tilHeightInput,
+                editText = etHeightInput,
+                labelTextView = tvHeight,
+                suffix = " cm.",
+                min = 120,
+                max = 220
+            )
+        }
+        // Weight
+        findViewById<LinearLayout>(R.id.rowWeight).setOnClickListener {
+            toggleNumberDropdown(
+                container = tilWeightInput,
+                editText = etWeightInput,
+                labelTextView = tvWeight,
+                suffix = " kg.",
+                min = 30,
+                max = 200
+            )
+        }
+        // Weight goal
+        findViewById<LinearLayout>(R.id.rowTargetWeight).setOnClickListener {
+            toggleNumberDropdown(
+                container = tilTargetInput,
+                editText = etTargetInput,
+                labelTextView = tvTarget,
+                suffix = " kg.",
+                min = 30,
+                max = 200
+            )
+        }
         findViewById<LinearLayout>(R.id.rowPolicy).setOnClickListener { pickList("Eating Goal", arrayOf("High Carb","High Protien","Low Fat","Balance")) { tvPolicy.text = it } }
 
         // load + save
@@ -96,10 +153,10 @@ class EditProfile : AppCompatActivity() {
                 "Activity Level",
                 arrayOf(
                     "Sedentary (Little or no exercise)",
-                    "Lightly Active (Exercise 1–3 days/week)",
-                    "Moderately Active (Exercise 3–5 days/week)",
-                    "Very Active (Exercise 6–7 days/week)",
-                    "Extra Active (Very hard exercise or physical job)"
+                    "Lightly Active (1–3 days/week)",
+                    "Moderately Active (3–5 days/week)",
+                    "Very Active (6–7 days/week)",
+                    "Extra Active (Very hard exercise)"
                 )
             ) { selected ->
                 tvActivityLevel.text = selected
@@ -109,6 +166,31 @@ class EditProfile : AppCompatActivity() {
         loadProfile()
         findViewById<MaterialButton>(R.id.btnSave).setOnClickListener { saveProfile() }
     }
+
+    private fun toggleTextDropdown(
+        container: View,
+        editText: TextInputEditText,
+        labelTextView: TextView
+    ) {
+        val parent = findViewById<androidx.coordinatorlayout.widget.CoordinatorLayout>(R.id.main)
+        TransitionManager.beginDelayedTransition(parent, AutoTransition())
+
+        if (container.visibility == View.GONE) {
+            // เปิด: เติมค่าปัจจุบันเข้าไป
+            editText.setText(labelTextView.text?.toString().orEmpty())
+            editText.setSelection(editText.text?.length ?: 0)
+            container.visibility = View.VISIBLE
+            editText.requestFocus()
+        } else {
+            // ปิด: เอาค่าจากช่องไปแสดงบนแถว
+            container.visibility = View.GONE
+            val newText = editText.text?.toString()?.trim().orEmpty()
+            if (newText.isNotEmpty()) {
+                labelTextView.text = newText
+            }
+        }
+    }
+
 
     // ---------- pickers ----------
     private fun pickDate() {
@@ -125,7 +207,7 @@ class EditProfile : AppCompatActivity() {
     }
 
     private fun pickGender() {
-        val options = arrayOf("male", "female", "not specify")
+        val options = arrayOf("male", "female")
         MaterialAlertDialogBuilder(this)
             .setTitle("gender")
             .setItems(options) { _, i ->
@@ -145,19 +227,43 @@ class EditProfile : AppCompatActivity() {
             .show()
     }
 
-    private fun pickNumber(title: String, start: Int, end: Int, current: Int, onPicked: (Int) -> Unit) {
-        val data = (start..end).map { it.toString() }.toTypedArray()
-        val idx = (current - start).coerceIn(0, data.lastIndex)
-        MaterialAlertDialogBuilder(this)
-            .setTitle(title)
-            .setSingleChoiceItems(data, idx, null)
-            .setPositiveButton("OK") { dialog, _ ->
-                val list = (dialog as androidx.appcompat.app.AlertDialog).listView
-                onPicked(data[(list.checkedItemPosition.takeIf { it >= 0 } ?: idx)].toInt())
+    private fun toggleNumberDropdown(
+        container: View,
+        editText: TextInputEditText,
+        labelTextView: TextView,
+        suffix: String,
+        min: Int,
+        max: Int
+    ) {
+        val parent = findViewById<androidx.coordinatorlayout.widget.CoordinatorLayout>(R.id.main)
+        TransitionManager.beginDelayedTransition(parent, AutoTransition())
+
+        if (container.visibility == View.GONE) {
+            // เปิด: ดึงเลขจาก TextView เดิม
+            val current = extractInt(labelTextView.text.toString())
+            val startValue = current.takeIf { it in min..max } ?: min
+            editText.setText(startValue.toString())
+            editText.setSelection(editText.text?.length ?: 0)
+            container.visibility = View.VISIBLE
+            editText.requestFocus()
+        } else {
+            // ปิด: validate แล้วอัปเดต label
+            container.visibility = View.GONE
+            val value = editText.text?.toString()?.toIntOrNull()
+            if (value != null && value in min..max) {
+                labelTextView.text = "$value$suffix"
+            } else {
+                Toast.makeText(
+                    this,
+                    "Please enter a number between $min and $max",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
-            .setNegativeButton("Cancel", null)
-            .show()
+        }
     }
+
+
+
 
     private fun extractInt(text: String): Int = text.filter { it.isDigit() }.toIntOrNull() ?: 0
 
@@ -172,10 +278,9 @@ class EditProfile : AppCompatActivity() {
                     ?: auth.currentUser?.displayName
                     ?: auth.currentUser?.email?.substringBefore('@')
                     ?: "User"
+
                 tvCurrentUsername.text = username
-                etUsername.setText(username)
-                //new username
-                etUsername.setText(doc.getString("username") ?: "")
+
 
                 // ★ Birth: รองรับทั้ง "birth" (Timestamp) และ "birthdate" (String: YYYY/MM/DD หรือ YYYY-MM-DD)
                 when {
@@ -239,10 +344,24 @@ class EditProfile : AppCompatActivity() {
     }
 
     private fun saveProfile() {
+
+        // 1) ถ้า dropdown username ยังเปิดอยู่ให้ดึงค่ามาใส่ label
+        if (tilUsernameInput.visibility == View.VISIBLE) {
+            val name = etUsernameInput.text?.toString()?.trim().orEmpty()
+            if (name.isNotEmpty()) {
+                tvCurrentUsername.text = name
+            }
+        }
+
+        // 2) ดึงเลขจากช่อง height/weight/target ถ้ายังเปิดอยู่
+        syncNumberFromDropdown(tilHeightInput, etHeightInput, tvHeight, " cm.")
+        syncNumberFromDropdown(tilWeightInput, etWeightInput, tvWeight, " kg.")
+        syncNumberFromDropdown(tilTargetInput, etTargetInput, tvTarget, " kg.")
+
         val gender = tvGender.text.toString()
         val data = mapOf(
             // ★ บันทึก username ที่แก้ไข
-            "username"   to etUsername.text?.toString()?.trim().orEmpty(),
+            "username"   to tvCurrentUsername.text.toString().trim(),
             // ★ คงรูปแบบ birth เป็น Timestamp ที่หน้า Edit ใช้อยู่
             "birth"      to Timestamp(dobCal.time),
             // ★ บันทึกเป็น 'gender' (หน้า Edit ใช้) และปล่อย 'sex' เดิมไว้ถ้ามี (ไม่ทับ)
@@ -275,4 +394,18 @@ class EditProfile : AppCompatActivity() {
 
     private fun trim0(d: Double): String =
         if (d % 1.0 == 0.0) d.toInt().toString() else d.toString()
+}
+
+private fun syncNumberFromDropdown(
+    container: View,
+    editText: TextInputEditText,
+    label: TextView,
+    suffix: String
+) {
+    if (container.visibility == View.VISIBLE) {
+        val value = editText.text?.toString()?.toIntOrNull()
+        if (value != null) {
+            label.text = "$value$suffix"
+        }
+    }
 }
