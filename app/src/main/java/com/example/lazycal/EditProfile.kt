@@ -18,6 +18,7 @@ import com.google.firebase.firestore.SetOptions
 import java.text.SimpleDateFormat
 import java.util.*
 
+
 class EditProfile : AppCompatActivity() {
 
     // Firestore
@@ -40,11 +41,12 @@ class EditProfile : AppCompatActivity() {
     private lateinit var tvCurrentUsername: TextView
     private fun formatBirth(cal: Calendar): String =
         SimpleDateFormat("dd/MM/yyyy", thai).format(cal.time)
-
+    private lateinit var tvActivityLevel: TextView
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_edit_profile)
+
 
         //current name
         tvCurrentUsername = findViewById(R.id.tvCurrentUsernameValue)
@@ -69,16 +71,31 @@ class EditProfile : AppCompatActivity() {
         tvTarget = findViewById(R.id.tvTargetWeightValue)
         tvPolicy = findViewById(R.id.tvPolicyValue)
         iconGender = findViewById(R.id.iconGender)
+        tvActivityLevel = findViewById(R.id.tvActivityLevelValue)
+
 
         // click handlers (แก้ค่าด้วย dialog)
         findViewById<LinearLayout>(R.id.rowBirth).setOnClickListener { pickDate() }
         findViewById<LinearLayout>(R.id.rowGender).setOnClickListener { pickGender() }
         findViewById<LinearLayout>(R.id.rowBlood).setOnClickListener { pickList("Bloodtype", arrayOf("A","B","AB","O")) { tvBlood.text = it } }
-        findViewById<LinearLayout>(R.id.rowHeight).setOnClickListener { pickNumber("Height (cm.)", 120, 220, extractInt(tvHeight.text.toString())) { tvHeight.text = "$it cm." } }
-        findViewById<LinearLayout>(R.id.rowWeight).setOnClickListener { pickNumber("Weight (kg.)", 30, 200, extractInt(tvWeight.text.toString())) { tvWeight.text = "$it kg." } }
-        findViewById<LinearLayout>(R.id.rowTargetWeight).setOnClickListener { pickNumber("Weight Goal (kg.)", 30, 200, extractInt(tvTarget.text.toString())) { tvTarget.text = "$it kg." } }
+        //findViewById<LinearLayout>(R.id.rowHeight).setOnClickListener { pickNumber("Height (cm.)", 120, 220, extractInt(tvHeight.text.toString())) { tvHeight.text = "$it cm." } }
+        //findViewById<LinearLayout>(R.id.rowWeight).setOnClickListener { pickNumber("Weight (kg.)", 30, 200, extractInt(tvWeight.text.toString())) { tvWeight.text = "$it kg." } }
+        //findViewById<LinearLayout>(R.id.rowTargetWeight).setOnClickListener { pickNumber("Weight Goal (kg.)", 30, 200, extractInt(tvTarget.text.toString())) { tvTarget.text = "$it kg." } }
         findViewById<LinearLayout>(R.id.rowPolicy).setOnClickListener { pickList("Eating Goal", arrayOf("High Carb","High Protien","Low Fat","Balance")) { tvPolicy.text = it } }
-
+        findViewById<LinearLayout>(R.id.rowActivityLevel).setOnClickListener {
+            pickList(
+                "Activity Level",
+                arrayOf(
+                    "Sedentary (Little or no exercise)",
+                    "Lightly Active (Exercise 1–3 days/week)",
+                    "Moderately Active (Exercise 3–5 days/week)",
+                    "Very Active (Exercise 6–7 days/week)",
+                    "Extra Active (Very hard exercise or physical job)"
+                )
+            ) { selected ->
+                tvActivityLevel.text = selected
+            }
+        }
         // load current profile from Firestore
         loadProfile()
 
@@ -169,6 +186,8 @@ class EditProfile : AppCompatActivity() {
                 doc.getDouble("weightKg")?.let { tvWeight.text = "${trim0(it)} kg." }
                 doc.getDouble("targetKg")?.let { tvTarget.text = "${trim0(it)} kg." }
                 tvPolicy.text = doc.getString("dietPolicy") ?: "High Carb"
+                tvActivityLevel.text = doc.getString("activityLevel")
+                    ?: "Moderately Active"
             }
             .addOnFailureListener { e ->
                 Toast.makeText(this, "โหลดข้อมูลไม่สำเร็จ: ${e.message}", Toast.LENGTH_SHORT).show()
@@ -186,6 +205,7 @@ class EditProfile : AppCompatActivity() {
             "weightKg"   to extractInt(tvWeight.text.toString()).toDouble(),
             "targetKg"   to extractInt(tvTarget.text.toString()).toDouble(),
             "dietPolicy" to tvPolicy.text.toString(),
+            "activityLevel" to tvActivityLevel.text.toString(),
             "updatedAt"  to Timestamp.now()
         )
 

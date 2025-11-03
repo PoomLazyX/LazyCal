@@ -242,7 +242,6 @@
                     android:paddingEnd="12dp"
                     android:paddingTop="8dp"
                     android:paddingBottom="8dp"
-                    android:clickable="false"
                     android:foreground="@null">
 
                     <com.google.android.material.textfield.TextInputLayout
@@ -346,6 +345,56 @@
                 </LinearLayout>
 
                 <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#ECEFF1"/>
+
+                <!-- 🔹 Activity Level -->
+                <LinearLayout
+                    android:id="@+id/rowActivityLevel"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:gravity="center_vertical"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:clickable="true">
+
+                    <!-- Icon -->
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:src="@drawable/ic_activity"
+                        android:layout_marginEnd="10dp"
+                        app:tint="@color/brandGreen" />
+
+                    <!-- Title -->
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Activity Level"
+                        android:textColor="#202325"/>
+
+                    <!-- Value -->
+                    <TextView
+                        android:id="@+id/tvActivityLevelValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Moderately Active"
+                        android:textColor="#7A7F86"/>
+
+                    <!-- Chevron -->
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:src="@drawable/ic_chevron_right"
+                        android:layout_marginStart="8dp"
+                        app:tint="#B8BEC5" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#ECEFF1" />
+
 
                 <!-- Policy (ตัวอย่าง: เป้าหมายโภชนาการ) -->
                 <LinearLayout
