@@ -16,17 +16,24 @@
         android:layout_marginTop="40dp">
 
         <TextView
+            android:id="@+id/tvWelcome"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Welcome to"
-            android:textSize="18sp" />
+            android:textSize="20sp"
+            android:text="@string/welcome_to"
+            android:textAppearance="?attr/textAppearanceTitleSmall"
+            android:textColor="@color/textPrimary" />
 
+        <!-- Lazy Cal -->
         <TextView
+            android:id="@+id/tvAppName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Lazy Cal"
-            android:textSize="24sp"
-            android:textColor="#3bb273"/>
+            android:text="@string/app_name_lc"
+            android:textStyle="bold"
+            android:textColor="@color/brandGreen"
+            android:textSize="36sp"
+            android:layout_marginTop="4dp"/>
     </LinearLayout>
 
     <!-- ฟอร์มกรอกข้อมูล -->
@@ -110,9 +117,9 @@
         android:layout_below="@id/formLayout"
         android:layout_marginTop="24dp"
         android:background="@drawable/bt_corner"
-        app:backgroundTint="#3bb273"
+        app:backgroundTint="@color/brandGreen"
         android:text="Log In"
-        android:textColor="#000000" />
+        android:textColor="@color/white" />
 
     <Button
         android:id="@+id/tvCreateAccount"
