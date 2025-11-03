@@ -5,7 +5,7 @@
     <TextView
         android:id="@+id/tvTitle"
         android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:textStyle="bold" android:textSize="16sp"
+        android:textStyle="normal" android:textSize="16sp"
         android:textColor="@color/textPrimary"/>
 
     <TextView

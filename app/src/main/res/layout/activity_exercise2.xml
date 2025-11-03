@@ -5,95 +5,104 @@
     android:layout_height="match_parent"
     android:background="@color/white">
 
-  <TextView
-      android:id="@+id/title"
+  <androidx.constraintlayout.widget.ConstraintLayout
+      android:id="@+id/headerRow"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:layout_marginTop="16dp"
-      android:gravity="center"
-      android:text="New Exercise"
-      android:textColor="@color/textPrimary"
-      android:textSize="24sp"
-      android:textStyle="bold" />
+      android:layout_marginTop="20dp">
 
-  <ImageButton
-      android:id="@+id/btnBack"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:layout_margin="20dp"
-      android:background="?attr/selectableItemBackgroundBorderless"
-      android:contentDescription="Back"
-      android:src="@drawable/ic_arrow_back"
-      app:tint="@color/textPrimary" />
+    <TextView
+        android:id="@+id/title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="New Exercise"
+        android:textColor="@color/textPrimary"
+        android:textSize="18sp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"/>
 
-  <TextView
-      android:id="@+id/textExercise"
-      android:layout_width="match_parent"
-      android:layout_height="25dp"
-      android:layout_marginTop="16dp"
-      android:layout_marginStart="15dp"
-      android:layout_below="@id/title"
-      android:textSize="20dp"
-      android:text="Exercise"
-      />
+    <ImageButton
+        android:id="@+id/btnBack"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/ic_arrow_back_24"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"/>
+  </androidx.constraintlayout.widget.ConstraintLayout>
 
   <!-- Exercise picker -->
-  <com.google.android.material.textfield.MaterialAutoCompleteTextView
-      android:id="@+id/actvExercise"
+  <com.google.android.material.textfield.TextInputLayout
+      android:id="@+id/layoutExercise"
       android:layout_width="match_parent"
-      android:layout_height="50dp"
-      android:layout_below="@+id/textExercise"
-      android:layout_marginStart="10dp"
-      android:layout_marginEnd="10dp"
-      android:layout_marginTop="5dp"
-      android:background="#EAF7EF"
-      android:hint="Select an exercise"
-      android:paddingStart="20dp"
-      android:textColor="@color/textPrimary"
-      android:textColorHint="@color/textSecondary" />
-
-  <TextView
-      android:id="@+id/textTime"
-      android:layout_width="match_parent"
-      android:layout_height="25dp"
+      android:layout_height="wrap_content"
+      android:layout_below="@id/headerRow"
+      android:layout_marginStart="16dp"
       android:layout_marginTop="16dp"
-      android:layout_marginStart="15dp"
-      android:layout_below="@id/actvExercise"
-      android:textSize="20dp"
-      android:text="Time (minutes)"
-      />
+      android:layout_marginEnd="16dp"
+      android:hint="Select an exercise"
+      android:background="@color/white">
 
-  <!-- How long (minutes)? (Required) -->
-  <EditText
-      android:id="@+id/etMinutes"
+    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+        android:id="@+id/actvExercise"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:paddingStart="20dp"
+        android:textColor="@color/textPrimary"
+        android:textColorHint="@color/textSecondary"
+        android:inputType="none"
+        android:focusable="false"
+        android:cursorVisible="false" />
+  </com.google.android.material.textfield.TextInputLayout>
+
+  <!-- How long (minutes)? -->
+  <com.google.android.material.textfield.TextInputLayout
+      android:id="@+id/layoutMinutes"
       android:layout_width="match_parent"
-      android:layout_height="50dp"
-      android:layout_below="@id/textTime"
-      android:layout_marginStart="10dp"
-      android:layout_marginEnd="10dp"
-      android:layout_marginTop="5dp"
-      android:background="#EAF7EF"
-      android:hint="How long ?"
-      android:inputType="number"
-      android:paddingStart="20dp"
-      android:textColor="@color/textPrimary"
-      android:textColorHint="@color/textSecondary" />
+      android:layout_height="wrap_content"
+      android:layout_below="@id/layoutExercise"
+      android:layout_marginStart="16dp"
+      android:layout_marginTop="16dp"
+      android:layout_marginEnd="16dp"
+      android:hint="How long (minutes) ?"
+      app:boxBackgroundColor="@color/white">
 
-  <!-- Start Time (ของเดิม) -->
-  <EditText
+    <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/etMinutes"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:paddingStart="20dp"
+        android:textColor="@color/textPrimary"
+        android:textColorHint="@color/textSecondary"
+        android:inputType="number"/>
+  </com.google.android.material.textfield.TextInputLayout>
+
+  <!-- Start Time -->
+  <com.google.android.material.textfield.TextInputLayout
+      android:id="@+id/layoutStartTime"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_below="@id/layoutMinutes"
+      android:layout_marginStart="16dp"
+      android:layout_marginTop="16dp"
+      android:layout_marginEnd="16dp"
+      android:hint="Start Time"
+      app:boxBackgroundColor="@color/white"
+      app:hintTextColor="@color/black">
+
+  <com.google.android.material.textfield.TextInputEditText
       android:id="@+id/etStartTime"
       android:layout_width="match_parent"
       android:layout_height="50dp"
-      android:layout_below="@id/etMinutes"
-      android:layout_marginStart="10dp"
-      android:layout_marginEnd="10dp"
-      android:layout_marginTop="12dp"
       android:focusable="false"
-      android:background="#EAF7EF"
-      android:hint="Start Time"
+      android:clickable="true"
       android:paddingStart="20dp"
-      android:textColor="@color/textPrimary"
+      android:textColor="@color/black"
       android:textColorHint="@color/textSecondary" />
+  </com.google.android.material.textfield.TextInputLayout>
 
   <androidx.appcompat.widget.AppCompatButton
       android:id="@+id/btnSave"
@@ -102,7 +111,7 @@
       android:layout_alignParentBottom="true"
       android:layout_margin="16dp"
       android:text="Save"
-      android:background="#EAF7EF"
+      android:background="@drawable/bt_corner"
       android:textAllCaps="false"
-      android:textColor="@color/textPrimary" />
+      android:textColor="@color/white" />
 </RelativeLayout>
