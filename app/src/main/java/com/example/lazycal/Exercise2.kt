@@ -134,72 +134,44 @@ class NewExerciseActivity : AppCompatActivity() {
         return cal.timeInMillis
     }
 
-    // ===== Firestore weight loader (ลองทั้ง users และ user) =====
+    // ===== Firestore weight loader (เฉพาะคอลเลกชัน "user") =====
     private fun loadWeightFromFirestore(done: (Boolean) -> Unit = {}) {
-        val user = FirebaseAuth.getInstance().currentUser
-        if (user == null) {
+        val auth = FirebaseAuth.getInstance()
+        val current = auth.currentUser
+        if (current == null) {
             Log.w("FirebaseWeight", "no currentUser")
             done(false); return
         }
-        val uid = user.uid
-        val email = user.email
+        val uid = current.uid
+        val email = current.email
 
-        // 1) users/{uid}
-        db.collection("users").document(uid).get()
-            .addOnSuccessListener { snap ->
-                if (snap.exists()) {
-                    extractWeightAndFinish(snap.get("weight"), done); return@addOnSuccessListener
-                }
-                // 2) users where email == current email
-                if (email != null) {
-                    db.collection("users").whereEqualTo("email", email).limit(1).get()
+        // 1) user/{uid}
+        db.collection("user").document(uid).get()
+            .addOnSuccessListener { doc ->
+                if (doc.exists()) {
+                    extractWeightAndFinish(doc.get("weight"), done)
+                } else if (email != null) {
+                    // 2) user where email == current email (เผื่อกรณี docId ไม่ใช่ uid)
+                    db.collection("user").whereEqualTo("email", email).limit(1).get()
                         .addOnSuccessListener { q ->
                             if (!q.isEmpty) {
                                 extractWeightAndFinish(q.documents[0].get("weight"), done)
                             } else {
-                                tryUserCollection(email, uid, done)
-                            }
-                        }
-                        .addOnFailureListener {
-                            tryUserCollection(email, uid, done)
-                        }
-                } else {
-                    tryUserCollection(null, uid, done)
-                }
-            }
-            .addOnFailureListener {
-                tryUserCollection(email, uid, done)
-            }
-    }
-
-    private fun tryUserCollection(email: String?, uid: String, done: (Boolean) -> Unit) {
-        // a) user/{uid}
-        db.collection("user").document(uid).get()
-            .addOnSuccessListener { s2 ->
-                if (s2.exists()) {
-                    extractWeightAndFinish(s2.get("weight"), done); return@addOnSuccessListener
-                }
-                // b) user where email == current email
-                if (email != null) {
-                    db.collection("user").whereEqualTo("email", email).limit(1).get()
-                        .addOnSuccessListener { q2 ->
-                            if (!q2.isEmpty) {
-                                extractWeightAndFinish(q2.documents[0].get("weight"), done)
-                            } else {
-                                Log.w("FirebaseWeight", "no weight found in user/users")
+                                Log.w("FirebaseWeight", "no doc in 'user' for uid or email")
                                 done(false)
                             }
                         }
-                        .addOnFailureListener { e2 ->
-                            Log.e("FirebaseWeight", "query user by email failed", e2)
+                        .addOnFailureListener { e ->
+                            Log.e("FirebaseWeight", "query by email failed", e)
                             done(false)
                         }
                 } else {
+                    Log.w("FirebaseWeight", "no doc for uid and email is null")
                     done(false)
                 }
             }
-            .addOnFailureListener { e2 ->
-                Log.e("FirebaseWeight", "user/$uid get failed", e2)
+            .addOnFailureListener { e ->
+                Log.e("FirebaseWeight", "user/$uid get failed", e)
                 done(false)
             }
     }

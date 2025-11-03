@@ -11,6 +11,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.text.HtmlCompat
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.button.MaterialButton
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -37,8 +39,11 @@ class EditProfile : AppCompatActivity() {
     private lateinit var iconGender: ImageView
     private val thai = Locale("th", "TH")
     private var dobCal = Calendar.getInstance()
-    private lateinit var etUsername: com.google.android.material.textfield.TextInputEditText
+
+    // ★ Username views
+    private lateinit var etUsername: TextInputEditText
     private lateinit var tvCurrentUsername: TextView
+
     private fun formatBirth(cal: Calendar): String =
         SimpleDateFormat("dd/MM/yyyy", thai).format(cal.time)
     private lateinit var tvActivityLevel: TextView
@@ -47,12 +52,13 @@ class EditProfile : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_edit_profile)
 
+        // ★ current name
 
         //current name
         tvCurrentUsername = findViewById(R.id.tvCurrentUsernameValue)
         etUsername = findViewById(R.id.etUsername)
 
-        // ✅ Toolbar back button
+        // Toolbar
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         setSupportActionBar(toolbar)
         supportActionBar?.apply {
@@ -62,6 +68,7 @@ class EditProfile : AppCompatActivity() {
         toolbar.setNavigationOnClickListener {
             onBackPressedDispatcher.onBackPressed()
         }
+
         // bind views
         tvBirth  = findViewById(R.id.tvBirthValue)
         tvGender = findViewById(R.id.tvGenderValue)
@@ -74,7 +81,7 @@ class EditProfile : AppCompatActivity() {
         tvActivityLevel = findViewById(R.id.tvActivityLevelValue)
 
 
-        // click handlers (แก้ค่าด้วย dialog)
+        // click handlers
         findViewById<LinearLayout>(R.id.rowBirth).setOnClickListener { pickDate() }
         findViewById<LinearLayout>(R.id.rowGender).setOnClickListener { pickGender() }
         findViewById<LinearLayout>(R.id.rowBlood).setOnClickListener { pickList("Bloodtype", arrayOf("A","B","AB","O")) { tvBlood.text = it } }
@@ -82,6 +89,8 @@ class EditProfile : AppCompatActivity() {
         //findViewById<LinearLayout>(R.id.rowWeight).setOnClickListener { pickNumber("Weight (kg.)", 30, 200, extractInt(tvWeight.text.toString())) { tvWeight.text = "$it kg." } }
         //findViewById<LinearLayout>(R.id.rowTargetWeight).setOnClickListener { pickNumber("Weight Goal (kg.)", 30, 200, extractInt(tvTarget.text.toString())) { tvTarget.text = "$it kg." } }
         findViewById<LinearLayout>(R.id.rowPolicy).setOnClickListener { pickList("Eating Goal", arrayOf("High Carb","High Protien","Low Fat","Balance")) { tvPolicy.text = it } }
+
+        // load + save
         findViewById<LinearLayout>(R.id.rowActivityLevel).setOnClickListener {
             pickList(
                 "Activity Level",
@@ -98,11 +107,7 @@ class EditProfile : AppCompatActivity() {
         }
         // load current profile from Firestore
         loadProfile()
-
-        // save -> upsert (ทับค่าเดิม)
-        findViewById<com.google.android.material.button.MaterialButton>(R.id.btnSave).setOnClickListener {
-            saveProfile()
-        }
+        findViewById<MaterialButton>(R.id.btnSave).setOnClickListener { saveProfile() }
     }
 
     // ---------- pickers ----------
@@ -111,9 +116,9 @@ class EditProfile : AppCompatActivity() {
             this,
             { _, y, m, d ->
                 dobCal.set(y, m, d)
-                tvBirth.text = formatBirth(dobCal)   // << แสดง วัน/เดือน/ปี
+                tvBirth.text = formatBirth(dobCal)
             },
-            dobCal.get(Calendar.YEAR),               // << ใช้ค่าปัจจุบันใน dobCal
+            dobCal.get(Calendar.YEAR),
             dobCal.get(Calendar.MONTH),
             dobCal.get(Calendar.DAY_OF_MONTH)
         ).show()
@@ -162,19 +167,46 @@ class EditProfile : AppCompatActivity() {
             .addOnSuccessListener { doc ->
                 if (!doc.exists()) return@addOnSuccessListener
 
-                // birth as Timestamp -> show year
-                doc.getTimestamp("birth")?.let {
-                    dobCal.time = it.toDate()
-                    tvBirth.text = formatBirth(dobCal)   // แสดงวัน/เดือน/ปี
-                }
-                //current name
-                val username = doc.getString("username") ?: "Unknown"
+                // ★ Username (รองรับกรณีไม่มี -> fallback จาก displayName/email)
+                val username = doc.getString("username")
+                    ?: auth.currentUser?.displayName
+                    ?: auth.currentUser?.email?.substringBefore('@')
+                    ?: "User"
                 tvCurrentUsername.text = username
                 etUsername.setText(username)
                 //new username
                 etUsername.setText(doc.getString("username") ?: "")
 
-                tvGender.text = doc.getString("gender") ?: "not specify"
+                // ★ Birth: รองรับทั้ง "birth" (Timestamp) และ "birthdate" (String: YYYY/MM/DD หรือ YYYY-MM-DD)
+                when {
+                    doc.contains("birth") && doc.getTimestamp("birth") != null -> {
+                        val ts = doc.getTimestamp("birth")!!
+                        dobCal.time = ts.toDate()
+                        tvBirth.text = formatBirth(dobCal)
+                    }
+                    doc.contains("birthdate") && (doc.getString("birthdate") != null) -> {
+                        val s = doc.getString("birthdate")!!
+                        val parts = s.replace("-", "/").split("/")
+                        if (parts.size == 3) {
+                            val y = parts[0].toIntOrNull()
+                            val m = parts[1].toIntOrNull()
+                            val d = parts[2].toIntOrNull()
+                            if (y != null && m != null && d != null) {
+                                dobCal.set(y, (m - 1).coerceIn(0, 11), d.coerceIn(1, 31))
+                                tvBirth.text = formatBirth(dobCal)
+                            }
+                        }
+                    }
+                }
+
+                // ★ Gender/Sex: รองรับทั้ง "gender"(male/female) และ "sex"(MALE/FEMALE)
+                val genderRaw = doc.getString("gender")
+                    ?: doc.getString("sex")?.lowercase(Locale.getDefault())
+                tvGender.text = when (genderRaw?.lowercase(Locale.getDefault())) {
+                    "male", "m", "ชาย", "male " -> "male"
+                    "female", "f", "หญิง", "female " -> "female"
+                    else -> "not specify"
+                }
                 when (tvGender.text.toString()) {
                     "male"  -> iconGender.setImageResource(R.drawable.ic_male)
                     "female" -> iconGender.setImageResource(R.drawable.ic_female)
@@ -182,9 +214,21 @@ class EditProfile : AppCompatActivity() {
                 }
 
                 tvBlood.text  = doc.getString("bloodType") ?: "A"
-                doc.getLong("heightCm")?.let { tvHeight.text = "$it cm." }
-                doc.getDouble("weightKg")?.let { tvWeight.text = "${trim0(it)} kg." }
-                doc.getDouble("targetKg")?.let { tvTarget.text = "${trim0(it)} kg." }
+
+                // ★ Height: อาจถูกเก็บเป็น Long/Double ต่างเวอร์ชัน
+                (doc.getDouble("heightCm")
+                    ?: doc.getLong("heightCm")?.toDouble())
+                    ?.let { tvHeight.text = "${trim0(it)} cm." }
+
+                // ★ Weight: รองรับ Double/Long
+                (doc.getDouble("weightKg")
+                    ?: doc.getLong("weightKg")?.toDouble())
+                    ?.let { tvWeight.text = "${trim0(it)} kg." }
+
+                (doc.getDouble("targetKg")
+                    ?: doc.getLong("targetKg")?.toDouble())
+                    ?.let { tvTarget.text = "${trim0(it)} kg." }
+
                 tvPolicy.text = doc.getString("dietPolicy") ?: "High Carb"
                 tvActivityLevel.text = doc.getString("activityLevel")
                     ?: "Moderately Active"
@@ -197,11 +241,15 @@ class EditProfile : AppCompatActivity() {
     private fun saveProfile() {
         val gender = tvGender.text.toString()
         val data = mapOf(
+            // ★ บันทึก username ที่แก้ไข
             "username"   to etUsername.text?.toString()?.trim().orEmpty(),
+            // ★ คงรูปแบบ birth เป็น Timestamp ที่หน้า Edit ใช้อยู่
             "birth"      to Timestamp(dobCal.time),
+            // ★ บันทึกเป็น 'gender' (หน้า Edit ใช้) และปล่อย 'sex' เดิมไว้ถ้ามี (ไม่ทับ)
             "gender"     to gender,
             "bloodType"  to tvBlood.text.toString(),
-            "heightCm"   to extractInt(tvHeight.text.toString()),
+            // ★ เก็บเป็น Double เพื่อให้สอดคล้องกับ SpecifyActivity ที่ใช้ Double
+            "heightCm"   to extractInt(tvHeight.text.toString()).toDouble(),
             "weightKg"   to extractInt(tvWeight.text.toString()).toDouble(),
             "targetKg"   to extractInt(tvTarget.text.toString()).toDouble(),
             "dietPolicy" to tvPolicy.text.toString(),
@@ -209,22 +257,22 @@ class EditProfile : AppCompatActivity() {
             "updatedAt"  to Timestamp.now()
         )
 
-
-        findViewById<com.google.android.material.button.MaterialButton>(R.id.btnSave).isEnabled = false
+        val btn = findViewById<MaterialButton>(R.id.btnSave)
+        btn.isEnabled = false
 
         db.collection("users").document(userId)
-            .set(data, SetOptions.merge()) // อัปเดตทับฟิลด์เดิม / สร้างถ้ายังไม่มี
+            .set(data, SetOptions.merge())
             .addOnSuccessListener {
                 Toast.makeText(this, "บันทึกเรียบร้อย", Toast.LENGTH_SHORT).show()
-                // finish() // ถ้าต้องการกลับหน้าก่อนหน้า
             }
             .addOnFailureListener { e ->
                 Toast.makeText(this, "บันทึกไม่สำเร็จ: ${e.message}", Toast.LENGTH_LONG).show()
             }
             .addOnCompleteListener {
-                findViewById<com.google.android.material.button.MaterialButton>(R.id.btnSave).isEnabled = true
+                btn.isEnabled = true
             }
     }
 
-    private fun trim0(d: Double): String = if (d % 1.0 == 0.0) d.toInt().toString() else d.toString()
+    private fun trim0(d: Double): String =
+        if (d % 1.0 == 0.0) d.toInt().toString() else d.toString()
 }
