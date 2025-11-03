@@ -17,35 +17,17 @@
         app:titleCentered="true"
         app:navigationIcon="@drawable/ic_arrow_back_24" />
 
+    <ScrollView
+        android:id="@+id/scrollContent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginTop="?attr/actionBarSize"
+        android:fillViewport="true">
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
-
-        <!-- Title -->
-        <TextView
-            android:id="@+id/tvTitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="15dp"
-            android:text="Edit Profile"
-            android:textSize="22sp"
-            android:textStyle="bold"
-            android:gravity="center"
-            android:textColor="#141618"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp"/>
-
-        <TextView
-            android:id="@+id/tvSubtitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Edit your profile for calculate your energy for you."
-            android:textSize="14sp"
-            android:textColor="#7A7F86"
-            android:gravity="center"
-            android:paddingBottom="12dp"/>
-
 
         <!-- Current Username (ชื่อเดิม) -->
         <LinearLayout
@@ -459,4 +441,5 @@
             android:backgroundTint="@color/brandGreen"
             app:cornerRadius="14dp"/>
     </LinearLayout>
+    </ScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
