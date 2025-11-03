@@ -46,6 +46,54 @@
             android:gravity="center"
             android:paddingBottom="12dp"/>
 
+
+        <!-- Current Username (ชื่อเดิม) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="4dp">
+
+            <TextView
+                android:id="@+id/tvCurrentUsernameLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Current Username"
+                android:textStyle="bold"
+                android:textColor="#202325"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tvCurrentUsernameValue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="(loading...)"
+                android:textColor="#7A7F86"
+                android:textSize="15sp"
+                android:paddingTop="2dp"/>
+        </LinearLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilUsername"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
+            android:hint="New Username"
+            app:boxStrokeColor="@color/brandGreen">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etUsername"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:imeOptions="actionDone"/>
+        </com.google.android.material.textfield.TextInputLayout>
         <!-- Card 1 : Profile fields -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
@@ -188,40 +236,29 @@
                 <LinearLayout
                     android:id="@+id/rowHeight"
                     android:layout_width="match_parent"
-                    android:layout_height="56dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
-                    android:gravity="center_vertical"
-                    android:foreground="?attr/selectableItemBackground"
-                    android:clickable="true">
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
+                    android:clickable="false"
+                    android:foreground="@null">
 
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:src="@drawable/ic_height"
-                        android:layout_marginEnd="10dp"
-                        app:tint="@color/brandGreen" />
-
-                    <TextView
-                        android:layout_width="0dp"
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Height (cm.)"
-                        android:textColor="#202325"/>
+                        android:hint="Height (cm.)"
+                        app:boxBackgroundMode="outline">
 
-                    <TextView
-                        android:id="@+id/tvHeightValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="171 cm."
-                        android:textColor="#7A7F86"/>
-
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:src="@drawable/ic_chevron_right"
-                        android:layout_marginStart="8dp"
-                        app:tint="#B8BEC5" />
+                        <!-- ใช้ id เดิม -->
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/tvHeightValue"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="number"
+                            android:singleLine="true"/>
+                    </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
                 <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#ECEFF1"/>
 
@@ -229,41 +266,31 @@
                 <LinearLayout
                     android:id="@+id/rowWeight"
                     android:layout_width="match_parent"
-                    android:layout_height="56dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
-                    android:gravity="center_vertical"
-                    android:foreground="?attr/selectableItemBackground"
-                    android:clickable="true">
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
+                    android:clickable="false"
+                    android:foreground="@null">
 
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:src="@drawable/ic_weight"
-                        android:layout_marginEnd="10dp"
-                        app:tint="@color/brandGreen" />
-
-                    <TextView
-                        android:layout_width="0dp"
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Weight (kg.)"
-                        android:textColor="#202325"/>
+                        android:hint="Weight (kg.)"
+                        app:boxBackgroundMode="outline">
 
-                    <TextView
-                        android:id="@+id/tvWeightValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="47 kg."
-                        android:textColor="#7A7F86"/>
-
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:src="@drawable/ic_chevron_right"
-                        android:layout_marginStart="8dp"
-                        app:tint="#B8BEC5" />
+                        <!-- ใช้ id เดิม -->
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/tvWeightValue"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="numberDecimal"
+                            android:singleLine="true"/>
+                    </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
+
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
@@ -293,40 +320,29 @@
                 <LinearLayout
                     android:id="@+id/rowTargetWeight"
                     android:layout_width="match_parent"
-                    android:layout_height="56dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
-                    android:gravity="center_vertical"
-                    android:foreground="?attr/selectableItemBackground"
-                    android:clickable="true">
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
+                    android:clickable="false"
+                    android:foreground="@null">
 
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:src="@drawable/ic_target"
-                        android:layout_marginEnd="10dp"
-                        app:tint="@color/brandGreen" />
-
-                    <TextView
-                        android:layout_width="0dp"
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Weight goal"
-                        android:textColor="#202325"/>
+                        android:hint="Weight goal (kg.)"
+                        app:boxBackgroundMode="outline">
 
-                    <TextView
-                        android:id="@+id/tvTargetWeightValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="55 kg."
-                        android:textColor="#7A7F86"/>
-
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:src="@drawable/ic_chevron_right"
-                        android:layout_marginStart="8dp"
-                        app:tint="#B8BEC5" />
+                        <!-- ใช้ id เดิม -->
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/tvTargetWeightValue"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="numberDecimal"
+                            android:singleLine="true"/>
+                    </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
 
                 <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#ECEFF1"/>

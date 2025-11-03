@@ -34,15 +34,21 @@ class EditProfile : AppCompatActivity() {
     private lateinit var tvTarget: TextView
     private lateinit var tvPolicy: TextView
     private lateinit var iconGender: ImageView
-
     private val thai = Locale("th", "TH")
     private var dobCal = Calendar.getInstance()
+    private lateinit var etUsername: com.google.android.material.textfield.TextInputEditText
+    private lateinit var tvCurrentUsername: TextView
+    private fun formatBirth(cal: Calendar): String =
+        SimpleDateFormat("dd/MM/yyyy", thai).format(cal.time)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_edit_profile)
 
+        //current name
+        tvCurrentUsername = findViewById(R.id.tvCurrentUsernameValue)
+        etUsername = findViewById(R.id.etUsername)
 
         // ✅ Toolbar back button
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
@@ -88,10 +94,11 @@ class EditProfile : AppCompatActivity() {
             this,
             { _, y, m, d ->
                 dobCal.set(y, m, d)
-                tvBirth.text = SimpleDateFormat("yyyy", thai).format(dobCal.time) // แสดงเป็นปี เช่น 2004
+                tvBirth.text = formatBirth(dobCal)   // << แสดง วัน/เดือน/ปี
             },
-            if (tvBirth.text.isNullOrBlank()) 2004 else tvBirth.text.toString().toIntOrNull() ?: 2004,
-            0, 1
+            dobCal.get(Calendar.YEAR),               // << ใช้ค่าปัจจุบันใน dobCal
+            dobCal.get(Calendar.MONTH),
+            dobCal.get(Calendar.DAY_OF_MONTH)
         ).show()
     }
 
@@ -141,8 +148,14 @@ class EditProfile : AppCompatActivity() {
                 // birth as Timestamp -> show year
                 doc.getTimestamp("birth")?.let {
                     dobCal.time = it.toDate()
-                    tvBirth.text = SimpleDateFormat("yyyy", thai).format(dobCal.time)
+                    tvBirth.text = formatBirth(dobCal)   // แสดงวัน/เดือน/ปี
                 }
+                //current name
+                val username = doc.getString("username") ?: "Unknown"
+                tvCurrentUsername.text = username
+                etUsername.setText(username)
+                //new username
+                etUsername.setText(doc.getString("username") ?: "")
 
                 tvGender.text = doc.getString("gender") ?: "not specify"
                 when (tvGender.text.toString()) {
@@ -165,6 +178,7 @@ class EditProfile : AppCompatActivity() {
     private fun saveProfile() {
         val gender = tvGender.text.toString()
         val data = mapOf(
+            "username"   to etUsername.text?.toString()?.trim().orEmpty(),
             "birth"      to Timestamp(dobCal.time),
             "gender"     to gender,
             "bloodType"  to tvBlood.text.toString(),
@@ -174,6 +188,7 @@ class EditProfile : AppCompatActivity() {
             "dietPolicy" to tvPolicy.text.toString(),
             "updatedAt"  to Timestamp.now()
         )
+
 
         findViewById<com.google.android.material.button.MaterialButton>(R.id.btnSave).isEnabled = false
 
