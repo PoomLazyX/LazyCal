@@ -5,19 +5,20 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
-    app:cardBackgroundColor="#F2FFF7"
+    android:background="@color/white"
     app:cardCornerRadius="14dp"
     app:cardUseCompatPadding="true"
-    app:strokeColor="#222222"
+    app:strokeColor="#EAECEF"
     app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
+        android:background="@color/white"
         android:padding="12dp">
 
-        <!-- แถวบน: รูปอาหาร + ชื่อ + เคาน์เตอร์ portion -->
+        <!-- แถวบน: รูปอาหาร + ชื่อ (และคำบรรยายเล็ก) + เคาน์เตอร์ portion -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -32,26 +33,33 @@
                 android:scaleType="centerCrop"
                 android:contentDescription="food icon"
                 app:shapeAppearanceOverlay="@style/CircleImage"
-                app:strokeColor="#222222" />
+                app:strokeColor="#DDDDDD" />
 
-            <!-- ชื่ออาหาร -->
-            <TextView
-                android:id="@+id/tvFoodName"
+            <!-- ชื่อ + คำบรรยาย (ใหม่) -->
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
                 android:layout_weight="1"
-                android:text="Food name"
-                android:textColor="#222222"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:orientation="vertical">
 
-            <!-- เคาน์เตอร์ portion -->
+                <!-- ชื่ออาหาร (id เดิม) -->
+                <TextView
+                    android:id="@+id/tvFoodName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Food name"
+                    android:textColor="#222222"
+                    android:textSize="16sp"
+                    android:textStyle="bold"/>
+
+            </LinearLayout>
+
+            <!-- เคาน์เตอร์ portion แบบแคปซูล -->
             <LinearLayout
                 android:id="@+id/portionCounter"
-                android:layout_width="140dp"
-                android:layout_height="40dp"
-                android:background="@drawable/edt_corner"
+                android:layout_width="128dp"
+                android:layout_height="36dp"
                 android:gravity="center"
                 android:orientation="horizontal"
                 android:paddingStart="6dp"
@@ -59,11 +67,12 @@
 
                 <ImageButton
                     android:id="@+id/btnMinus"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:background="@null"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="minus"
-                    android:src="@drawable/ic_remove" />
+                    android:src="@drawable/ic_remove"
+                    android:tint="#43A047"/>
 
                 <TextView
                     android:id="@+id/tvPortion"
@@ -71,26 +80,28 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:gravity="center"
-                    android:text="1 จาน"
+                    android:text="1"
                     android:textColor="#222222"
-                    android:textSize="14sp" />
+                    android:textSize="14sp"
+                    android:textStyle="bold"/>
 
                 <ImageButton
                     android:id="@+id/btnPlus"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:background="@null"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="plus"
-                    android:src="@drawable/ic_add" />
+                    android:src="@drawable/ic_add"
+                    android:tint="#43A047"/>
             </LinearLayout>
         </LinearLayout>
 
-        <!-- ระยะห่างเล็กน้อย -->
+        <!-- เส้นคั่นบาง ๆ เพื่อความสะอาด -->
         <View
             android:layout_width="match_parent"
-            android:layout_height="8dp" />
+            android:layout_height="8dp"/>
 
-        <!-- แถวสารอาหาร: Calories / Protein / Carb / Fat -->
+        <!-- แถวสารอาหาร: ใช้ id เดิมทั้งหมด -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -110,8 +121,8 @@
                     android:layout_height="wrap_content"
                     android:text="Calories"
                     android:textColor="#222222"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:textSize="12sp"
+                    android:textStyle="bold"/>
 
                 <TextView
                     android:id="@+id/tvCal"
@@ -119,14 +130,14 @@
                     android:layout_height="wrap_content"
                     android:text="0"
                     android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Kcal"
-                    android:textColor="#666666"
-                    android:textSize="12sp" />
+                    android:text="kcal"
+                    android:textColor="#8A8A8A"
+                    android:textSize="12sp"/>
             </LinearLayout>
 
             <!-- Protein -->
@@ -142,8 +153,8 @@
                     android:layout_height="wrap_content"
                     android:text="Protein"
                     android:textColor="#222222"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:textSize="12sp"
+                    android:textStyle="bold"/>
 
                 <TextView
                     android:id="@+id/tvProtein"
@@ -151,14 +162,14 @@
                     android:layout_height="wrap_content"
                     android:text="0.0"
                     android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="g"
-                    android:textColor="#666666"
-                    android:textSize="12sp" />
+                    android:textColor="#8A8A8A"
+                    android:textSize="12sp"/>
             </LinearLayout>
 
             <!-- Carb -->
@@ -174,8 +185,8 @@
                     android:layout_height="wrap_content"
                     android:text="Carb"
                     android:textColor="#222222"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:textSize="12sp"
+                    android:textStyle="bold"/>
 
                 <TextView
                     android:id="@+id/tvCarb"
@@ -183,14 +194,14 @@
                     android:layout_height="wrap_content"
                     android:text="0.0"
                     android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="g"
-                    android:textColor="#666666"
-                    android:textSize="12sp" />
+                    android:textColor="#8A8A8A"
+                    android:textSize="12sp"/>
             </LinearLayout>
 
             <!-- Fat -->
@@ -206,8 +217,8 @@
                     android:layout_height="wrap_content"
                     android:text="Fat"
                     android:textColor="#222222"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:textSize="12sp"
+                    android:textStyle="bold"/>
 
                 <TextView
                     android:id="@+id/tvFat"
@@ -215,22 +226,22 @@
                     android:layout_height="wrap_content"
                     android:text="0.0"
                     android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="g"
-                    android:textColor="#666666"
-                    android:textSize="12sp" />
+                    android:textColor="#8A8A8A"
+                    android:textSize="12sp"/>
             </LinearLayout>
         </LinearLayout>
 
-        <!-- ปุ่มล่าง: cancel + confirm -->
+        <!-- ปุ่มล่าง: id เดิม (คงไว้) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="12dp"
             android:gravity="end"
             android:orientation="horizontal">
 
@@ -238,11 +249,14 @@
                 android:id="@+id/btnCancel"
                 android:layout_width="wrap_content"
                 android:layout_height="40dp"
-                android:text="cancel"
+                android:text="Cancel"
                 android:textAllCaps="false"
-                android:textColor="@android:color/white"
-                android:backgroundTint="@android:color/holo_red_dark" />
+                android:textColor="#E53935"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:paddingHorizontal="20dp"
+                android:paddingVertical="4dp"/>
 
+            <!-- ปุ่ม Confirm -->
             <Button
                 android:id="@+id/btnConfirm"
                 android:layout_width="wrap_content"
@@ -250,8 +264,10 @@
                 android:layout_marginStart="12dp"
                 android:text="Confirm"
                 android:textAllCaps="false"
-                android:textColor="@android:color/white"
-                android:backgroundTint="@color/brandGreen" />
+                android:textColor="#43A047"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:paddingHorizontal="20dp"
+                android:paddingVertical="4dp"/>
         </LinearLayout>
 
     </LinearLayout>
