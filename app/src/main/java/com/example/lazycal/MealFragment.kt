@@ -70,16 +70,24 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // set title ตาม mealType
+        // set title ตาม mealType (ใช้ตัวแปรชั้นบน ไม่ประกาศซ้ำ)
         val tvTitle = view.findViewById<TextView>(R.id.tvMealTitle)
-        tvTitle.text = when (mealType) {
+        tvTitle.text = when (mealType.lowercase()) {
             "breakfast" -> "Breakfast"
-            "lunch" -> "Lunch"
-            "dinner" -> "Dinner"
-            "snack" -> "Snack"
-            else -> "Meal"
+            "lunch"     -> "Lunch"
+            "dinner"    -> "Dinner"
+            "snack"     -> "Snack"
+            else        -> "Meal"
         }
 
+// ตั้งค่าไอคอนมื้ออาหาร (ต้องมี ImageView id=ivMealIcon ใน XML header)
+        val ivMealIcon = view.findViewById<ImageView>(R.id.ivMealIcon)
+        when (mealType.lowercase()) {
+            "breakfast" -> ivMealIcon.setImageResource(R.drawable.ic_weather)
+            "lunch"     -> ivMealIcon.setImageResource(R.drawable.ic_lunch_weather)
+            "dinner"    -> ivMealIcon.setImageResource(R.drawable.ic_dinenr_weather)
+            "snack"     -> ivMealIcon.setImageResource(R.drawable.ic_snack_1)
+        }
 
 
         val btnBack = view.findViewById<ImageView>(R.id.btnBack)

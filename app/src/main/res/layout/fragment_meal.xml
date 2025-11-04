@@ -51,7 +51,13 @@
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent">
 
-
+                <ImageView
+                    android:id="@+id/ivMealIcon"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_marginEnd="8dp"
+                    android:src="@drawable/ic_weather"
+                    android:contentDescription="Meal Icon"/>
                 <TextView
                     android:id="@+id/tvMealTitle"
                     android:layout_width="wrap_content"
