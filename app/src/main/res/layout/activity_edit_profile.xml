@@ -103,7 +103,10 @@
                     android:paddingEnd="12dp"
                     android:paddingBottom="8dp"
                     android:hint="New Username"
-                    app:boxBackgroundMode="outline">
+                    app:boxBackgroundMode="outline"
+                    app:endIconMode="custom"
+                    app:endIconTint="#53B175"
+                    app:endIconDrawable="@drawable/ic_check">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etUsernameInput"
@@ -303,13 +306,16 @@
                     android:paddingEnd="12dp"
                     android:paddingBottom="8dp"
                     android:hint="Height (cm.)"
-                    app:boxBackgroundMode="outline">
+                    app:boxBackgroundMode="outline"
+                    app:endIconMode="custom"
+                    app:endIconTint="#53B175"
+                    app:endIconDrawable="@drawable/ic_check">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etHeightInput"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="number"
+                        android:inputType="numberDecimal"
                         android:singleLine="true" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -368,7 +374,10 @@
                     android:paddingEnd="12dp"
                     android:paddingBottom="8dp"
                     android:hint="Weight (kg.)"
-                    app:boxBackgroundMode="outline">
+                    app:boxBackgroundMode="outline"
+                    app:endIconMode="custom"
+                    app:endIconTint="#53B175"
+                    app:endIconDrawable="@drawable/ic_check">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etWeightInput"
@@ -452,7 +461,10 @@
                     android:paddingEnd="12dp"
                     android:paddingBottom="8dp"
                     android:hint="Weight goal (kg.)"
-                    app:boxBackgroundMode="outline">
+                    app:boxBackgroundMode="outline"
+                    app:endIconMode="custom"
+                    app:endIconTint="#53B175"
+                    app:endIconDrawable="@drawable/ic_check">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etTargetInput"

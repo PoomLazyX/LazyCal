@@ -99,6 +99,47 @@ class EditProfile : AppCompatActivity() {
         etWeightInput  = findViewById(R.id.etWeightInput)
         tilTargetInput = findViewById(R.id.tilTargetInput)
         etTargetInput  = findViewById(R.id.etTargetInput)
+        // end icon ของ Username → confirm แล้วปิด dropdown
+        tilUsernameInput.setEndIconOnClickListener {
+            confirmTextDropdown(
+                container = tilUsernameInput,
+                editText = etUsernameInput,
+                label = tvCurrentUsername
+            )
+        }
+        // Height
+        tilHeightInput.setEndIconOnClickListener {
+            confirmNumberDropdown(
+                container = tilHeightInput,
+                editText = etHeightInput,
+                label = tvHeight,
+                suffix = " cm.",
+                min = 120.0,
+                max = 220.0
+            )
+        }
+        // Weight
+        tilWeightInput.setEndIconOnClickListener {
+            confirmNumberDropdown(
+                container = tilWeightInput,
+                editText = etWeightInput,
+                label = tvWeight,
+                suffix = " kg.",
+                min = 30.0,
+                max = 200.0
+            )
+        }
+        // Weight goal
+        tilTargetInput.setEndIconOnClickListener {
+            confirmNumberDropdown(
+                container = tilTargetInput,
+                editText = etTargetInput,
+                label = tvTarget,
+                suffix = " kg.",
+                min = 30.0,
+                max = 200.0
+            )
+        }
 
         // click handlers
         // Username → dropdown
@@ -166,7 +207,6 @@ class EditProfile : AppCompatActivity() {
         loadProfile()
         findViewById<MaterialButton>(R.id.btnSave).setOnClickListener { saveProfile() }
     }
-
     private fun toggleTextDropdown(
         container: View,
         editText: TextInputEditText,
@@ -176,20 +216,46 @@ class EditProfile : AppCompatActivity() {
         TransitionManager.beginDelayedTransition(parent, AutoTransition())
 
         if (container.visibility == View.GONE) {
-            // เปิด: เติมค่าปัจจุบันเข้าไป
+            // เปิด dropdown → ดึงค่าจาก label มาใส่ช่อง
             editText.setText(labelTextView.text?.toString().orEmpty())
             editText.setSelection(editText.text?.length ?: 0)
             container.visibility = View.VISIBLE
             editText.requestFocus()
         } else {
-            // ปิด: เอาค่าจากช่องไปแสดงบนแถว
-            container.visibility = View.GONE
-            val newText = editText.text?.toString()?.trim().orEmpty()
-            if (newText.isNotEmpty()) {
-                labelTextView.text = newText
-            }
+            // ถ้าเปิดอยู่แล้ว กด row ซ้ำก็แค่โฟกัสช่อง ไม่ต้องปิด
+            editText.requestFocus()
         }
     }
+
+    private fun toggleNumberDropdown(
+        container: View,
+        editText: TextInputEditText,
+        labelTextView: TextView,
+        suffix: String,
+        min: Int,
+        max: Int
+    ) {
+        val parent = findViewById<androidx.coordinatorlayout.widget.CoordinatorLayout>(R.id.main)
+        TransitionManager.beginDelayedTransition(parent, AutoTransition())
+
+        if (container.visibility == View.GONE) {
+            // เปิด: ดึงเลขปัจจุบันจาก label (รองรับทศนิยม)
+            val current = extractNumber(labelTextView.text.toString())
+            val startValue = if (current in min.toDouble()..max.toDouble())
+                current
+            else
+                min.toDouble()
+
+            editText.setText(trim0(startValue))
+            editText.setSelection(editText.text?.length ?: 0)
+            container.visibility = View.VISIBLE
+            editText.requestFocus()
+        } else {
+            // เปิดอยู่แล้ว → ขอแค่โฟกัสช่อง
+            editText.requestFocus()
+        }
+    }
+
 
 
     // ---------- pickers ----------
@@ -227,45 +293,16 @@ class EditProfile : AppCompatActivity() {
             .show()
     }
 
-    private fun toggleNumberDropdown(
-        container: View,
-        editText: TextInputEditText,
-        labelTextView: TextView,
-        suffix: String,
-        min: Int,
-        max: Int
-    ) {
-        val parent = findViewById<androidx.coordinatorlayout.widget.CoordinatorLayout>(R.id.main)
-        TransitionManager.beginDelayedTransition(parent, AutoTransition())
-
-        if (container.visibility == View.GONE) {
-            // เปิด: ดึงเลขจาก TextView เดิม
-            val current = extractInt(labelTextView.text.toString())
-            val startValue = current.takeIf { it in min..max } ?: min
-            editText.setText(startValue.toString())
-            editText.setSelection(editText.text?.length ?: 0)
-            container.visibility = View.VISIBLE
-            editText.requestFocus()
-        } else {
-            // ปิด: validate แล้วอัปเดต label
-            container.visibility = View.GONE
-            val value = editText.text?.toString()?.toIntOrNull()
-            if (value != null && value in min..max) {
-                labelTextView.text = "$value$suffix"
-            } else {
-                Toast.makeText(
-                    this,
-                    "Please enter a number between $min and $max",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-        }
-    }
-
-
-
 
     private fun extractInt(text: String): Int = text.filter { it.isDigit() }.toIntOrNull() ?: 0
+    // ดึงเลขตัวแรกจาก string รองรับทศนิยม เช่น 170, 170.5
+    private fun extractNumber(text: String): Double {
+        val match = Regex("""-?\d+(\.\d+)?""").find(text)
+        return match?.value?.toDoubleOrNull() ?: 0.0
+    }
+
+    private fun trim0(d: Double): String =
+        if (d % 1.0 == 0.0) d.toInt().toString() else d.toString()
 
     // ---------- Firestore ----------
     private fun loadProfile() {
@@ -358,6 +395,7 @@ class EditProfile : AppCompatActivity() {
         syncNumberFromDropdown(tilWeightInput, etWeightInput, tvWeight, " kg.")
         syncNumberFromDropdown(tilTargetInput, etTargetInput, tvTarget, " kg.")
 
+
         val gender = tvGender.text.toString()
         val data = mapOf(
             // ★ บันทึก username ที่แก้ไข
@@ -368,9 +406,9 @@ class EditProfile : AppCompatActivity() {
             "gender"     to gender,
             "bloodType"  to tvBlood.text.toString(),
             // ★ เก็บเป็น Double เพื่อให้สอดคล้องกับ SpecifyActivity ที่ใช้ Double
-            "heightCm"   to extractInt(tvHeight.text.toString()).toDouble(),
-            "weightKg"   to extractInt(tvWeight.text.toString()).toDouble(),
-            "targetKg"   to extractInt(tvTarget.text.toString()).toDouble(),
+            "heightCm"   to extractNumber(tvHeight.text.toString()),
+            "weightKg"   to extractNumber(tvWeight.text.toString()),
+            "targetKg"   to extractNumber(tvTarget.text.toString()),
             "dietPolicy" to tvPolicy.text.toString(),
             "activityLevel" to tvActivityLevel.text.toString(),
             "updatedAt"  to Timestamp.now()
@@ -392,20 +430,51 @@ class EditProfile : AppCompatActivity() {
             }
     }
 
-    private fun trim0(d: Double): String =
-        if (d % 1.0 == 0.0) d.toInt().toString() else d.toString()
-}
-
-private fun syncNumberFromDropdown(
-    container: View,
-    editText: TextInputEditText,
-    label: TextView,
-    suffix: String
-) {
-    if (container.visibility == View.VISIBLE) {
-        val value = editText.text?.toString()?.toIntOrNull()
-        if (value != null) {
-            label.text = "$value$suffix"
+    private fun syncNumberFromDropdown(
+        container: View,
+        editText: TextInputEditText,
+        label: TextView,
+        suffix: String
+    ) {
+        if (container.visibility == View.VISIBLE) {
+            val value = editText.text?.toString()?.toDoubleOrNull()
+            if (value != null) {
+                label.text = "${trim0(value)}$suffix"
+            }
         }
     }
-}
+    private fun confirmTextDropdown(
+        container: View,
+        editText: TextInputEditText,
+        label: TextView
+    ) {
+        val text = editText.text?.toString()?.trim().orEmpty()
+        if (text.isNotEmpty()) {
+            label.text = text
+        }
+        container.visibility = View.GONE
+    }
+
+    private fun confirmNumberDropdown(
+        container: View,
+        editText: TextInputEditText,
+        label: TextView,
+        suffix: String,
+        min: Double,
+        max: Double
+    ) {
+        val value = editText.text?.toString()?.toDoubleOrNull()
+        if (value != null && value in min..max) {
+            label.text = "${trim0(value)}$suffix"
+            container.visibility = View.GONE
+        } else {
+            Toast.makeText(
+                this,
+                "Please enter a number between $min and $max",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+} //class
+
+
