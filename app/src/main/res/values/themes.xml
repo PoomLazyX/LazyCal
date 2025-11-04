@@ -7,12 +7,13 @@
         <item name="colorOnSecondaryContainer">@color/white</item>
     </style>
 
-
     <style name="Theme.LazyCal" parent="Theme.Material3.DayNight.NoActionBar">
 
         <!-- ✅ ใช้กับ DatePicker: สีวันถูกเลือก -->
         <item name="colorSecondaryContainer">@color/brandGreen</item>
         <item name="colorOnSecondaryContainer">@color/white</item>
+        <item name="fontFamily">@font/poppins_regular</item>
+        <item name="android:fontFamily">@font/poppins_regular</item>
     </style>
 
     <style name="CircleImage" parent="">

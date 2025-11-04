@@ -41,7 +41,7 @@ class page_foodrecommend : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_page_foodrecommend)
 
-        val btnClose = findViewById<ImageButton>(R.id.btnClose)
+        val btnClose = findViewById<ImageButton>(R.id.btnBack)
         btnClose.setOnClickListener {
             finish()
         }

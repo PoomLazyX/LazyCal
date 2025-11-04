@@ -42,7 +42,7 @@
             app:layout_constraintEnd_toStartOf="@+id/btnCalories"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvFoodName"
-            tools:text="1 ถ้วย" />
+            tools:text="1 cup" />
 
         <!-- Calories Button (Material Button used as Chip/Tag) -->
         <com.google.android.material.button.MaterialButton
@@ -75,7 +75,7 @@
                 android:id="@+id/tvFatLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="ไขมัน"
+                android:text="Fat"
                 android:textColor="#424242"
                 android:textSize="16sp"
                 app:layout_constraintStart_toStartOf="parent"
@@ -98,7 +98,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="โปรตีน"
+                android:text="Protein"
                 android:textColor="#424242"
                 android:textSize="16sp"
                 app:layout_constraintStart_toStartOf="parent"
@@ -121,7 +121,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="ไฟเบอร์"
+                android:text="Fiber"
                 android:textColor="#424242"
                 android:textSize="16sp"
                 app:layout_constraintStart_toStartOf="parent"
@@ -144,7 +144,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="น้ำตาล"
+                android:text="Sugar"
                 android:textColor="#424242"
                 android:textSize="16sp"
                 app:layout_constraintStart_toStartOf="parent"
@@ -167,7 +167,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="คาร์โบไฮเดรต"
+                android:text="Carbohydrate"
                 android:textColor="#424242"
                 android:textSize="16sp"
                 app:layout_constraintStart_toStartOf="parent"
