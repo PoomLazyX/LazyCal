@@ -51,7 +51,7 @@
     <com.google.android.material.textfield.MaterialAutoCompleteTextView
         android:id="@+id/actvExercise"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
+        android:layout_height="60dp"
         android:paddingStart="20dp"
         android:textColor="@color/textPrimary"
         android:textColorHint="@color/textSecondary"
@@ -75,7 +75,7 @@
     <com.google.android.material.textfield.TextInputEditText
         android:id="@+id/etMinutes"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
+        android:layout_height="wrap_content"
         android:paddingStart="20dp"
         android:textColor="@color/textPrimary"
         android:textColorHint="@color/textSecondary"
@@ -98,7 +98,7 @@
   <com.google.android.material.textfield.TextInputEditText
       android:id="@+id/etStartTime"
       android:layout_width="match_parent"
-      android:layout_height="50dp"
+      android:layout_height="wrap_content"
       android:focusable="false"
       android:clickable="true"
       android:paddingStart="20dp"
