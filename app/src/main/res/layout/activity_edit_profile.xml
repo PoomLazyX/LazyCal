@@ -103,6 +103,8 @@
                     android:paddingEnd="12dp"
                     android:paddingBottom="8dp"
                     android:hint="New Username"
+                    app:boxStrokeColor="#53B175"
+                    app:hintTextColor="#53B175"
                     app:boxBackgroundMode="outline"
                     app:endIconMode="custom"
                     app:endIconTint="#53B175"
@@ -307,6 +309,8 @@
                     android:paddingBottom="8dp"
                     android:hint="Height (cm.)"
                     app:boxBackgroundMode="outline"
+                    app:boxStrokeColor="#53B175"
+                    app:hintTextColor="#53B175"
                     app:endIconMode="custom"
                     app:endIconTint="#53B175"
                     app:endIconDrawable="@drawable/ic_check">
@@ -375,6 +379,8 @@
                     android:paddingBottom="8dp"
                     android:hint="Weight (kg.)"
                     app:boxBackgroundMode="outline"
+                    app:boxStrokeColor="#53B175"
+                    app:hintTextColor="#53B175"
                     app:endIconMode="custom"
                     app:endIconTint="#53B175"
                     app:endIconDrawable="@drawable/ic_check">
@@ -462,6 +468,8 @@
                     android:paddingBottom="8dp"
                     android:hint="Weight goal (kg.)"
                     app:boxBackgroundMode="outline"
+                    app:boxStrokeColor="#53B175"
+                    app:hintTextColor="#53B175"
                     app:endIconMode="custom"
                     app:endIconTint="#53B175"
                     app:endIconDrawable="@drawable/ic_check">

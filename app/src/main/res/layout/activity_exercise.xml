@@ -41,6 +41,8 @@
       android:id="@+id/searchExerciseLayout"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
+      app:boxStrokeColor="#53B175"
+      app:hintTextColor="#53B175"
       android:layout_below="@id/headerRow"
       android:layout_marginStart="16dp"
       android:layout_marginTop="16dp"
