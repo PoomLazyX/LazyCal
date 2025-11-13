@@ -2,6 +2,11 @@
 <resources>
     <color name="black">#181725</color>
     <color name="white">#FFFFFF</color>
+    <color name="colorPrimary">#53B175</color>
+    <color name="colorPrimaryVariant">#53B175</color>
+    <color name="colorOnPrimary">#53B175</color>  >
+    <color name="colorSecondary">#53B175</color>
+    <color name="colorOnSecondary">#000000</color>
     <color name="brandGreen">#53B175</color>
     <color name="textPrimary">#181725</color>
     <color name="textSecondary">#6B6B6B</color>

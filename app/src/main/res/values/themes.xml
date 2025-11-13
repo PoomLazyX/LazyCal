@@ -3,8 +3,10 @@
     <style name="Base.Theme.LazyCal" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your light theme here. -->
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/brandGreen</item>
         <item name="colorSecondaryContainer">@color/brandGreen</item>
         <item name="colorOnSecondaryContainer">@color/white</item>
+
     </style>
 
     <style name="Theme.LazyCal" parent="Theme.Material3.DayNight.NoActionBar">
@@ -21,7 +23,4 @@
         <item name="strokeWidth">0dp</item>
         <item name="cornerSize">50%</item> <!-- ทำให้กลม -->
     </style>
-
-
-
 </resources>

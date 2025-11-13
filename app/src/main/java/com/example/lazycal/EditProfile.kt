@@ -26,6 +26,7 @@ import android.view.View
 import com.google.android.material.textfield.TextInputLayout
 import androidx.transition.AutoTransition
 import androidx.transition.TransitionManager
+import com.google.firebase.auth.EmailAuthProvider
 
 class EditProfile : AppCompatActivity() {
 
@@ -38,6 +39,11 @@ class EditProfile : AppCompatActivity() {
     // Username dropdown
     private lateinit var tilUsernameInput: TextInputLayout
     private lateinit var etUsernameInput: TextInputEditText
+    // Change password dropdown
+    private lateinit var layoutChangePassword: LinearLayout
+    private lateinit var etOldPassword: TextInputEditText
+    private lateinit var etNewPassword: TextInputEditText
+    private lateinit var etConfirmPassword: TextInputEditText
 
     // Height / Weight / Target dropdown
     private lateinit var tilHeightInput: TextInputLayout
@@ -80,6 +86,12 @@ class EditProfile : AppCompatActivity() {
         toolbar.setNavigationOnClickListener {
             onBackPressedDispatcher.onBackPressed()
         }
+
+        //  password
+        layoutChangePassword = findViewById(R.id.layoutChangePassword)
+        etOldPassword = findViewById(R.id.etOldPassword)
+        etNewPassword = findViewById(R.id.etNewPassword)
+        etConfirmPassword = findViewById(R.id.etConfirmPassword)
 
         // bind views
         tvBirth  = findViewById(R.id.tvBirthValue)
@@ -150,6 +162,16 @@ class EditProfile : AppCompatActivity() {
                 labelTextView = tvCurrentUsername
             )
         }
+        // กด row → เปิด/ปิด dropdown เปลี่ยน password
+        findViewById<LinearLayout>(R.id.rowChangePassword).setOnClickListener {
+            toggleChangePasswordDropdown()
+        }
+
+        // กด icon ✔ ที่ช่อง confirm → เปลี่ยนรหัสผ่าน
+        findViewById<TextInputLayout>(R.id.tilConfirmPassword).setEndIconOnClickListener {
+            changePassword()
+        }
+
         findViewById<LinearLayout>(R.id.rowBirth).setOnClickListener { pickDate() }
         findViewById<LinearLayout>(R.id.rowGender).setOnClickListener { pickGender() }
         findViewById<LinearLayout>(R.id.rowBlood).setOnClickListener { pickList("Bloodtype", arrayOf("A","B","AB","O")) { tvBlood.text = it } }
@@ -304,6 +326,66 @@ class EditProfile : AppCompatActivity() {
     private fun trim0(d: Double): String =
         if (d % 1.0 == 0.0) d.toInt().toString() else d.toString()
 
+    // เปลี่ยนรหัสผ่าน
+    private fun toggleChangePasswordDropdown() {
+        val parent = findViewById<androidx.coordinatorlayout.widget.CoordinatorLayout>(R.id.main)
+        TransitionManager.beginDelayedTransition(parent, AutoTransition())
+
+        layoutChangePassword.visibility =
+            if (layoutChangePassword.visibility == View.GONE) View.VISIBLE
+            else View.GONE
+    }
+
+    private fun changePassword() {
+        val oldPw = etOldPassword.text?.toString()?.trim().orEmpty()
+        val newPw = etNewPassword.text?.toString()?.trim().orEmpty()
+        val confirmPw = etConfirmPassword.text?.toString()?.trim().orEmpty()
+
+        if (oldPw.isEmpty() || newPw.isEmpty() || confirmPw.isEmpty()) {
+            Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (newPw.length < 6) {
+            Toast.makeText(this, "Password must be at least 6 characters", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (newPw != confirmPw) {
+            Toast.makeText(this, "New password and confirm do not match", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val user = auth.currentUser
+        val email = user?.email
+        if (user == null || email == null) {
+            Toast.makeText(this, "User not logged in", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        // ใช้ old password re-auth ก่อน (ตาม requirement ของ Firebase)
+        val credential = EmailAuthProvider.getCredential(email, oldPw)
+
+        user.reauthenticate(credential)
+            .addOnSuccessListener {
+                user.updatePassword(newPw)
+                    .addOnSuccessListener {
+                        Toast.makeText(this, "Password updated", Toast.LENGTH_SHORT).show()
+
+                        // เคลียร์ช่อง & ปิด dropdown
+                        etOldPassword.text?.clear()
+                        etNewPassword.text?.clear()
+                        etConfirmPassword.text?.clear()
+                        layoutChangePassword.visibility = View.GONE
+                    }
+                    .addOnFailureListener { e ->
+                        Toast.makeText(this, "Update failed: ${e.message}", Toast.LENGTH_LONG).show()
+                    }
+            }
+            .addOnFailureListener {
+                Toast.makeText(this, "Old password is incorrect", Toast.LENGTH_SHORT).show()
+            }
+    }
+
+
     // ---------- Firestore ----------
     private fun loadProfile() {
         db.collection("users").document(userId).get()
@@ -395,24 +477,67 @@ class EditProfile : AppCompatActivity() {
         syncNumberFromDropdown(tilWeightInput, etWeightInput, tvWeight, " kg.")
         syncNumberFromDropdown(tilTargetInput, etTargetInput, tvTarget, " kg.")
 
-
+        // ---------- ดึงค่าจาก UI ----------
         val gender = tvGender.text.toString()
-        val data = mapOf(
-            // ★ บันทึก username ที่แก้ไข
-            "username"   to tvCurrentUsername.text.toString().trim(),
-            // ★ คงรูปแบบ birth เป็น Timestamp ที่หน้า Edit ใช้อยู่
-            "birth"      to Timestamp(dobCal.time),
-            // ★ บันทึกเป็น 'gender' (หน้า Edit ใช้) และปล่อย 'sex' เดิมไว้ถ้ามี (ไม่ทับ)
-            "gender"     to gender,
-            "bloodType"  to tvBlood.text.toString(),
-            // ★ เก็บเป็น Double เพื่อให้สอดคล้องกับ SpecifyActivity ที่ใช้ Double
-            "heightCm"   to extractNumber(tvHeight.text.toString()),
-            "weightKg"   to extractNumber(tvWeight.text.toString()),
-            "targetKg"   to extractNumber(tvTarget.text.toString()),
-            "dietPolicy" to tvPolicy.text.toString(),
-            "activityLevel" to tvActivityLevel.text.toString(),
-            "updatedAt"  to Timestamp.now()
+        val heightCm = extractNumber(tvHeight.text.toString())
+        val weightKg = extractNumber(tvWeight.text.toString())
+        val targetKg = extractNumber(tvTarget.text.toString())
+        val activityLabel = tvActivityLevel.text.toString()
+        val dietPolicyLabel = tvPolicy.text.toString()
+
+        // อายุจาก dobCal (ปี)
+        val ageYears = calcAgeFromDobCal()
+
+        // sex สำหรับสูตร BMR
+        val sexEnum = when (gender.lowercase(Locale.getDefault())) {
+            "male" -> Sex.MALE
+            "female" -> Sex.FEMALE
+            else -> Sex.FEMALE
+        }
+
+        // factor ตาม Activity Level
+        val activityFactor = activityFactorFromLabel(activityLabel)
+
+        // คำนวณ BMR / TDEE (ถ้าข้อมูลพอ)
+        val bmr = if (heightCm > 0 && weightKg > 0 && ageYears > 0) {
+            bmrMifflinStJeor(weightKg, heightCm, ageYears, sexEnum)
+        } else 0.0
+
+        val tdee = if (bmr > 0) bmr * activityFactor else 0.0
+
+        // แปลง Eating Goal เป็น key ใช้ใน HomeActivity
+        val eatingGoalKey = when (dietPolicyLabel) {
+            "High Carb"        -> "high_carb"
+            "High Protien",    // เผื่อสะกดผิด
+            "High Protein"     -> "high_protein"
+            "Low Fat"          -> "low_fat"
+            else               -> "balance"
+        }
+
+        // ---------- เตรียม data สำหรับ Firestore ----------
+        val data = mutableMapOf<String, Any>(
+            // ข้อมูลทั่วไป
+            "username"      to tvCurrentUsername.text.toString().trim(),
+            "birth"         to Timestamp(dobCal.time),
+            "gender"        to gender,
+            "bloodType"     to tvBlood.text.toString(),
+            "heightCm"      to heightCm,
+            "weightKg"      to weightKg,
+            "targetKg"      to targetKg,
+            "dietPolicy"    to dietPolicyLabel,   // label สวยๆ เอาไว้โชว์
+            "activityLevel" to activityLabel,     // ใช้โชว์ในหน้า Edit
+            "updatedAt"     to Timestamp.now(),
+
+            // ของใหม่ที่ Home/Specify ใช้จริง
+            "activityFactor" to activityFactor,
+            "activityLabel"  to activityLabel,    // label ไว้ดูย้อนหลัง
+            "eatingGoal"     to eatingGoalKey,    // key สำหรับคำนวณ macro
+            "sex"            to sexEnum.name      // "MALE"/"FEMALE"
         )
+
+        if (ageYears > 0) data["ageYears"] = ageYears
+        if (bmr > 0)      data["bmr"]      = bmr
+        if (tdee > 0)     data["tdee"]     = tdee
 
         val btn = findViewById<MaterialButton>(R.id.btnSave)
         btn.isEnabled = false
@@ -429,6 +554,7 @@ class EditProfile : AppCompatActivity() {
                 btn.isEnabled = true
             }
     }
+
 
     private fun syncNumberFromDropdown(
         container: View,
@@ -475,6 +601,46 @@ class EditProfile : AppCompatActivity() {
             ).show()
         }
     }
+    // ---------- Helper สำหรับคำนวณ ----------
+
+    private enum class Sex { MALE, FEMALE }
+
+    // คำนวณอายุจาก dobCal (ปี)
+    private fun calcAgeFromDobCal(): Int {
+        val today = Calendar.getInstance()
+        val birth = dobCal
+
+        var age = today.get(Calendar.YEAR) - birth.get(Calendar.YEAR)
+        if (today.get(Calendar.DAY_OF_YEAR) < birth.get(Calendar.DAY_OF_YEAR)) {
+            age--
+        }
+        if (age < 0) age = 0
+        if (age > 120) age = 120
+        return age
+    }
+
+    private fun activityFactorFromLabel(label: String): Double {
+        val s = label.lowercase(Locale.getDefault())
+        return when {
+            "sedentary" in s || "little or no exercise" in s -> 1.2
+            "lightly active" in s || "1–3" in s || "1-3" in s -> 1.375
+            "moderately active" in s || "3–5" in s || "3-5" in s -> 1.55
+            "very active" in s || "6–7" in s || "6-7" in s -> 1.725
+            "extra active" in s || "very hard exercise" in s -> 1.9
+            else -> 1.2
+        }
+    }
+
+    private fun bmrMifflinStJeor(
+        weightKg: Double,
+        heightCm: Double,
+        ageYears: Int,
+        sex: Sex
+    ): Double {
+        val base = 10.0 * weightKg + 6.25 * heightCm - 5.0 * ageYears
+        return if (sex == Sex.MALE) base + 5.0 else base - 161.0
+    }
+
 } //class
 
 

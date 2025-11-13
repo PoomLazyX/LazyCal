@@ -271,7 +271,6 @@ class NewExerciseActivity : AppCompatActivity() {
                 done(false)
             }
     }
-
     private fun extractWeightAndFinish(anyVal: Any?, done: (Boolean) -> Unit) {
         weightKg = when (anyVal) {
             is Number -> anyVal.toDouble()

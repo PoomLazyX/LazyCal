@@ -130,6 +130,25 @@
                 android:layout_height="48dp"
                 android:entries="@array/activity_levels" />
         </RelativeLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Eating Goals"
+            android:layout_marginTop="8dp"
+            android:textSize="14sp"/>
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="@drawable/edt_box"
+            android:layout_marginTop="8dp">
+
+            <Spinner
+                android:id="@+id/spinnerEatingGoals"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:entries="@array/eating_goals" />
+        </RelativeLayout>
 
 
     </LinearLayout>

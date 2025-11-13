@@ -24,6 +24,7 @@ class SpecifyActivity : AppCompatActivity() {
     private lateinit var etWeight: EditText
     private lateinit var spinnerBloodType: Spinner
     private lateinit var spinnerActivityLevel: Spinner
+    private lateinit var spinnerEatingGoals: Spinner   // ⭐ เพิ่มตัวนี้
     private lateinit var btnOk: Button
 
     // ★ เก็บ username ที่รับมาจาก Register/Firebase ไว้ใช้ตอนบันทึก
@@ -43,6 +44,7 @@ class SpecifyActivity : AppCompatActivity() {
         etWeight = findViewById(R.id.etWeight)
         spinnerBloodType = findViewById(R.id.spinnerBloodType)
         spinnerActivityLevel = findViewById(R.id.spinnerActivityLevel)
+        spinnerEatingGoals = findViewById(R.id.spinnerEatingGoals)   // ⭐ ผูกกับ XML
         btnOk = findViewById(R.id.btnOk)
 
         // ★ 1) รับ username จาก RegisterActivity (putExtra("etname", name))
@@ -59,18 +61,27 @@ class SpecifyActivity : AppCompatActivity() {
         // date picker
         etBirthdate.setOnClickListener { showDatePicker() }
 
-        // adapters (ต้องมี arrays.xml: blood_types, activity_levels)
+        // adapters (ต้องมี arrays.xml: blood_types, activity_levels, eating_goals)
         ArrayAdapter.createFromResource(
             this, R.array.blood_types, android.R.layout.simple_spinner_item
         ).also { ad ->
             ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
             spinnerBloodType.adapter = ad
         }
+
         ArrayAdapter.createFromResource(
             this, R.array.activity_levels, android.R.layout.simple_spinner_item
         ).also { ad ->
             ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
             spinnerActivityLevel.adapter = ad
+        }
+
+        // ⭐ Adapter สำหรับ Eating Goals
+        ArrayAdapter.createFromResource(
+            this, R.array.eating_goals, android.R.layout.simple_spinner_item
+        ).also { ad ->
+            ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            spinnerEatingGoals.adapter = ad
         }
 
         btnOk.setOnClickListener { onSubmit() }
@@ -101,18 +112,30 @@ class SpecifyActivity : AppCompatActivity() {
         val blood = spinnerBloodType.selectedItem?.toString()?.trim().orEmpty()
         val actLabel = spinnerActivityLevel.selectedItem?.toString()?.trim().orEmpty()
 
+        // ⭐ อ่าน Eating Goal label
+        val eatingGoalLabel = spinnerEatingGoals.selectedItem?.toString()?.trim().orEmpty()
+        // ⭐ แปลงเป็น key ที่ใช้ในระบบ
+        val eatingGoalKey = when (spinnerEatingGoals.selectedItemPosition) {
+            0 -> "balance"
+            1 -> "high_carb"
+            2 -> "high_protein"
+            3 -> "low_fat"
+            else -> "balance"
+        }
+
         if (birthStr.isEmpty()) { toast("Please select birthday"); return }
         if (sex == null) { toast("Please select sex"); return }
         if (height == null || height <= 0) { toast("Height must be > 0"); return }
         if (weight == null || weight <= 0) { toast("Weight must be > 0"); return }
         if (actLabel.isEmpty()) { toast("Please select activity"); return }
+        if (eatingGoalLabel.isEmpty()) { toast("Please select eating goal"); return }
 
         val age = calcAgeFrom(birthStr) ?: run { toast("Invalid date format: use YYYY/MM/DD"); return }
         val factor = activityFactorFromLabel(actLabel)
         val bmr = bmrMifflinStJeor(weight, height, age, sex)
         val tdee = bmr * factor
 
-        // ★ 2) ส่ง username เข้า saveToFirestore ด้วย
+        // ★ 2) ส่ง eatingGoal เข้า saveToFirestore ด้วย
         saveToFirestore(
             username = usernameFromRegister,
             birthdate = birthStr,
@@ -124,7 +147,8 @@ class SpecifyActivity : AppCompatActivity() {
             activityLabel = actLabel,
             activityFactor = factor,
             bmr = bmr,
-            tdee = tdee
+            tdee = tdee,
+            eatingGoal = eatingGoalKey
         )
     }
 
@@ -139,7 +163,8 @@ class SpecifyActivity : AppCompatActivity() {
         activityLabel: String,
         activityFactor: Double,
         bmr: Double,
-        tdee: Double
+        tdee: Double,
+        eatingGoal: String             // ⭐ รับ parameter เพิ่ม
     ) {
         val uid = Firebase.auth.currentUser?.uid
         if (uid == null) {
@@ -161,6 +186,7 @@ class SpecifyActivity : AppCompatActivity() {
             "activityFactor" to activityFactor,   // ค่าที่ใช้คำนวณ
             "bmr" to bmr,
             "tdee" to tdee,
+            "eatingGoal" to eatingGoal,           // ⭐ บันทึก key ของ Eating Goal
             "updatedAt" to com.google.firebase.Timestamp.now()
         )
 

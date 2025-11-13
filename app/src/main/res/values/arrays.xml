@@ -7,4 +7,11 @@
         <item>Very active (6–7 days/week)</item>           <!-- 1.725 -->
         <item>Extra active (physical job/athlete)</item>   <!-- 1.9 -->
     </string-array>
+
+    <string-array name="eating_goals">
+        <item>Balance</item>
+        <item>High Carb</item>
+        <item>High Protein</item>
+        <item>Low Fat</item>
+    </string-array>
 </resources>

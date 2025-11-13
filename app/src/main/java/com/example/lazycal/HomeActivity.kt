@@ -60,6 +60,44 @@ class HomeActivity : AppCompatActivity() {
     private val PROTEIN_RATIO = 0.20
     private val FAT_RATIO     = 0.30
 
+    // ⭐ ใช้เก็บผลลัพธ์เป้าหมาย macro จาก TDEE + EatingGoal
+    data class MacroGoals(
+        val calGoal: Int,
+        val carbsGoal: Int,
+        val fatGoal: Int,
+        val proteinGoal: Int
+    )
+
+    /**
+     * ⭐ คำนวณเป้าหมายแคล + macro (กรัม) จาก TDEE + EatingGoal
+     * eatingGoal = "balance" | "high_carb" | "high_protein" | "low_fat"
+     */
+    private fun computeMacroGoals(tdee: Double, eatingGoal: String?): MacroGoals {
+        val calGoal = tdee.roundToInt()
+
+        // เลือกสัดส่วน % ตาม Eating Goal
+        // คุณอยากปรับค่าเมื่อไหร่ก็แก้ตรงนี้ได้เลย
+        val (carbRatio, proteinRatio, fatRatio) = when (eatingGoal) {
+            "high_carb" -> Triple(0.60, 0.15, 0.25)      // คาร์บเยอะ
+            "high_protein" -> Triple(0.40, 0.30, 0.30)   // โปรตีนเยอะ
+            "low_fat" -> Triple(0.50, 0.25, 0.25)        // ไขมันน้อย
+            "balance", null -> Triple(CARB_RATIO, PROTEIN_RATIO, FAT_RATIO)
+            else -> Triple(CARB_RATIO, PROTEIN_RATIO, FAT_RATIO)
+        }
+
+        // แคล -> กรัม
+        val carbsG   = (calGoal * carbRatio / 4.0).roundToInt()
+        val proteinG = (calGoal * proteinRatio / 4.0).roundToInt()
+        val fatG     = (calGoal * fatRatio / 9.0).roundToInt()
+
+        return MacroGoals(
+            calGoal    = calGoal,
+            carbsGoal  = carbsG,
+            fatGoal    = fatG,
+            proteinGoal = proteinG
+        )
+    }
+
     // ---- Firestore listener ----
     private var intakeListener: ListenerRegistration? = null
 
@@ -164,6 +202,7 @@ class HomeActivity : AppCompatActivity() {
     // ---- start/stop realtime listener ----
     override fun onStart() {
         super.onStart()
+        loadUserGoalsFromFirestore()
         startIntakeListener()
     }
 
@@ -333,6 +372,9 @@ class HomeActivity : AppCompatActivity() {
     // =========================
     // Goals from Firestore
     // =========================
+    // =========================
+    // Goals from Firestore
+    // =========================
     private fun loadUserGoalsFromFirestore() {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
         Firebase.firestore
@@ -341,9 +383,10 @@ class HomeActivity : AppCompatActivity() {
             .get()
             .addOnSuccessListener { doc ->
                 val tdee = doc.getDouble("tdee")
-                // val bmr  = doc.getDouble("bmr") // เผื่อใช้ต่อยอด
+                val eatingGoal = doc.getString("eatingGoal") // ⭐ ดึงมาจาก SpecifyActivity
+
                 if (tdee != null && tdee > 0) {
-                    applyGoalsFromTdee(tdee)
+                    applyGoalsFromProfile(tdee, eatingGoal)
                 }
             }
             .addOnFailureListener {
@@ -351,14 +394,20 @@ class HomeActivity : AppCompatActivity() {
             }
     }
 
-    private fun applyGoalsFromTdee(tdee: Double) {
-        val goalCal = tdee.roundToInt()
-        setCalorieGoal(goalCal)   // อัปเดต calMax + UI
 
-        val carbG    = ((tdee * CARB_RATIO) / 4.0).roundToInt()
-        val proteinG = ((tdee * PROTEIN_RATIO) / 4.0).roundToInt()
-        val fatG     = ((tdee * FAT_RATIO) / 9.0).roundToInt()
-        setMacroGoals(carbG, fatG, proteinG) // updateMacrosUI() ถูกเรียกในนี้แล้ว
+    // ⭐ ใช้ TDEE + EatingGoal คำนวณเป้าหมายทั้งหมดแล้วอัปเดต UI
+    private fun applyGoalsFromProfile(tdee: Double, eatingGoal: String?) {
+        val macros = computeMacroGoals(tdee, eatingGoal)
+
+        // ตั้งเป้าหมายแคลรวม
+        setCalorieGoal(macros.calGoal)
+
+        // ตั้งเป้าหมาย macro (g)
+        setMacroGoals(
+            carbs  = macros.carbsGoal,
+            fat    = macros.fatGoal,
+            protein = macros.proteinGoal
+        )
     }
 
     // ==================================
