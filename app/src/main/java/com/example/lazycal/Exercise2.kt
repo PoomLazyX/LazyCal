@@ -199,7 +199,7 @@ class NewExerciseActivity : AppCompatActivity() {
         val uid = current.uid
         val email = current.email
 
-        // ✅ หลัก ๆ: ดูที่ collection "users" (ตรงกับ SpecifyActivity)
+        // ✅ ดูที่ collection "users" เป็นหลัก
         db.collection("users").document(uid).get()
             .addOnSuccessListener { doc ->
                 if (doc.exists()) {
@@ -210,50 +210,33 @@ class NewExerciseActivity : AppCompatActivity() {
                         else -> null
                     }
                     extractWeightAndFinish(anyVal, done)
-                } else {
-                    // เผื่อคุณเคยใช้ collection "user" (เอกพจน์) มาก่อน
-                    db.collection("user").document(uid).get()
-                        .addOnSuccessListener { oldDoc ->
-                            if (oldDoc.exists()) {
-                                val anyVal = when {
-                                    oldDoc.contains("weightKg") -> oldDoc.get("weightKg")
-                                    oldDoc.contains("weight") -> oldDoc.get("weight")
+                } else if (email != null) {
+                    // fallback: search by email ใน "users" (กรณี docId ไม่ใช่ uid)
+                    db.collection("users")
+                        .whereEqualTo("email", email)
+                        .limit(1)
+                        .get()
+                        .addOnSuccessListener { q ->
+                            if (!q.isEmpty) {
+                                val d = q.documents[0]
+                                val v = when {
+                                    d.contains("weightKg") -> d.get("weightKg")
+                                    d.contains("weight") -> d.get("weight")
                                     else -> null
                                 }
-                                extractWeightAndFinish(anyVal, done)
-                            } else if (email != null) {
-                                // fallback สุดท้าย: search by email ใน "users"
-                                db.collection("users")
-                                    .whereEqualTo("email", email)
-                                    .limit(1)
-                                    .get()
-                                    .addOnSuccessListener { q ->
-                                        if (!q.isEmpty) {
-                                            val d = q.documents[0]
-                                            val v = when {
-                                                d.contains("weightKg") -> d.get("weightKg")
-                                                d.contains("weight") -> d.get("weight")
-                                                else -> null
-                                            }
-                                            extractWeightAndFinish(v, done)
-                                        } else {
-                                            Log.w("FirebaseWeight", "no doc for uid or email in users/user")
-                                            done(false)
-                                        }
-                                    }
-                                    .addOnFailureListener { e ->
-                                        Log.e("FirebaseWeight", "query by email failed", e)
-                                        done(false)
-                                    }
+                                extractWeightAndFinish(v, done)
                             } else {
-                                Log.w("FirebaseWeight", "no doc for uid and email is null")
+                                Log.w("FirebaseWeight", "no doc for uid or email in users")
                                 done(false)
                             }
                         }
                         .addOnFailureListener { e ->
-                            Log.e("FirebaseWeight", "user/$uid get failed", e)
+                            Log.e("FirebaseWeight", "query by email failed", e)
                             done(false)
                         }
+                } else {
+                    Log.w("FirebaseWeight", "no doc for uid and email is null")
+                    done(false)
                 }
             }
             .addOnFailureListener { e ->
@@ -261,6 +244,7 @@ class NewExerciseActivity : AppCompatActivity() {
                 done(false)
             }
     }
+
 
 
     private fun extractWeightAndFinish(anyVal: Any?, done: (Boolean) -> Unit) {
