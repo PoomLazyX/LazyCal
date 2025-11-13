@@ -16,6 +16,10 @@ import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.firestore
 import java.util.Calendar
+import com.google.firebase.firestore.FieldValue
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class NewExerciseActivity : AppCompatActivity() {
 
@@ -119,10 +123,17 @@ class NewExerciseActivity : AppCompatActivity() {
             val met = metMap[name]!!
             val calories = (met * 3.5 * w / 200.0) * minutes
             val startMillis = todayMillisFrom(pickedHour, pickedMinute)
+            val startTimeStr = String.format("%02d:%02d", pickedHour, pickedMinute)
 
+            // เก็บลง ViewModel (เดิม)
             vm.addExercise(name, minutes, calories.toInt(), startMillis)
+
+            // 👇 เพิ่มบรรทัดนี้เพื่อเซฟลง Firestore
+            saveExerciseToFirestore(name, minutes, calories.toInt(), startMillis, startTimeStr)
+
             finish()
         }
+
     }
 
     private fun todayMillisFrom(hour: Int, minute: Int): Long {
@@ -133,6 +144,49 @@ class NewExerciseActivity : AppCompatActivity() {
         cal.set(Calendar.MILLISECOND, 0)
         return cal.timeInMillis
     }
+    private fun saveExerciseToFirestore(
+        name: String,
+        minutes: Int,
+        calories: Int,
+        startMillis: Long,
+        startTimeStr: String
+    ) {
+        val currentUser = FirebaseAuth.getInstance().currentUser ?: run {
+            Log.w("NewExercise", "No current user")
+            return
+        }
+        val uid = currentUser.uid
+
+        // ใช้ format เดียวกับฝั่งอาหาร: dd-MM-yyyy
+        val dateKey = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault())
+            .format(Date())
+
+        val data = hashMapOf(
+            "exerciseName" to name,
+            "durationMin" to minutes,
+            "caloriesBurned" to calories,
+            "startMillis" to startMillis,
+            "startTime" to startTimeStr,
+            "dateKey" to dateKey,
+            "ownerUid" to uid,
+            "ts" to FieldValue.serverTimestamp()
+        )
+
+        db.collection("users")
+            .document(uid)
+            .collection("exercises")
+            .document(dateKey)
+            .collection("items")
+            .add(data)
+            .addOnSuccessListener {
+                Log.d("NewExercise", "Exercise saved for $dateKey")
+            }
+            .addOnFailureListener { e ->
+                Log.e("NewExercise", "Save exercise failed", e)
+                Toast.makeText(this, "บันทึกการออกกำลังกายไม่สำเร็จ", Toast.LENGTH_SHORT).show()
+            }
+    }
+
 
     // ===== Firestore weight loader (เฉพาะคอลเลกชัน "user") =====
     private fun loadWeightFromFirestore(done: (Boolean) -> Unit = {}) {
@@ -145,36 +199,69 @@ class NewExerciseActivity : AppCompatActivity() {
         val uid = current.uid
         val email = current.email
 
-        // 1) user/{uid}
-        db.collection("user").document(uid).get()
+        // ✅ หลัก ๆ: ดูที่ collection "users" (ตรงกับ SpecifyActivity)
+        db.collection("users").document(uid).get()
             .addOnSuccessListener { doc ->
                 if (doc.exists()) {
-                    extractWeightAndFinish(doc.get("weight"), done)
-                } else if (email != null) {
-                    // 2) user where email == current email (เผื่อกรณี docId ไม่ใช่ uid)
-                    db.collection("user").whereEqualTo("email", email).limit(1).get()
-                        .addOnSuccessListener { q ->
-                            if (!q.isEmpty) {
-                                extractWeightAndFinish(q.documents[0].get("weight"), done)
+                    // ลองดึงทั้ง weightKg และ weight เผื่ออนาคต
+                    val anyVal = when {
+                        doc.contains("weightKg") -> doc.get("weightKg")
+                        doc.contains("weight") -> doc.get("weight")
+                        else -> null
+                    }
+                    extractWeightAndFinish(anyVal, done)
+                } else {
+                    // เผื่อคุณเคยใช้ collection "user" (เอกพจน์) มาก่อน
+                    db.collection("user").document(uid).get()
+                        .addOnSuccessListener { oldDoc ->
+                            if (oldDoc.exists()) {
+                                val anyVal = when {
+                                    oldDoc.contains("weightKg") -> oldDoc.get("weightKg")
+                                    oldDoc.contains("weight") -> oldDoc.get("weight")
+                                    else -> null
+                                }
+                                extractWeightAndFinish(anyVal, done)
+                            } else if (email != null) {
+                                // fallback สุดท้าย: search by email ใน "users"
+                                db.collection("users")
+                                    .whereEqualTo("email", email)
+                                    .limit(1)
+                                    .get()
+                                    .addOnSuccessListener { q ->
+                                        if (!q.isEmpty) {
+                                            val d = q.documents[0]
+                                            val v = when {
+                                                d.contains("weightKg") -> d.get("weightKg")
+                                                d.contains("weight") -> d.get("weight")
+                                                else -> null
+                                            }
+                                            extractWeightAndFinish(v, done)
+                                        } else {
+                                            Log.w("FirebaseWeight", "no doc for uid or email in users/user")
+                                            done(false)
+                                        }
+                                    }
+                                    .addOnFailureListener { e ->
+                                        Log.e("FirebaseWeight", "query by email failed", e)
+                                        done(false)
+                                    }
                             } else {
-                                Log.w("FirebaseWeight", "no doc in 'user' for uid or email")
+                                Log.w("FirebaseWeight", "no doc for uid and email is null")
                                 done(false)
                             }
                         }
                         .addOnFailureListener { e ->
-                            Log.e("FirebaseWeight", "query by email failed", e)
+                            Log.e("FirebaseWeight", "user/$uid get failed", e)
                             done(false)
                         }
-                } else {
-                    Log.w("FirebaseWeight", "no doc for uid and email is null")
-                    done(false)
                 }
             }
             .addOnFailureListener { e ->
-                Log.e("FirebaseWeight", "user/$uid get failed", e)
+                Log.e("FirebaseWeight", "users/$uid get failed", e)
                 done(false)
             }
     }
+
 
     private fun extractWeightAndFinish(anyVal: Any?, done: (Boolean) -> Unit) {
         weightKg = when (anyVal) {

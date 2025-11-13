@@ -26,7 +26,8 @@ import com.google.firebase.Firebase
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.firestore
 import kotlin.math.roundToInt
-
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.SetOptions
 class HomeActivity : AppCompatActivity() {
 
     private lateinit var dayCells: List<View>
@@ -401,8 +402,63 @@ class HomeActivity : AppCompatActivity() {
 
                 updateCalUI()
                 updateMacrosUI()
+
+                saveDailySummaryToday(
+                    dateKey = dateKey,
+                    totalKcal = sumKcal,
+                    totalCarb = sumCarb,
+                    totalProtein = sumProtein,
+                    totalFat = sumFat
+                )
             }
     }
+    private fun saveDailySummaryToday(
+        dateKey: String,
+        totalKcal: Double,
+        totalCarb: Double,
+        totalProtein: Double,
+        totalFat: Double
+    ) {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        val db = Firebase.firestore
+
+        // 1) ดึงแคลเผาจาก exercises ของวันเดียวกัน
+        db.collection("users").document(uid)
+            .collection("exercises").document(dateKey)
+            .collection("items")
+            .get()
+            .addOnSuccessListener { exSnap ->
+                var totalBurn = 0.0
+                exSnap.documents.forEach { d ->
+                    val burn = (d.get("caloriesBurned") as? Number)?.toDouble() ?: 0.0
+                    totalBurn += burn
+                }
+
+                // 2) ดึง goalKcal จากโปรไฟล์ (ใช้ tdee ที่คุณเก็บไว้)
+                db.collection("users").document(uid)
+                    .get()
+                    .addOnSuccessListener { profile ->
+                        val goalKcal = (profile.getDouble("tdee") ?: calMax.toDouble())
+
+                        val summary = hashMapOf(
+                            "dateKey" to dateKey,
+                            "goalKcal" to goalKcal,
+                            "totalIntakeKcal" to totalKcal,
+                            "totalBurnKcal" to totalBurn,
+                            "totalCarbs" to totalCarb,
+                            "totalProtein" to totalProtein,
+                            "totalFat" to totalFat,
+                            "updatedAt" to FieldValue.serverTimestamp()
+                        )
+
+                        db.collection("users").document(uid)
+                            .collection("dailySummary")
+                            .document(dateKey)
+                            .set(summary, SetOptions.merge())
+                    }
+            }
+    }
+
 
     // ---- รูปแบบ dd-MM-yyyy ----
     private fun todayKey(): String {
