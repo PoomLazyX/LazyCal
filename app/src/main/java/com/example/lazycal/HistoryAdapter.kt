@@ -23,8 +23,12 @@ class HistoryAdapter :
     /** เรียกจาก Activity เวลาเปลี่ยนข้อความค้นหา */
     fun setQuery(q: String) {
         query = q.trim()
-        // รีเฟรชเพื่อให้ onBind ทำงานใหม่ (ไฮไลต์ตาม query ล่าสุด)
-        notifyDataSetChanged()
+        // ไม่ต้อง notify เอง ปล่อยให้ submitList เป็นคนจัดการ
+        // notifyDataSetChanged()
+    }
+
+    fun setItems(newItems: List<ExerciseEntity>) {
+        submitList(newItems)              // ✅ ใช้ submitList ของ ListAdapter
     }
 
     companion object {
