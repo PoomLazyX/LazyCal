@@ -26,6 +26,7 @@ import android.view.View
 import com.google.android.material.textfield.TextInputLayout
 import androidx.transition.AutoTransition
 import androidx.transition.TransitionManager
+import com.google.firebase.auth.EmailAuthProvider
 
 class EditProfile : AppCompatActivity() {
 
@@ -38,6 +39,11 @@ class EditProfile : AppCompatActivity() {
     // Username dropdown
     private lateinit var tilUsernameInput: TextInputLayout
     private lateinit var etUsernameInput: TextInputEditText
+    // Change password dropdown
+    private lateinit var layoutChangePassword: LinearLayout
+    private lateinit var etOldPassword: TextInputEditText
+    private lateinit var etNewPassword: TextInputEditText
+    private lateinit var etConfirmPassword: TextInputEditText
 
     // Height / Weight / Target dropdown
     private lateinit var tilHeightInput: TextInputLayout
@@ -80,6 +86,12 @@ class EditProfile : AppCompatActivity() {
         toolbar.setNavigationOnClickListener {
             onBackPressedDispatcher.onBackPressed()
         }
+
+        //  password
+        layoutChangePassword = findViewById(R.id.layoutChangePassword)
+        etOldPassword = findViewById(R.id.etOldPassword)
+        etNewPassword = findViewById(R.id.etNewPassword)
+        etConfirmPassword = findViewById(R.id.etConfirmPassword)
 
         // bind views
         tvBirth  = findViewById(R.id.tvBirthValue)
@@ -150,6 +162,16 @@ class EditProfile : AppCompatActivity() {
                 labelTextView = tvCurrentUsername
             )
         }
+        // กด row → เปิด/ปิด dropdown เปลี่ยน password
+        findViewById<LinearLayout>(R.id.rowChangePassword).setOnClickListener {
+            toggleChangePasswordDropdown()
+        }
+
+        // กด icon ✔ ที่ช่อง confirm → เปลี่ยนรหัสผ่าน
+        findViewById<TextInputLayout>(R.id.tilConfirmPassword).setEndIconOnClickListener {
+            changePassword()
+        }
+
         findViewById<LinearLayout>(R.id.rowBirth).setOnClickListener { pickDate() }
         findViewById<LinearLayout>(R.id.rowGender).setOnClickListener { pickGender() }
         findViewById<LinearLayout>(R.id.rowBlood).setOnClickListener { pickList("Bloodtype", arrayOf("A","B","AB","O")) { tvBlood.text = it } }
@@ -303,6 +325,66 @@ class EditProfile : AppCompatActivity() {
 
     private fun trim0(d: Double): String =
         if (d % 1.0 == 0.0) d.toInt().toString() else d.toString()
+
+    // เปลี่ยนรหัสผ่าน
+    private fun toggleChangePasswordDropdown() {
+        val parent = findViewById<androidx.coordinatorlayout.widget.CoordinatorLayout>(R.id.main)
+        TransitionManager.beginDelayedTransition(parent, AutoTransition())
+
+        layoutChangePassword.visibility =
+            if (layoutChangePassword.visibility == View.GONE) View.VISIBLE
+            else View.GONE
+    }
+
+    private fun changePassword() {
+        val oldPw = etOldPassword.text?.toString()?.trim().orEmpty()
+        val newPw = etNewPassword.text?.toString()?.trim().orEmpty()
+        val confirmPw = etConfirmPassword.text?.toString()?.trim().orEmpty()
+
+        if (oldPw.isEmpty() || newPw.isEmpty() || confirmPw.isEmpty()) {
+            Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (newPw.length < 6) {
+            Toast.makeText(this, "Password must be at least 6 characters", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (newPw != confirmPw) {
+            Toast.makeText(this, "New password and confirm do not match", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val user = auth.currentUser
+        val email = user?.email
+        if (user == null || email == null) {
+            Toast.makeText(this, "User not logged in", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        // ใช้ old password re-auth ก่อน (ตาม requirement ของ Firebase)
+        val credential = EmailAuthProvider.getCredential(email, oldPw)
+
+        user.reauthenticate(credential)
+            .addOnSuccessListener {
+                user.updatePassword(newPw)
+                    .addOnSuccessListener {
+                        Toast.makeText(this, "Password updated", Toast.LENGTH_SHORT).show()
+
+                        // เคลียร์ช่อง & ปิด dropdown
+                        etOldPassword.text?.clear()
+                        etNewPassword.text?.clear()
+                        etConfirmPassword.text?.clear()
+                        layoutChangePassword.visibility = View.GONE
+                    }
+                    .addOnFailureListener { e ->
+                        Toast.makeText(this, "Update failed: ${e.message}", Toast.LENGTH_LONG).show()
+                    }
+            }
+            .addOnFailureListener {
+                Toast.makeText(this, "Old password is incorrect", Toast.LENGTH_SHORT).show()
+            }
+    }
+
 
     // ---------- Firestore ----------
     private fun loadProfile() {
