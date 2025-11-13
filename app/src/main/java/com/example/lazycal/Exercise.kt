@@ -14,23 +14,27 @@ import android.widget.ImageButton
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
-import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.Query
+import androidx.core.view.isVisible
+import com.google.firebase.Firebase
+import com.google.firebase.firestore.firestore
+
 
 class ExerciseActivity : AppCompatActivity() {
 
-    private lateinit var vm: ExerciseViewModel
+    private val db = Firebase.firestore
     private lateinit var adapter: HistoryAdapter
-    // Store all items for filtering
+    // ไว้เก็บทั้งหมดสำหรับ filter
     private var allItems: List<ExerciseEntity> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_exercise)
         val etSearch = findViewById<EditText>(R.id.searchExercise)
-        vm = ViewModelProvider(this)[ExerciseViewModel::class.java]
 
         // RecyclerView
         adapter = HistoryAdapter()
@@ -39,11 +43,8 @@ class ExerciseActivity : AppCompatActivity() {
         rv.adapter = adapter
         val emptyView = findViewById<TextView>(R.id.tvEmpty)
 
-        // Observe list from Room -> store in allItems and apply current filter
-        vm.history.observe(this) { list ->
-            allItems = list ?: emptyList()
-            applyFilter(etSearch.text?.toString().orEmpty(), emptyView)
-        }
+        // ✅ แทนที่ vm.history.observe ด้วยการโหลดจาก Firestore
+        loadHistoryFromFirebase(etSearch, emptyView)
 
         // Back
         findViewById<ImageButton>(R.id.btnBack).setOnClickListener { finish() }
@@ -58,8 +59,8 @@ class ExerciseActivity : AppCompatActivity() {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 val q = s?.toString().orEmpty()
-                adapter.setQuery(q)
-                applyFilter(q, emptyView)
+                adapter.setQuery(q)              // ใช้สำหรับทำไฮไลต์
+                applyFilter(q, emptyView)        // ใช้ filter จาก allItems
             }
             override fun afterTextChanged(s: Editable?) {}
         })
@@ -100,17 +101,17 @@ class ExerciseActivity : AppCompatActivity() {
                 if (pos == RecyclerView.NO_POSITION) return
 
                 if (!isClamped(vh)) {
-                    // จังหวะแรก: แค่เปิดปุ่มค้าง → ยกเลิกการลบ
                     setClamped(vh, true)
-                    adapter.notifyItemChanged(pos) // reset สถานะ "ถูกลบ" ของ ITH
+                    adapter.notifyItemChanged(pos)
                     return
                 }
 
                 // จังหวะที่สอง: ลบจริง
                 val item = adapter.getItemAt(pos)
-                vm.delete(item)
+                deleteHistory(item)              // ✅ ใช้ฟังก์ชันใหม่
                 setClamped(vh, false)
             }
+
 
             // ครั้งแรกให้ threshold สูงเพื่อไม่ให้ onSwiped ถูกเรียกง่าย ๆ
             override fun getSwipeThreshold(vh: RecyclerView.ViewHolder): Float =
@@ -173,13 +174,52 @@ class ExerciseActivity : AppCompatActivity() {
 
     }
 
+    private fun loadHistoryFromFirebase(etSearch: EditText, emptyView: TextView) {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+
+        db.collection("users")
+            .document(uid)
+            .collection("history") // เปลี่ยนชื่อ collection ให้ตรงของจริง
+            .orderBy("createdAt", Query.Direction.DESCENDING)
+            .addSnapshotListener { snapshot, e ->
+                if (e != null || snapshot == null) return@addSnapshotListener
+
+                allItems = snapshot.documents.mapNotNull { doc ->
+                    doc.toObject(ExerciseEntity::class.java)?.apply {
+                        firestoreId = doc.id          // ✅ ผูก doc.id เข้า field
+                    }
+                }
+
+                val q = etSearch.text?.toString().orEmpty()
+                applyFilter(q, emptyView)
+            }
+    }
+
+    private fun deleteHistory(item: ExerciseEntity) {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        if (item.firestoreId.isBlank()) return
+
+        db.collection("users")
+            .document(uid)
+            .collection("history")
+            .document(item.firestoreId)
+            .delete()
+    }
+
+
     private fun applyFilter(query: String, emptyView: TextView) {
-        val filteredList = if (query.isBlank()) {
+        val filtered = if (query.isBlank()) {
             allItems
         } else {
-            allItems.filter { it.description.contains(query, ignoreCase = true) }
+            allItems.filter { item ->
+                item.description.contains(query, ignoreCase = true)
+            }
         }
-        adapter.submitList(filteredList)
-        emptyView.visibility = if (filteredList.isEmpty()) View.VISIBLE else View.GONE
+
+        adapter.setItems(filtered)       // ✅ ตอนนี้จะไปเรียก submitList()
+
+        emptyView.isVisible = filtered.isEmpty()
     }
+
+
 }

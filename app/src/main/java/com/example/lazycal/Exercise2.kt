@@ -11,19 +11,17 @@ import android.widget.ImageButton
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
-import androidx.lifecycle.ViewModelProvider
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.firestore
 import java.util.Calendar
-import com.google.firebase.firestore.FieldValue
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 class NewExerciseActivity : AppCompatActivity() {
 
-    private lateinit var vm: ExerciseViewModel
     private val db = Firebase.firestore
 
     private lateinit var btnSave: AppCompatButton
@@ -36,8 +34,6 @@ class NewExerciseActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_exercise2)
-
-        vm = ViewModelProvider(this)[ExerciseViewModel::class.java]
 
         val actv = findViewById<AutoCompleteTextView>(R.id.actvExercise)
         val etMin = findViewById<EditText>(R.id.etMinutes)
@@ -94,8 +90,13 @@ class NewExerciseActivity : AppCompatActivity() {
                     names += name
                     metMap[name] = met
                 }
-                actv.setAdapter(ArrayAdapter(this, android.R.layout.simple_list_item_1, names))
-                // โชว์ dropdown เมื่อมีโฟกัส
+                actv.setAdapter(
+                    ArrayAdapter(
+                        this,
+                        android.R.layout.simple_list_item_1,
+                        names
+                    )
+                )
                 if (actv.hasFocus()) actv.showDropDown()
             }
             .addOnFailureListener {
@@ -125,15 +126,17 @@ class NewExerciseActivity : AppCompatActivity() {
             val startMillis = todayMillisFrom(pickedHour, pickedMinute)
             val startTimeStr = String.format("%02d:%02d", pickedHour, pickedMinute)
 
-            // เก็บลง ViewModel (เดิม)
-            vm.addExercise(name, minutes, calories.toInt(), startMillis)
-
-            // 👇 เพิ่มบรรทัดนี้เพื่อเซฟลง Firestore
-            saveExerciseToFirestore(name, minutes, calories.toInt(), startMillis, startTimeStr)
+            // ✅ ใหม่: เซฟลง Firestore (ทั้งแบบเดิม + สำหรับ History)
+            saveExerciseToFirestore(
+                name = name,
+                minutes = minutes,
+                calories = calories.toInt(),
+                startMillis = startMillis,
+                startTimeStr = startTimeStr
+            )
 
             finish()
         }
-
     }
 
     private fun todayMillisFrom(hour: Int, minute: Int): Long {
@@ -144,6 +147,7 @@ class NewExerciseActivity : AppCompatActivity() {
         cal.set(Calendar.MILLISECOND, 0)
         return cal.timeInMillis
     }
+
     private fun saveExerciseToFirestore(
         name: String,
         minutes: Int,
@@ -157,10 +161,11 @@ class NewExerciseActivity : AppCompatActivity() {
         }
         val uid = currentUser.uid
 
-        // ใช้ format เดียวกับฝั่งอาหาร: dd-MM-yyyy
+        // ใช้ format เดิมกับฝั่งอาหาร
         val dateKey = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault())
             .format(Date())
 
+        // --- 1) เซฟแบบเดิม: exercises/{dateKey}/items ---
         val data = hashMapOf(
             "exerciseName" to name,
             "durationMin" to minutes,
@@ -185,8 +190,27 @@ class NewExerciseActivity : AppCompatActivity() {
                 Log.e("NewExercise", "Save exercise failed", e)
                 Toast.makeText(this, "บันทึกการออกกำลังกายไม่สำเร็จ", Toast.LENGTH_SHORT).show()
             }
-    }
 
+        // --- 2) เซฟเพิ่มเข้า history: users/{uid}/history ---
+        val historyEntity = ExerciseEntity(
+            description = name,
+            minutes = minutes,
+            calories = calories,
+            startTimeMillis = startMillis,
+            createdAt = System.currentTimeMillis()
+        )
+
+        db.collection("users")
+            .document(uid)
+            .collection("history")
+            .add(historyEntity)
+            .addOnSuccessListener {
+                Log.d("NewExercise", "History item saved")
+            }
+            .addOnFailureListener { e ->
+                Log.e("NewExercise", "Save history failed", e)
+            }
+    }
 
     // ===== Firestore weight loader (เฉพาะคอลเลกชัน "user") =====
     private fun loadWeightFromFirestore(done: (Boolean) -> Unit = {}) {
@@ -244,9 +268,6 @@ class NewExerciseActivity : AppCompatActivity() {
                 done(false)
             }
     }
-
-
-
     private fun extractWeightAndFinish(anyVal: Any?, done: (Boolean) -> Unit) {
         weightKg = when (anyVal) {
             is Number -> anyVal.toDouble()

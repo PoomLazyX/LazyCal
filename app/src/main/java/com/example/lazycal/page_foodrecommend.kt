@@ -93,7 +93,7 @@ class page_foodrecommend : AppCompatActivity() {
     private fun loadFoodDataFromFirestore(filterKey: String) {
         // ... (โค้ด Query เหมือนเดิม) ...
 
-        val queryBase: Query = db.collection("foods")
+        val queryBase: Query = db.collection("food_recommend")
         val finalQuery = if (filterKey == "all") {
             queryBase
         } else {
@@ -109,8 +109,6 @@ class page_foodrecommend : AppCompatActivity() {
                         tempList.add(food)
                     }
                 }
-
-                // setupTabLayout(tempList.size) // <--- ลบการเรียกฟังก์ชันนี้
 
                 foodAdapter.updateData(tempList)
                 Log.d("FirestoreDebug", "Successfully loaded ${tempList.size} items.")
