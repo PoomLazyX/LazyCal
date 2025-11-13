@@ -453,9 +453,16 @@ class EditProfile : AppCompatActivity() {
                     ?: doc.getLong("targetKg")?.toDouble())
                     ?.let { tvTarget.text = "${trim0(it)} kg." }
 
-                tvPolicy.text = doc.getString("dietPolicy") ?: "High Carb"
-                tvActivityLevel.text = doc.getString("activityLevel")
-                    ?: "Moderately Active"
+                val goalKey = doc.getString("eatingGoal") ?: "balance"
+
+                val label = when (goalKey) {
+                    "high_carb" -> "High Carb"
+                    "high_protein" -> "High Protein"
+                    "low_fat" -> "Low Fat"
+                    else -> "Balance"
+                }
+
+                tvPolicy.text = label
             }
             .addOnFailureListener { e ->
                 Toast.makeText(this, "โหลดข้อมูลไม่สำเร็จ: ${e.message}", Toast.LENGTH_SHORT).show()
@@ -506,12 +513,11 @@ class EditProfile : AppCompatActivity() {
         val tdee = if (bmr > 0) bmr * activityFactor else 0.0
 
         // แปลง Eating Goal เป็น key ใช้ใน HomeActivity
-        val eatingGoalKey = when (dietPolicyLabel) {
-            "High Carb"        -> "high_carb"
-            "High Protien",    // เผื่อสะกดผิด
-            "High Protein"     -> "high_protein"
-            "Low Fat"          -> "low_fat"
-            else               -> "balance"
+        val eatingGoalKey = when (tvPolicy.text.toString()) {
+            "High Carb" -> "high_carb"
+            "High Protien", "High Protein" -> "high_protein"
+            "Low Fat" -> "low_fat"
+            else -> "balance"
         }
 
         // ---------- เตรียม data สำหรับ Firestore ----------
@@ -524,13 +530,12 @@ class EditProfile : AppCompatActivity() {
             "heightCm"      to heightCm,
             "weightKg"      to weightKg,
             "targetKg"      to targetKg,
-            "dietPolicy"    to dietPolicyLabel,   // label สวยๆ เอาไว้โชว์
+//            "dietPolicy"    to dietPolicyLabel,   // label สวยๆ เอาไว้โชว์
             "activityLevel" to activityLabel,     // ใช้โชว์ในหน้า Edit
             "updatedAt"     to Timestamp.now(),
 
             // ของใหม่ที่ Home/Specify ใช้จริง
             "activityFactor" to activityFactor,
-            "activityLabel"  to activityLabel,    // label ไว้ดูย้อนหลัง
             "eatingGoal"     to eatingGoalKey,    // key สำหรับคำนวณ macro
             "sex"            to sexEnum.name      // "MALE"/"FEMALE"
         )

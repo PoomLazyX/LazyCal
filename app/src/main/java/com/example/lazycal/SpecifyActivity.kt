@@ -182,7 +182,7 @@ class SpecifyActivity : AppCompatActivity() {
             "heightCm" to heightCm,
             "weightKg" to weightKg,
             "bloodType" to bloodType,
-            "activityLabel" to activityLabel,     // เก็บ label ไว้ดูย้อนหลัง
+            "activityLevel" to activityLabel,     // เก็บ label ไว้ดูย้อนหลัง
             "activityFactor" to activityFactor,   // ค่าที่ใช้คำนวณ
             "bmr" to bmr,
             "tdee" to tdee,
