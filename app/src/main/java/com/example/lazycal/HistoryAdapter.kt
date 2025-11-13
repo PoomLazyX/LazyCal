@@ -13,27 +13,23 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import java.text.DateFormat
-import java.util.*
+import java.util.Date
 
 class HistoryAdapter :
     ListAdapter<ExerciseEntity, HistoryAdapter.VH>(DIFF) {
 
     private var query: String = ""
 
-    /** เรียกจาก Activity เวลาเปลี่ยนข้อความค้นหา */
     fun setQuery(q: String) {
         query = q.trim()
-        // ไม่ต้อง notify เอง ปล่อยให้ submitList เป็นคนจัดการ
-        // notifyDataSetChanged()
-    }
-
-    fun setItems(newItems: List<ExerciseEntity>) {
-        submitList(newItems)              // ✅ ใช้ submitList ของ ListAdapter
+        notifyDataSetChanged()
     }
 
     companion object {
         private val DIFF = object : DiffUtil.ItemCallback<ExerciseEntity>() {
-            override fun areItemsTheSame(o: ExerciseEntity, n: ExerciseEntity) = o.id == n.id
+            override fun areItemsTheSame(o: ExerciseEntity, n: ExerciseEntity) =
+                o.firestoreId == n.firestoreId     // 👈 ใช้ id จาก Firestore
+
             override fun areContentsTheSame(o: ExerciseEntity, n: ExerciseEntity) = o == n
         }
     }
@@ -44,7 +40,8 @@ class HistoryAdapter :
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
-        val v = LayoutInflater.from(parent.context).inflate(R.layout.item_history, parent, false)
+        val v = LayoutInflater.from(parent.context)
+            .inflate(R.layout.item_history, parent, false)
         return VH(v)
     }
 
@@ -58,16 +55,30 @@ class HistoryAdapter :
             val start = title.lowercase().indexOf(query.lowercase())
             if (start >= 0) {
                 val span = SpannableString(title)
-                val color = ContextCompat.getColor(h.itemView.context, R.color.textPrimary)
-                span.setSpan(StyleSpan(android.graphics.Typeface.BOLD), start, start + query.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                span.setSpan(ForegroundColorSpan(color), start, start + query.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                val color = ContextCompat.getColor(
+                    h.itemView.context,
+                    R.color.textPrimary
+                )
+                span.setSpan(
+                    StyleSpan(android.graphics.Typeface.BOLD),
+                    start,
+                    start + query.length,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+                span.setSpan(
+                    ForegroundColorSpan(color),
+                    start,
+                    start + query.length,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
                 h.tvTitle.text = span
             } else {
                 h.tvTitle.text = title
             }
         }
 
-        val timeStr = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(item.startTimeMillis))
+        val timeStr = DateFormat.getTimeInstance(DateFormat.SHORT)
+            .format(Date(item.startTimeMillis))
         h.tvSub.text = "$timeStr • ${item.minutes} min • ${item.calories} kcal"
     }
 

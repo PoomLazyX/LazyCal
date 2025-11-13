@@ -36,12 +36,36 @@
         app:layout_constraintStart_toStartOf="parent"/>
   </androidx.constraintlayout.widget.ConstraintLayout>
 
+  <!-- Category picker -->
+  <com.google.android.material.textfield.TextInputLayout
+      android:id="@+id/layoutCategory"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_below="@id/headerRow"
+      android:layout_marginStart="16dp"
+      android:layout_marginTop="16dp"
+      android:layout_marginEnd="16dp"
+      android:hint="Select a category"
+      android:background="@color/white">
+
+    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+        android:id="@+id/actvCategory"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:paddingStart="20dp"
+        android:textColor="@color/textPrimary"
+        android:textColorHint="@color/textSecondary"
+        android:inputType="none"
+        android:focusable="false"
+        android:cursorVisible="false" />
+  </com.google.android.material.textfield.TextInputLayout>
+
   <!-- Exercise picker -->
   <com.google.android.material.textfield.TextInputLayout
       android:id="@+id/layoutExercise"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:layout_below="@id/headerRow"
+      android:layout_below="@id/layoutCategory"
       android:layout_marginStart="16dp"
       android:layout_marginTop="16dp"
       android:layout_marginEnd="16dp"
@@ -59,6 +83,7 @@
         android:focusable="false"
         android:cursorVisible="false" />
   </com.google.android.material.textfield.TextInputLayout>
+
 
   <!-- How long (minutes)? -->
   <com.google.android.material.textfield.TextInputLayout
@@ -107,6 +132,18 @@
       android:textColor="@color/black"
       android:textColorHint="@color/textSecondary" />
   </com.google.android.material.textfield.TextInputLayout>
+
+  <androidx.appcompat.widget.AppCompatButton
+      android:id="@+id/btnSeedExercises"
+      android:layout_width="match_parent"
+      android:layout_height="52dp"
+      android:layout_above="@+id/btnSave"
+      android:layout_margin="16dp"
+      android:layout_marginBottom="211dp"
+      android:background="#FF0000"
+      android:text="Seed"
+      android:textAllCaps="false"
+      android:textColor="@color/white" />
 
   <androidx.appcompat.widget.AppCompatButton
       android:id="@+id/btnSave"
