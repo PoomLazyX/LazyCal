@@ -24,7 +24,7 @@
                 android:id="@+id/tvGreeting"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Hi ! Rinkung 😎"
+                android:text="@string/home_greeting_default"
                 android:textColor="@color/black"
                 android:textSize="18sp"
                 android:textStyle="bold"
@@ -87,7 +87,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="12dp"
-                    android:text="Progress"
+                    android:text="@string/home_progress"
                     android:textColor="@color/textPrimary"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -106,7 +106,7 @@
                         android:layout_height="30dp"
                         android:src="@drawable/calender_icon" />
 
-                    <!-- one cell = day label + date number -->
+                    <!-- Day 0 (Sunday) -->
                     <LinearLayout
                         android:id="@+id/dayCell0"
                         android:layout_width="0dp"
@@ -116,15 +116,13 @@
                         android:orientation="vertical"
                         android:paddingHorizontal="2dp"
                         android:paddingVertical="4dp">
-
                         <TextView
                             android:id="@+id/tvDow0"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="S"
+                            android:text="@string/dow_sun"
                             android:textColor="@color/textSecondary"
                             android:textStyle="bold" />
-
                         <TextView
                             android:id="@+id/tvDate0"
                             android:layout_width="wrap_content"
@@ -133,6 +131,7 @@
                             android:textColor="@color/textSecondary" />
                     </LinearLayout>
 
+                    <!-- Day 1 (Monday) -->
                     <LinearLayout
                         android:id="@+id/dayCell1"
                         android:layout_width="0dp"
@@ -142,15 +141,13 @@
                         android:orientation="vertical"
                         android:paddingHorizontal="2dp"
                         android:paddingVertical="4dp">
-
                         <TextView
                             android:id="@+id/tvDow1"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="M"
+                            android:text="@string/dow_mon"
                             android:textColor="@color/textSecondary"
                             android:textStyle="bold" />
-
                         <TextView
                             android:id="@+id/tvDate1"
                             android:layout_width="wrap_content"
@@ -159,6 +156,7 @@
                             android:textColor="@color/textSecondary" />
                     </LinearLayout>
 
+                    <!-- Day 2 (Tuesday) -->
                     <LinearLayout
                         android:id="@+id/dayCell2"
                         android:layout_width="0dp"
@@ -168,15 +166,13 @@
                         android:orientation="vertical"
                         android:paddingHorizontal="2dp"
                         android:paddingVertical="4dp">
-
                         <TextView
                             android:id="@+id/tvDow2"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="T"
+                            android:text="@string/dow_tue"
                             android:textColor="@color/textSecondary"
                             android:textStyle="bold" />
-
                         <TextView
                             android:id="@+id/tvDate2"
                             android:layout_width="wrap_content"
@@ -185,6 +181,7 @@
                             android:textColor="@color/textSecondary" />
                     </LinearLayout>
 
+                    <!-- Day 3 (Wednesday) -->
                     <LinearLayout
                         android:id="@+id/dayCell3"
                         android:layout_width="0dp"
@@ -194,15 +191,13 @@
                         android:orientation="vertical"
                         android:paddingHorizontal="2dp"
                         android:paddingVertical="4dp">
-
                         <TextView
                             android:id="@+id/tvDow3"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="W"
+                            android:text="@string/dow_wed"
                             android:textColor="@color/textSecondary"
                             android:textStyle="bold" />
-
                         <TextView
                             android:id="@+id/tvDate3"
                             android:layout_width="wrap_content"
@@ -211,6 +206,7 @@
                             android:textColor="@color/textSecondary" />
                     </LinearLayout>
 
+                    <!-- Day 4 (Thursday) -->
                     <LinearLayout
                         android:id="@+id/dayCell4"
                         android:layout_width="0dp"
@@ -220,15 +216,13 @@
                         android:orientation="vertical"
                         android:paddingHorizontal="2dp"
                         android:paddingVertical="4dp">
-
                         <TextView
                             android:id="@+id/tvDow4"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Th"
+                            android:text="@string/dow_thu"
                             android:textColor="@color/textSecondary"
                             android:textStyle="bold" />
-
                         <TextView
                             android:id="@+id/tvDate4"
                             android:layout_width="wrap_content"
@@ -237,6 +231,7 @@
                             android:textColor="@color/textSecondary" />
                     </LinearLayout>
 
+                    <!-- Day 5 (Friday) -->
                     <LinearLayout
                         android:id="@+id/dayCell5"
                         android:layout_width="0dp"
@@ -246,15 +241,13 @@
                         android:orientation="vertical"
                         android:paddingHorizontal="2dp"
                         android:paddingVertical="4dp">
-
                         <TextView
                             android:id="@+id/tvDow5"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="F"
+                            android:text="@string/dow_fri"
                             android:textColor="@color/textSecondary"
                             android:textStyle="bold" />
-
                         <TextView
                             android:id="@+id/tvDate5"
                             android:layout_width="wrap_content"
@@ -263,6 +256,7 @@
                             android:textColor="@color/textSecondary" />
                     </LinearLayout>
 
+                    <!-- Day 6 (Saturday) -->
                     <LinearLayout
                         android:id="@+id/dayCell6"
                         android:layout_width="0dp"
@@ -272,15 +266,13 @@
                         android:orientation="vertical"
                         android:paddingHorizontal="2dp"
                         android:paddingVertical="4dp">
-
                         <TextView
                             android:id="@+id/tvDow6"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Sa"
+                            android:text="@string/dow_sat"
                             android:textColor="@color/textSecondary"
                             android:textStyle="bold" />
-
                         <TextView
                             android:id="@+id/tvDate6"
                             android:layout_width="wrap_content"
@@ -308,12 +300,10 @@
                         android:layout_weight="1"
                         android:gravity="center"
                         android:orientation="vertical">
-
                         <ImageView
                             android:layout_width="28dp"
                             android:layout_height="28dp"
                             android:src="@drawable/foodcal" />
-
                         <TextView
                             android:id="@+id/tvFoodCal"
                             android:layout_width="wrap_content"
@@ -322,11 +312,10 @@
                             android:text="0"
                             android:textColor="@color/textPrimary"
                             android:textStyle="bold" />
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Food"
+                            android:text="@string/home_food"
                             android:textColor="@color/textSecondary" />
                     </LinearLayout>
 
@@ -350,12 +339,10 @@
                         android:layout_weight="1"
                         android:gravity="center"
                         android:orientation="vertical">
-
                         <ImageView
                             android:layout_width="28dp"
                             android:layout_height="28dp"
                             android:src="@drawable/exercisecal" />
-
                         <TextView
                             android:id="@+id/tvExerciseCal"
                             android:layout_width="wrap_content"
@@ -364,11 +351,10 @@
                             android:text="0"
                             android:textColor="@color/textPrimary"
                             android:textStyle="bold" />
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Exercise"
+                            android:text="@string/home_exercise"
                             android:textColor="@color/textSecondary" />
                     </LinearLayout>
                 </LinearLayout>
@@ -384,22 +370,21 @@
                     android:orientation="horizontal"
                     android:weightSum="3">
 
+                    <!-- CARBS -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:orientation="vertical"
                         android:paddingHorizontal="8dp">
-
                         <TextView
                             android:id="@+id/tvCarbTitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginBottom="4dp"
-                            android:text="Carbs"
+                            android:text="@string/home_carbs"
                             android:textColor="@color/textPrimary"
                             android:textStyle="bold" />
-
                         <com.google.android.material.progressindicator.LinearProgressIndicator
                             android:id="@+id/progCarbs"
                             android:layout_width="match_parent"
@@ -408,13 +393,12 @@
                             app:trackColor="#DDDDDD"
                             app:trackCornerRadius="12dp"
                             app:trackThickness="6dp" />
-
                         <TextView
                             android:id="@+id/tvCarbGrams"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="0/100g"
+                            android:text="@string/home_macro_grams_placeholder"
                             android:textColor="@color/textSecondary" />
                     </LinearLayout>
 
@@ -425,16 +409,14 @@
                         android:layout_weight="1"
                         android:orientation="vertical"
                         android:paddingHorizontal="8dp">
-
                         <TextView
                             android:id="@+id/tvFatTitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginBottom="4dp"
-                            android:text="Fat"
+                            android:text="@string/home_fat"
                             android:textColor="@color/textPrimary"
                             android:textStyle="bold" />
-
                         <com.google.android.material.progressindicator.LinearProgressIndicator
                             android:id="@+id/progFat"
                             android:layout_width="match_parent"
@@ -443,13 +425,12 @@
                             app:trackColor="#DDDDDD"
                             app:trackCornerRadius="12dp"
                             app:trackThickness="6dp" />
-
                         <TextView
                             android:id="@+id/tvFatGrams"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="0/100g"
+                            android:text="@string/home_macro_grams_placeholder"
                             android:textColor="@color/textSecondary" />
                     </LinearLayout>
 
@@ -460,16 +441,14 @@
                         android:layout_weight="1"
                         android:orientation="vertical"
                         android:paddingHorizontal="8dp">
-
                         <TextView
                             android:id="@+id/tvProteinTitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginBottom="4dp"
-                            android:text="Protein"
+                            android:text="@string/home_protein"
                             android:textColor="@color/textPrimary"
                             android:textStyle="bold" />
-
                         <com.google.android.material.progressindicator.LinearProgressIndicator
                             android:id="@+id/progProtein"
                             android:layout_width="match_parent"
@@ -478,13 +457,12 @@
                             app:trackColor="#DDDDDD"
                             app:trackCornerRadius="12dp"
                             app:trackThickness="6dp" />
-
                         <TextView
                             android:id="@+id/tvProteinGrams"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="0/100g"
+                            android:text="@string/home_macro_grams_placeholder"
                             android:textColor="@color/textSecondary" />
                     </LinearLayout>
                 </LinearLayout>
@@ -514,25 +492,22 @@
                 app:cardUseCompatPadding="true"
                 app:strokeColor="@color/dotInactive"
                 app:strokeWidth="1dp">
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingHorizontal="12dp">
-
                     <ImageView
                         android:layout_width="28dp"
                         android:layout_height="28dp"
                         android:src="@drawable/ic_calculator" />
-
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:paddingStart="12dp"
-                        android:text="BMI, BMR, TDEE Calculator"
+                        android:text="@string/home_card_calculator"
                         android:textColor="@color/textPrimary" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -550,37 +525,33 @@
                 app:cardUseCompatPadding="true"
                 app:strokeColor="@color/dotInactive"
                 app:strokeWidth="1dp">
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingHorizontal="12dp">
-
                     <ImageView
                         android:layout_width="28dp"
                         android:layout_height="28dp"
                         android:src="@drawable/ic_food_recommend" />
-
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:paddingStart="12dp"
-                        android:text="Food recommendations"
+                        android:text="@string/home_card_food_rec"
                         android:textColor="@color/textPrimary" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
-
 
         <!-- Tracker Section -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:text="Tracker"
+            android:text="@string/home_tracker"
             android:textColor="@color/textPrimary"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -605,7 +576,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:text="Water (0.25 L)"
+                    android:text="@string/home_water_title_placeholder"
                     android:textColor="@color/textPrimary"
                     android:textStyle="bold" />
 
@@ -614,42 +585,35 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:orientation="horizontal">
-
                     <ImageView
                         android:id="@+id/glass0"
                         style="@style/GlassIcon"
                         android:src="@drawable/glass_empty" />
-
+                    <!-- (ImageViews 1-7 เหมือนเดิม) -->
                     <ImageView
                         android:id="@+id/glass1"
                         style="@style/GlassIcon"
                         android:src="@drawable/glass_empty" />
-
                     <ImageView
                         android:id="@+id/glass2"
                         style="@style/GlassIcon"
                         android:src="@drawable/glass_empty" />
-
                     <ImageView
                         android:id="@+id/glass3"
                         style="@style/GlassIcon"
                         android:src="@drawable/glass_empty" />
-
                     <ImageView
                         android:id="@+id/glass4"
                         style="@style/GlassIcon"
                         android:src="@drawable/glass_empty" />
-
                     <ImageView
                         android:id="@+id/glass5"
                         style="@style/GlassIcon"
                         android:src="@drawable/glass_empty" />
-
                     <ImageView
                         android:id="@+id/glass6"
                         style="@style/GlassIcon"
                         android:src="@drawable/glass_empty" />
-
                     <ImageView
                         android:id="@+id/glass7"
                         style="@style/GlassIcon"
@@ -701,7 +665,7 @@
                             android:id="@+id/tvFoodTitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Food today"
+                            android:text="@string/home_food_today"
                             android:textColor="@color/textPrimary"
                             android:textStyle="bold" />
 
@@ -709,7 +673,7 @@
                             android:id="@+id/tvFoodKcal"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="100 kcal"
+                            android:text="@string/home_kcal_placeholder"
                             android:textColor="@color/textSecondary" />
                     </LinearLayout>
 
@@ -735,17 +699,14 @@
                         android:id="@+id/rowBreakfast"
                         layout="@layout/row_food_item"
                         android:layout_marginBottom="8dp" />
-
                     <include
                         android:id="@+id/rowLunch"
                         layout="@layout/row_food_item"
                         android:layout_marginBottom="8dp" />
-
                     <include
                         android:id="@+id/rowDinner"
                         layout="@layout/row_food_item"
                         android:layout_marginBottom="8dp" />
-
                     <include
                         android:id="@+id/rowSnacks"
                         layout="@layout/row_food_item" />
@@ -784,14 +745,14 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Exercise"
+                        android:text="@string/home_exercise"
                         android:textColor="@color/textPrimary"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Goal 0/03:00 hr"
+                        android:text="@string/home_exercise_goal_placeholder"
                         android:textColor="@color/textSecondary" />
                 </LinearLayout>
 

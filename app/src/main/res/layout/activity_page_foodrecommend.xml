@@ -29,7 +29,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="25dp"
-            android:text="Food Recommend"
+            android:text="แนะนำอาหาร"
             android:textSize="18sp"
             android:textStyle="bold"
             android:textColor="@color/black"
@@ -77,7 +77,7 @@
                 app:chipStrokeWidth="0dp"
                 android:backgroundTint="@color/brandGreen"
                 android:textColor="@android:color/white"
-                android:text="Low Fat" />
+                android:text="ไขมันต่ำ" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipHighProtein"
@@ -88,7 +88,7 @@
                 app:chipStrokeWidth="0dp"
                 android:backgroundTint="@color/brandGreen"
                 android:textColor="@android:color/white"
-                android:text="High Protein" />
+                android:text="โปรตีนสูง" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipHighFiber"
@@ -99,7 +99,7 @@
                 app:chipStrokeWidth="0dp"
                 android:backgroundTint="@color/brandGreen"
                 android:textColor="@android:color/white"
-                android:text="High Fiber" />
+                android:text="ไฟเบอร์สูง" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipLowSugar"
@@ -110,7 +110,7 @@
                 app:chipStrokeWidth="0dp"
                 android:backgroundTint="@color/brandGreen"
                 android:textColor="@android:color/white"
-                android:text="Low Sugar" />
+                android:text="น้ำตาลน้อย" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipHighCarb"
@@ -121,7 +121,7 @@
                 app:chipStrokeWidth="0dp"
                 android:backgroundTint="@color/brandGreen"
                 android:textColor="@android:color/white"
-                android:text="High Carb" />
+                android:text="คาร์บสูง" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipLowCarb"
@@ -132,7 +132,7 @@
                 app:chipStrokeWidth="0dp"
                 android:backgroundTint="@color/brandGreen"
                 android:textColor="@android:color/white"
-                android:text="Low Carb" />
+                android:text="คาร์บต่ำ" />
 
         </com.google.android.material.chip.ChipGroup>
 
@@ -174,9 +174,9 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:padding="20dp"
-                android:text="You don’t need a special day to start being healthy.
-Start today—eat better, drink more water, and stay light at heart.
-Good health begins with small daily choices. :)"
+                android:text=   "คุณไม่จำเป็นต้องมีวันพิเศษเพื่อเริ่มต้นการมีสุขภาพที่ดี
+                                เริ่มต้นตั้งแต่วันนี้ กินอาหารที่ดีขึ้น ดื่มน้ำให้มากขึ้น และใช้ชีวิตอย่างผ่อนคลาย
+                                สุขภาพที่ดีเริ่มต้นจากการเลือกเล็กๆ น้อยๆ ในแต่ละวัน :)"
                 android:textColor="@color/white" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>

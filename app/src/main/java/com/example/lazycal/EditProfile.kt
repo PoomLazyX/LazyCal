@@ -2,13 +2,11 @@ package com.example.lazycal
 
 import android.app.DatePickerDialog
 import android.os.Bundle
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.text.HtmlCompat
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
@@ -19,232 +17,216 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import java.text.SimpleDateFormat
 import java.util.*
-import android.text.InputType
-import android.widget.EditText
-import android.view.Gravity
 import android.view.View
 import com.google.android.material.textfield.TextInputLayout
 import androidx.transition.AutoTransition
 import androidx.transition.TransitionManager
 import com.google.firebase.auth.EmailAuthProvider
+import com.example.lazycal.databinding.ActivityEditProfileBinding
 
 class EditProfile : AppCompatActivity() {
 
     // Firestore
     private val db by lazy { FirebaseFirestore.getInstance() }
     private val auth by lazy { FirebaseAuth.getInstance() }
-    private val userId: String get() = auth.currentUser?.uid ?: "demoUser1"
+    private val userId: String get() = auth.currentUser?.uid ?: "demoUser1" // (ห้ามแก้)
 
-    // Views
-    // Username dropdown
-    private lateinit var tilUsernameInput: TextInputLayout
-    private lateinit var etUsernameInput: TextInputEditText
-    // Change password dropdown
-    private lateinit var layoutChangePassword: LinearLayout
-    private lateinit var etOldPassword: TextInputEditText
-    private lateinit var etNewPassword: TextInputEditText
-    private lateinit var etConfirmPassword: TextInputEditText
+    // View Binding
+    private lateinit var binding: ActivityEditProfileBinding
 
-    // Height / Weight / Target dropdown
-    private lateinit var tilHeightInput: TextInputLayout
-    private lateinit var etHeightInput: TextInputEditText
-
-    private lateinit var tilWeightInput: TextInputLayout
-    private lateinit var etWeightInput: TextInputEditText
-
-    private lateinit var tilTargetInput: TextInputLayout
-    private lateinit var etTargetInput: TextInputEditText
-    private lateinit var tvBirth: TextView
-    private lateinit var tvGender: TextView
-    private lateinit var tvBlood: TextView
-    private lateinit var tvHeight: TextView
-    private lateinit var tvWeight: TextView
-    private lateinit var tvTarget: TextView
-    private lateinit var tvPolicy: TextView
-    private lateinit var iconGender: ImageView
+    // ตัวแปร
     private val thai = Locale("th", "TH")
     private var dobCal = Calendar.getInstance()
 
-    // ★ Username views
-    private lateinit var tvCurrentUsername: TextView
+    // <<< ⭐️ 1. เพิ่มตัวแปรเก็บ "ข้อมูลจริง" (Data Holders) ⭐️ >>>
+    // เราจะใช้ตัวแปร 3 ตัวนี้เก็บ "ค่าข้อมูล" (อังกฤษ/Key) ที่ Logic ต้องการ
+    // ส่วน TextViews (tvGender, tvPolicy) จะใช้สำหรับ "แสดงผล" (ไทย)
+    private var currentGenderData: String = "female"
+    private var currentActivityData: String = "Moderately Active (3–5 days/week)"
+    private var currentEatingGoalKey: String = "balance"
+    // <<< ⭐️ สิ้นสุดส่วนที่เพิ่ม ⭐️ >>>
+
 
     private fun formatBirth(cal: Calendar): String =
         SimpleDateFormat("dd/MM/yyyy", thai).format(cal.time)
-    private lateinit var tvActivityLevel: TextView
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContentView(R.layout.activity_edit_profile)
 
-        // ★ current name
-
-        //current name
-        tvCurrentUsername = findViewById(R.id.tvCurrentUsernameValue)
+        binding = ActivityEditProfileBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         // Toolbar
-        val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
-        toolbar.setNavigationOnClickListener {
+        binding.toolbar.setNavigationOnClickListener {
             onBackPressedDispatcher.onBackPressed()
         }
 
-        //  password
-        layoutChangePassword = findViewById(R.id.layoutChangePassword)
-        etOldPassword = findViewById(R.id.etOldPassword)
-        etNewPassword = findViewById(R.id.etNewPassword)
-        etConfirmPassword = findViewById(R.id.etConfirmPassword)
+        // ดึง Suffix (หน่วย) จาก strings.xml
+        val cmSuffix = getString(R.string.unit_cm)
+        val kgSuffix = getString(R.string.unit_kg)
 
-        // bind views
-        tvBirth  = findViewById(R.id.tvBirthValue)
-        tvGender = findViewById(R.id.tvGenderValue)
-        tvBlood  = findViewById(R.id.tvBloodValue)
-        tvHeight = findViewById(R.id.tvHeightValue)
-        tvWeight = findViewById(R.id.tvWeightValue)
-        tvTarget = findViewById(R.id.tvTargetWeightValue)
-        tvPolicy = findViewById(R.id.tvPolicyValue)
-        iconGender = findViewById(R.id.iconGender)
-        tvActivityLevel = findViewById(R.id.tvActivityLevelValue)
-        tilUsernameInput = findViewById(R.id.tilUsernameInput)
-        etUsernameInput  = findViewById(R.id.etUsernameInput)
-        tilHeightInput = findViewById(R.id.tilHeightInput)
-        etHeightInput  = findViewById(R.id.etHeightInput)
-        tilWeightInput = findViewById(R.id.tilWeightInput)
-        etWeightInput  = findViewById(R.id.etWeightInput)
-        tilTargetInput = findViewById(R.id.tilTargetInput)
-        etTargetInput  = findViewById(R.id.etTargetInput)
-        // end icon ของ Username → confirm แล้วปิด dropdown
-        tilUsernameInput.setEndIconOnClickListener {
+        // (Event Listeners สำหรับ tilUsernameInput, tilHeightInput ฯลฯ เหมือนเดิม)
+        binding.tilUsernameInput.setEndIconOnClickListener {
             confirmTextDropdown(
-                container = tilUsernameInput,
-                editText = etUsernameInput,
-                label = tvCurrentUsername
+                container = binding.tilUsernameInput,
+                editText = binding.etUsernameInput,
+                label = binding.tvCurrentUsernameValue
             )
         }
-        // Height
-        tilHeightInput.setEndIconOnClickListener {
+        binding.tilHeightInput.setEndIconOnClickListener {
             confirmNumberDropdown(
-                container = tilHeightInput,
-                editText = etHeightInput,
-                label = tvHeight,
-                suffix = " cm.",
+                container = binding.tilHeightInput,
+                editText = binding.etHeightInput,
+                label = binding.tvHeightValue,
+                suffix = cmSuffix,
                 min = 120.0,
                 max = 220.0
             )
         }
-        // Weight
-        tilWeightInput.setEndIconOnClickListener {
+        binding.tilWeightInput.setEndIconOnClickListener {
             confirmNumberDropdown(
-                container = tilWeightInput,
-                editText = etWeightInput,
-                label = tvWeight,
-                suffix = " kg.",
+                container = binding.tilWeightInput,
+                editText = binding.etWeightInput,
+                label = binding.tvWeightValue,
+                suffix = kgSuffix,
                 min = 30.0,
                 max = 200.0
             )
         }
-        // Weight goal
-        tilTargetInput.setEndIconOnClickListener {
+        binding.tilTargetInput.setEndIconOnClickListener {
             confirmNumberDropdown(
-                container = tilTargetInput,
-                editText = etTargetInput,
-                label = tvTarget,
-                suffix = " kg.",
+                container = binding.tilTargetInput,
+                editText = binding.etTargetInput,
+                label = binding.tvTargetWeightValue,
+                suffix = kgSuffix,
                 min = 30.0,
                 max = 200.0
             )
         }
 
-        // click handlers
-        // Username → dropdown
-        findViewById<LinearLayout>(R.id.rowUsername).setOnClickListener {
+        // (Event Listeners สำหรับ rowUsername, rowChangePassword ฯลฯ เหมือนเดิม)
+        binding.rowUsername.setOnClickListener {
             toggleTextDropdown(
-                container = tilUsernameInput,
-                editText = etUsernameInput,
-                labelTextView = tvCurrentUsername
+                container = binding.tilUsernameInput,
+                editText = binding.etUsernameInput,
+                labelTextView = binding.tvCurrentUsernameValue
             )
         }
-        // กด row → เปิด/ปิด dropdown เปลี่ยน password
-        findViewById<LinearLayout>(R.id.rowChangePassword).setOnClickListener {
+        binding.rowChangePassword.setOnClickListener {
             toggleChangePasswordDropdown()
         }
-
-        // กด icon ✔ ที่ช่อง confirm → เปลี่ยนรหัสผ่าน
-        findViewById<TextInputLayout>(R.id.tilConfirmPassword).setEndIconOnClickListener {
+        binding.tilConfirmPassword.setEndIconOnClickListener {
             changePassword()
         }
+        binding.rowBirth.setOnClickListener { pickDate() }
 
-        findViewById<LinearLayout>(R.id.rowBirth).setOnClickListener { pickDate() }
-        findViewById<LinearLayout>(R.id.rowGender).setOnClickListener { pickGender() }
-        findViewById<LinearLayout>(R.id.rowBlood).setOnClickListener { pickList("Bloodtype", arrayOf("A","B","AB","O")) { tvBlood.text = it } }
-        // Height
-        findViewById<LinearLayout>(R.id.rowHeight).setOnClickListener {
+        // <<< ⭐️ 2. แก้ไข Click Handlers (Pickers) ⭐️ >>>
+        binding.rowGender.setOnClickListener { pickGender() } // (ดูฟังก์ชัน pickGender ที่แก้ไข)
+
+        // (rowBlood, rowHeight, rowWeight, rowTargetWeight เหมือนเดิม)
+        binding.rowBlood.setOnClickListener {
+            pickList(getString(R.string.bloodtype), arrayOf("A","B","AB","O")) {
+                binding.tvBloodValue.text = it
+            }
+        }
+        binding.rowHeight.setOnClickListener {
             toggleNumberDropdown(
-                container = tilHeightInput,
-                editText = etHeightInput,
-                labelTextView = tvHeight,
-                suffix = " cm.",
+                container = binding.tilHeightInput,
+                editText = binding.etHeightInput,
+                labelTextView = binding.tvHeightValue,
+                suffix = cmSuffix,
                 min = 120,
                 max = 220
             )
         }
-        // Weight
-        findViewById<LinearLayout>(R.id.rowWeight).setOnClickListener {
+        binding.rowWeight.setOnClickListener {
             toggleNumberDropdown(
-                container = tilWeightInput,
-                editText = etWeightInput,
-                labelTextView = tvWeight,
-                suffix = " kg.",
+                container = binding.tilWeightInput,
+                editText = binding.etWeightInput,
+                labelTextView = binding.tvWeightValue,
+                suffix = kgSuffix,
                 min = 30,
                 max = 200
             )
         }
-        // Weight goal
-        findViewById<LinearLayout>(R.id.rowTargetWeight).setOnClickListener {
+        binding.rowTargetWeight.setOnClickListener {
             toggleNumberDropdown(
-                container = tilTargetInput,
-                editText = etTargetInput,
-                labelTextView = tvTarget,
-                suffix = " kg.",
+                container = binding.tilTargetInput,
+                editText = binding.etTargetInput,
+                labelTextView = binding.tvTargetWeightValue,
+                suffix = kgSuffix,
                 min = 30,
                 max = 200
             )
         }
-        findViewById<LinearLayout>(R.id.rowPolicy).setOnClickListener { pickList("Eating Goal", arrayOf("High Carb","High Protien","Low Fat","Balance")) { tvPolicy.text = it } }
 
-        // load + save
-        findViewById<LinearLayout>(R.id.rowActivityLevel).setOnClickListener {
-            pickList(
-                "Activity Level",
-                arrayOf(
-                    "Sedentary (Little or no exercise)",
-                    "Lightly Active (1–3 days/week)",
-                    "Moderately Active (3–5 days/week)",
-                    "Very Active (6–7 days/week)",
-                    "Extra Active (Very hard exercise)"
-                )
-            ) { selected ->
-                tvActivityLevel.text = selected
+        // <<< ⭐️ 2.1 แก้ไข rowPolicy (Eating Goal) ⭐️ >>>
+        binding.rowPolicy.setOnClickListener {
+            // (UI) ข้อความไทย
+            val displayOptions = arrayOf(
+                getString(R.string.policy_high_carb),
+                getString(R.string.policy_high_protein),
+                getString(R.string.policy_low_fat),
+                getString(R.string.policy_balance)
+            )
+            // (Data) Keys ที่ Logic ต้องการ
+            val dataOptionsKeys = arrayOf("high_carb", "high_protein", "low_fat", "balance")
+
+            pickList(getString(R.string.eating_goals), displayOptions) { selectedUI ->
+                val index = displayOptions.indexOf(selectedUI)
+                if (index != -1) {
+                    currentEatingGoalKey = dataOptionsKeys[index] // 1. เก็บ "ข้อมูล" (Key)
+                    binding.tvPolicyValue.text = selectedUI        // 2. แสดงผล "UI" (ไทย)
+                }
             }
         }
-        // load current profile from Firestore
+
+        // <<< ⭐️ 2.2 แก้ไข rowActivityLevel ⭐️ >>>
+        binding.rowActivityLevel.setOnClickListener {
+            // (UI) ข้อความไทย
+            val displayOptions = arrayOf(
+                getString(R.string.activity_level_sedentary),
+                getString(R.string.activity_level_light),
+                getString(R.string.activity_level_moderate),
+                getString(R.string.activity_level_very),
+                getString(R.string.activity_level_extra)
+            )
+            // (Data) ข้อความอังกฤษ ที่ Logic (activityFactorFromLabel) ต้องการ
+            val dataOptions = arrayOf(
+                "Sedentary (Little or no exercise)",
+                "Lightly Active (1–3 days/week)",
+                "Moderately Active (3–5 days/week)",
+                "Very Active (6–7 days/week)",
+                "Extra Active (Very hard exercise)"
+            )
+
+            pickList(getString(R.string.activity_level), displayOptions) { selectedUI ->
+                val index = displayOptions.indexOf(selectedUI)
+                if (index != -1) {
+                    currentActivityData = dataOptions[index] // 1. เก็บ "ข้อมูล" (อังกฤษ)
+                    binding.tvActivityLevelValue.text = selectedUI // 2. แสดงผล "UI" (ไทย)
+                }
+            }
+        }
+
         loadProfile()
-        findViewById<MaterialButton>(R.id.btnSave).setOnClickListener { saveProfile() }
+        binding.btnSave.setOnClickListener { saveProfile() }
     }
+
+    // (toggleTextDropdown, toggleNumberDropdown เหมือนเดิม)
     private fun toggleTextDropdown(
         container: View,
         editText: TextInputEditText,
         labelTextView: TextView
     ) {
-        val parent = findViewById<androidx.coordinatorlayout.widget.CoordinatorLayout>(R.id.main)
-        TransitionManager.beginDelayedTransition(parent, AutoTransition())
-
+        TransitionManager.beginDelayedTransition(binding.main, AutoTransition())
         if (container.visibility == View.GONE) {
-            // เปิด dropdown → ดึงค่าจาก label มาใส่ช่อง
             editText.setText(labelTextView.text?.toString().orEmpty())
             editText.setSelection(editText.text?.length ?: 0)
             container.visibility = View.VISIBLE
             editText.requestFocus()
         } else {
-            // ถ้าเปิดอยู่แล้ว กด row ซ้ำก็แค่โฟกัสช่อง ไม่ต้องปิด
             editText.requestFocus()
         }
     }
@@ -257,27 +239,21 @@ class EditProfile : AppCompatActivity() {
         min: Int,
         max: Int
     ) {
-        val parent = findViewById<androidx.coordinatorlayout.widget.CoordinatorLayout>(R.id.main)
-        TransitionManager.beginDelayedTransition(parent, AutoTransition())
-
+        TransitionManager.beginDelayedTransition(binding.main, AutoTransition())
         if (container.visibility == View.GONE) {
-            // เปิด: ดึงเลขปัจจุบันจาก label (รองรับทศนิยม)
             val current = extractNumber(labelTextView.text.toString())
             val startValue = if (current in min.toDouble()..max.toDouble())
                 current
             else
                 min.toDouble()
-
             editText.setText(trim0(startValue))
             editText.setSelection(editText.text?.length ?: 0)
             container.visibility = View.VISIBLE
             editText.requestFocus()
         } else {
-            // เปิดอยู่แล้ว → ขอแค่โฟกัสช่อง
             editText.requestFocus()
         }
     }
-
 
 
     // ---------- pickers ----------
@@ -286,7 +262,7 @@ class EditProfile : AppCompatActivity() {
             this,
             { _, y, m, d ->
                 dobCal.set(y, m, d)
-                tvBirth.text = formatBirth(dobCal)
+                binding.tvBirthValue.text = formatBirth(dobCal)
             },
             dobCal.get(Calendar.YEAR),
             dobCal.get(Calendar.MONTH),
@@ -294,16 +270,25 @@ class EditProfile : AppCompatActivity() {
         ).show()
     }
 
+    // <<< ⭐️ 2.3 แก้ไข pickGender ⭐️ >>>
     private fun pickGender() {
-        val options = arrayOf("male", "female")
+        val dataOptions = arrayOf("male", "female") // (Data)
+        val displayOptions = arrayOf( // (UI)
+            getString(R.string.gender_male),
+            getString(R.string.gender_female)
+        )
+
         MaterialAlertDialogBuilder(this)
-            .setTitle("gender")
-            .setItems(options) { _, i ->
-                tvGender.text = options[i]
-                when (options[i]) {
-                    "male"  -> iconGender.setImageResource(R.drawable.ic_male)
-                    "female" -> iconGender.setImageResource(R.drawable.ic_female)
-                    else   -> iconGender.setImageResource(R.drawable.ic_person)
+            .setTitle(getString(R.string.profile_gender_title)) // (UI)
+            .setItems(displayOptions) { _, i ->
+
+                currentGenderData = dataOptions[i] // 1. เก็บ "ข้อมูล" (อังกฤษ)
+                binding.tvGenderValue.text = displayOptions[i]  // 2. แสดงผล "UI" (ไทย)
+
+                when (currentGenderData) { // (Logic ใช้ตัวแปรข้อมูล)
+                    "male"  -> binding.iconGender.setImageResource(R.drawable.ic_male)
+                    "female" -> binding.iconGender.setImageResource(R.drawable.ic_female)
+                    else   -> binding.iconGender.setImageResource(R.drawable.ic_person)
                 }
             }.show()
     }
@@ -316,251 +301,277 @@ class EditProfile : AppCompatActivity() {
     }
 
 
+    // (extractInt, extractNumber, trim0 เหมือนเดิม)
     private fun extractInt(text: String): Int = text.filter { it.isDigit() }.toIntOrNull() ?: 0
-    // ดึงเลขตัวแรกจาก string รองรับทศนิยม เช่น 170, 170.5
     private fun extractNumber(text: String): Double {
-        val match = Regex("""-?\d+(\.\d+)?""").find(text)
+        val match = Regex("""-?\d+(\.\d+)?""").find(text) // (ห้ามแก้)
         return match?.value?.toDoubleOrNull() ?: 0.0
     }
-
     private fun trim0(d: Double): String =
         if (d % 1.0 == 0.0) d.toInt().toString() else d.toString()
 
-    // เปลี่ยนรหัสผ่าน
-    private fun toggleChangePasswordDropdown() {
-        val parent = findViewById<androidx.coordinatorlayout.widget.CoordinatorLayout>(R.id.main)
-        TransitionManager.beginDelayedTransition(parent, AutoTransition())
 
-        layoutChangePassword.visibility =
-            if (layoutChangePassword.visibility == View.GONE) View.VISIBLE
+    private fun toggleChangePasswordDropdown() {
+        TransitionManager.beginDelayedTransition(binding.main, AutoTransition())
+        binding.layoutChangePassword.visibility =
+            if (binding.layoutChangePassword.visibility == View.GONE) View.VISIBLE
             else View.GONE
     }
 
+    // (changePassword เหมือนเดิม - Toast เป็นไทยอยู่แล้ว)
     private fun changePassword() {
-        val oldPw = etOldPassword.text?.toString()?.trim().orEmpty()
-        val newPw = etNewPassword.text?.toString()?.trim().orEmpty()
-        val confirmPw = etConfirmPassword.text?.toString()?.trim().orEmpty()
+        val oldPw = binding.etOldPassword.text?.toString()?.trim().orEmpty()
+        val newPw = binding.etNewPassword.text?.toString()?.trim().orEmpty()
+        val confirmPw = binding.etConfirmPassword.text?.toString()?.trim().orEmpty()
 
         if (oldPw.isEmpty() || newPw.isEmpty() || confirmPw.isEmpty()) {
-            Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.error_please_fill_all_fields), Toast.LENGTH_SHORT).show()
             return
         }
         if (newPw.length < 6) {
-            Toast.makeText(this, "Password must be at least 6 characters", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.error_password_too_short), Toast.LENGTH_SHORT).show()
             return
         }
         if (newPw != confirmPw) {
-            Toast.makeText(this, "New password and confirm do not match", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.error_password_mismatch), Toast.LENGTH_SHORT).show()
             return
         }
-
         val user = auth.currentUser
         val email = user?.email
         if (user == null || email == null) {
-            Toast.makeText(this, "User not logged in", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.error_user_not_logged_in), Toast.LENGTH_SHORT).show()
             return
         }
-
-        // ใช้ old password re-auth ก่อน (ตาม requirement ของ Firebase)
         val credential = EmailAuthProvider.getCredential(email, oldPw)
-
         user.reauthenticate(credential)
             .addOnSuccessListener {
                 user.updatePassword(newPw)
                     .addOnSuccessListener {
-                        Toast.makeText(this, "Password updated", Toast.LENGTH_SHORT).show()
-
-                        // เคลียร์ช่อง & ปิด dropdown
-                        etOldPassword.text?.clear()
-                        etNewPassword.text?.clear()
-                        etConfirmPassword.text?.clear()
-                        layoutChangePassword.visibility = View.GONE
+                        Toast.makeText(this, getString(R.string.success_password_updated), Toast.LENGTH_SHORT).show()
+                        binding.etOldPassword.text?.clear()
+                        binding.etNewPassword.text?.clear()
+                        binding.etConfirmPassword.text?.clear()
+                        binding.layoutChangePassword.visibility = View.GONE
                     }
                     .addOnFailureListener { e ->
-                        Toast.makeText(this, "Update failed: ${e.message}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, getString(R.string.error_update_failed, e.message), Toast.LENGTH_LONG).show()
                     }
             }
             .addOnFailureListener {
-                Toast.makeText(this, "Old password is incorrect", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.error_old_password_incorrect), Toast.LENGTH_SHORT).show()
             }
     }
 
+    // <<< ⭐️ 3. เพิ่ม Helper แปลภาษา (Data -> UI) ⭐️ >>>
+    /**
+     * Helper: แปล Key (เช่น "high_protein") เป็นข้อความ UI (เช่น "โปรตีนสูง")
+     */
+    private fun eatingGoalKeyToThai(key: String): String {
+        return when (key) {
+            "high_carb" -> getString(R.string.policy_high_carb)
+            "high_protein" -> getString(R.string.policy_high_protein)
+            "low_fat" -> getString(R.string.policy_low_fat)
+            else -> getString(R.string.policy_balance)
+        }
+    }
+
+    /**
+     * Helper: แปล Data Label (เช่น "Sedentary...") เป็นข้อความ UI (เช่น "ไม่ออกกำลังกาย")
+     */
+    private fun activityLabelToThai(label: String): String {
+        val s = label.lowercase(Locale.getDefault())
+        return when {
+            "sedentary" in s -> getString(R.string.activity_level_sedentary)
+            "lightly active" in s -> getString(R.string.activity_level_light)
+            "moderately active" in s -> getString(R.string.activity_level_moderate)
+            "very active" in s -> getString(R.string.activity_level_very)
+            "extra active" in s -> getString(R.string.activity_level_extra)
+            else -> getString(R.string.activity_level_moderate) // ค่าเริ่มต้นถ้าไม่ตรง
+        }
+    }
 
     // ---------- Firestore ----------
+
+    // <<< ⭐️ 4. แก้ไข loadProfile (สำคัญมาก) ⭐️ >>>
     private fun loadProfile() {
         db.collection("users").document(userId).get()
             .addOnSuccessListener { doc ->
                 if (!doc.exists()) return@addOnSuccessListener
 
-                // ★ Username (รองรับกรณีไม่มี -> fallback จาก displayName/email)
+                // (Username)
                 val username = doc.getString("username")
                     ?: auth.currentUser?.displayName
                     ?: auth.currentUser?.email?.substringBefore('@')
-                    ?: "User"
+                    ?: getString(R.string.default_username)
+                binding.tvCurrentUsernameValue.text = username
 
-                tvCurrentUsername.text = username
 
-
-                // ★ Birth: รองรับทั้ง "birth" (Timestamp) และ "birthdate" (String: YYYY/MM/DD หรือ YYYY-MM-DD)
+                // <<< ⭐️⭐️⭐️ 1. แก้ไขส่วน WHEN ของวันเกิดตรงนี้ ⭐️⭐️⭐️ >>>
                 when {
+                    // (แบบที่ 1) ตรวจสอบ "birth" (Timestamp) - (เผื่อข้อมูลเก่า)
                     doc.contains("birth") && doc.getTimestamp("birth") != null -> {
                         val ts = doc.getTimestamp("birth")!!
                         dobCal.time = ts.toDate()
-                        tvBirth.text = formatBirth(dobCal)
+                        binding.tvBirthValue.text = formatBirth(dobCal)
                     }
+
+                    // (แบบที่ 2) ตรวจสอบ "birthdate" (String) - (จากหน้า SpecifyActivity)
+                    // (นี่คือส่วนที่ผมเผลอทำหล่นไปครับ)
                     doc.contains("birthdate") && (doc.getString("birthdate") != null) -> {
-                        val s = doc.getString("birthdate")!!
+                        val s = doc.getString("birthdate")!! // เช่น "2000/11/14"
                         val parts = s.replace("-", "/").split("/")
                         if (parts.size == 3) {
                             val y = parts[0].toIntOrNull()
                             val m = parts[1].toIntOrNull()
                             val d = parts[2].toIntOrNull()
                             if (y != null && m != null && d != null) {
+                                // ตั้งค่า dobCal (สำหรับ Picker)
                                 dobCal.set(y, (m - 1).coerceIn(0, 11), d.coerceIn(1, 31))
-                                tvBirth.text = formatBirth(dobCal)
+                                // ตั้งค่า Text (ให้แสดงผล)
+                                binding.tvBirthValue.text = formatBirth(dobCal)
                             }
                         }
                     }
                 }
+                // <<< ⭐️⭐️⭐️ สิ้นสุดส่วนที่แก้ไข ⭐️⭐️⭐️ >>>
 
-                // ★ Gender/Sex: รองรับทั้ง "gender"(male/female) และ "sex"(MALE/FEMALE)
+
+                // (Gender - เหมือนเดิม)
                 val genderRaw = doc.getString("gender")
                     ?: doc.getString("sex")?.lowercase(Locale.getDefault())
-                tvGender.text = when (genderRaw?.lowercase(Locale.getDefault())) {
+                currentGenderData = when (genderRaw?.lowercase(Locale.getDefault())) {
                     "male", "m", "ชาย", "male " -> "male"
                     "female", "f", "หญิง", "female " -> "female"
-                    else -> "not specify"
+                    else -> getString(R.string.gender_not_specified)
                 }
-                when (tvGender.text.toString()) {
-                    "male"  -> iconGender.setImageResource(R.drawable.ic_male)
-                    "female" -> iconGender.setImageResource(R.drawable.ic_female)
-                    else   -> iconGender.setImageResource(R.drawable.ic_person)
+                binding.tvGenderValue.text = when(currentGenderData) {
+                    "male" -> getString(R.string.gender_male)
+                    "female" -> getString(R.string.gender_female)
+                    else -> getString(R.string.gender_not_specified)
+                }
+                when (currentGenderData) {
+                    "male"  -> binding.iconGender.setImageResource(R.drawable.ic_male)
+                    "female" -> binding.iconGender.setImageResource(R.drawable.ic_female)
+                    else   -> binding.iconGender.setImageResource(R.drawable.ic_person)
                 }
 
-                tvBlood.text  = doc.getString("bloodType") ?: "A"
+                // (Bloodtype - เหมือนเดิม)
+                binding.tvBloodValue.text  = doc.getString("bloodType") ?: getString(R.string.default_bloodtype)
 
-                // ★ Height: อาจถูกเก็บเป็น Long/Double ต่างเวอร์ชัน
+                // (Height, Weight, TargetKg - เหมือนเดิม)
+                val cmSuffix = getString(R.string.unit_cm)
+                val kgSuffix = getString(R.string.unit_kg)
                 (doc.getDouble("heightCm")
                     ?: doc.getLong("heightCm")?.toDouble())
-                    ?.let { tvHeight.text = "${trim0(it)} cm." }
-
-                // ★ Weight: รองรับ Double/Long
+                    ?.let { binding.tvHeightValue.text = "${trim0(it)}$cmSuffix" }
                 (doc.getDouble("weightKg")
                     ?: doc.getLong("weightKg")?.toDouble())
-                    ?.let { tvWeight.text = "${trim0(it)} kg." }
-
+                    ?.let { binding.tvWeightValue.text = "${trim0(it)}$kgSuffix" }
                 (doc.getDouble("targetKg")
                     ?: doc.getLong("targetKg")?.toDouble())
-                    ?.let { tvTarget.text = "${trim0(it)} kg." }
+                    ?.let { binding.tvTargetWeightValue.text = "${trim0(it)}$kgSuffix" }
 
-                val goalKey = doc.getString("eatingGoal") ?: "balance"
+                // (Eating Goal - เหมือนเดิม)
+                currentEatingGoalKey = doc.getString("eatingGoal") ?: "balance"
+                binding.tvPolicyValue.text = eatingGoalKeyToThai(currentEatingGoalKey)
 
-                val label = when (goalKey) {
-                    "high_carb" -> "High Carb"
-                    "high_protein" -> "High Protein"
-                    "low_fat" -> "Low Fat"
-                    else -> "Balance"
-                }
-
-                tvPolicy.text = label
+                // (Activity Level - เหมือนเดิม)
+                currentActivityData = doc.getString("activityLevel")
+                    ?: "Moderately Active (3–5 days/week)"
+                binding.tvActivityLevelValue.text = activityLabelToThai(currentActivityData)
             }
             .addOnFailureListener { e ->
-                Toast.makeText(this, "โหลดข้อมูลไม่สำเร็จ: ${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.error_loading_failed, e.message), Toast.LENGTH_LONG).show()
             }
     }
 
+    // <<< ⭐️ 5. แก้ไข saveProfile (สำคัญมาก) ⭐️ >>>
     private fun saveProfile() {
 
-        // 1) ถ้า dropdown username ยังเปิดอยู่ให้ดึงค่ามาใส่ label
-        if (tilUsernameInput.visibility == View.VISIBLE) {
-            val name = etUsernameInput.text?.toString()?.trim().orEmpty()
+        val cmSuffix = getString(R.string.unit_cm)
+        val kgSuffix = getString(R.string.unit_kg)
+
+        // 1) (Sync dropdown ที่ยังเปิดอยู่ - เหมือนเดิม)
+        if (binding.tilUsernameInput.visibility == View.VISIBLE) {
+            val name = binding.etUsernameInput.text?.toString()?.trim().orEmpty()
             if (name.isNotEmpty()) {
-                tvCurrentUsername.text = name
+                binding.tvCurrentUsernameValue.text = name
             }
         }
+        syncNumberFromDropdown(binding.tilHeightInput, binding.etHeightInput, binding.tvHeightValue, cmSuffix)
+        syncNumberFromDropdown(binding.tilWeightInput, binding.etWeightInput, binding.tvWeightValue, kgSuffix)
+        syncNumberFromDropdown(binding.tilTargetInput, binding.etTargetInput, binding.tvTargetWeightValue, kgSuffix)
 
-        // 2) ดึงเลขจากช่อง height/weight/target ถ้ายังเปิดอยู่
-        syncNumberFromDropdown(tilHeightInput, etHeightInput, tvHeight, " cm.")
-        syncNumberFromDropdown(tilWeightInput, etWeightInput, tvWeight, " kg.")
-        syncNumberFromDropdown(tilTargetInput, etTargetInput, tvTarget, " kg.")
+        // ---------- ดึงค่าจาก "ตัวแปรข้อมูล" (ไม่ใช่ TextView) ----------
+        // <<< ⭐️ 5.1 แก้ไขการดึงค่า ⭐️ >>>
+        val gender = currentGenderData                   // <<< ⭐️ แก้แล้ว
+        val activityLabel = currentActivityData          // <<< ⭐️ แก้แล้ว
+        val eatingGoalKey = currentEatingGoalKey         // <<< ⭐️ แก้แล้ว
+        // <<< ⭐️ ⭐️ ⭐️ >>>
 
-        // ---------- ดึงค่าจาก UI ----------
-        val gender = tvGender.text.toString()
-        val heightCm = extractNumber(tvHeight.text.toString())
-        val weightKg = extractNumber(tvWeight.text.toString())
-        val targetKg = extractNumber(tvTarget.text.toString())
-        val activityLabel = tvActivityLevel.text.toString()
-        val dietPolicyLabel = tvPolicy.text.toString()
+        // (ค่าอื่นๆ ดึงจาก TextView เหมือนเดิม)
+        val heightCm = extractNumber(binding.tvHeightValue.text.toString())
+        val weightKg = extractNumber(binding.tvWeightValue.text.toString())
+        val targetKg = extractNumber(binding.tvTargetWeightValue.text.toString())
 
-        // อายุจาก dobCal (ปี)
+        // (Logic ที่เหลือทั้งหมดจะทำงานได้เหมือนเดิมเป๊ะ
+        // เพราะมันได้ค่าภาษาอังกฤษจากตัวแปรใหม่ของเราแล้ว)
         val ageYears = calcAgeFromDobCal()
-
-        // sex สำหรับสูตร BMR
         val sexEnum = when (gender.lowercase(Locale.getDefault())) {
             "male" -> Sex.MALE
             "female" -> Sex.FEMALE
             else -> Sex.FEMALE
         }
-
-        // factor ตาม Activity Level
-        val activityFactor = activityFactorFromLabel(activityLabel)
-
-        // คำนวณ BMR / TDEE (ถ้าข้อมูลพอ)
+        val activityFactor = activityFactorFromLabel(activityLabel) // (Logic ยังใช้ได้)
         val bmr = if (heightCm > 0 && weightKg > 0 && ageYears > 0) {
             bmrMifflinStJeor(weightKg, heightCm, ageYears, sexEnum)
         } else 0.0
-
         val tdee = if (bmr > 0) bmr * activityFactor else 0.0
 
-        // แปลง Eating Goal เป็น key ใช้ใน HomeActivity
-        val eatingGoalKey = when (tvPolicy.text.toString()) {
-            "High Carb" -> "high_carb"
-            "High Protien", "High Protein" -> "high_protein"
-            "Low Fat" -> "low_fat"
-            else -> "balance"
-        }
+        // (บรรทัด 'when (dietPolicyLabel)' ไม่จำเป็นต้องใช้แล้ว
+        // เพราะเรามี eatingGoalKey ที่ถูกต้องแล้ว)
 
         // ---------- เตรียม data สำหรับ Firestore ----------
+        // (Key name ทั้งหมด "ห้ามแก้")
         val data = mutableMapOf<String, Any>(
-            // ข้อมูลทั่วไป
-            "username"      to tvCurrentUsername.text.toString().trim(),
+            "username"      to binding.tvCurrentUsernameValue.text.toString().trim(),
             "birth"         to Timestamp(dobCal.time),
-            "gender"        to gender,
-            "bloodType"     to tvBlood.text.toString(),
+            "gender"        to gender,        // (บันทึก "male"/"female")
+            "bloodType"     to binding.tvBloodValue.text.toString(),
             "heightCm"      to heightCm,
             "weightKg"      to weightKg,
             "targetKg"      to targetKg,
-//            "dietPolicy"    to dietPolicyLabel,   // label สวยๆ เอาไว้โชว์
-            "activityLevel" to activityLabel,     // ใช้โชว์ในหน้า Edit
+            "activityLevel" to activityLabel, // (บันทึก "Sedentary...")
             "updatedAt"     to Timestamp.now(),
 
             // ของใหม่ที่ Home/Specify ใช้จริง
             "activityFactor" to activityFactor,
-            "eatingGoal"     to eatingGoalKey,    // key สำหรับคำนวณ macro
-            "sex"            to sexEnum.name      // "MALE"/"FEMALE"
+            "eatingGoal"     to eatingGoalKey, // (บันทึก "high_carb")
+            "sex"            to sexEnum.name
         )
 
+        // (Logic เพิ่ม bmr, tdee, ageYears เหมือนเดิม)
         if (ageYears > 0) data["ageYears"] = ageYears
         if (bmr > 0)      data["bmr"]      = bmr
         if (tdee > 0)     data["tdee"]     = tdee
 
-        val btn = findViewById<MaterialButton>(R.id.btnSave)
-        btn.isEnabled = false
+        binding.btnSave.isEnabled = false
 
-        db.collection("users").document(userId)
+        db.collection("users").document(userId) // ("users" ห้ามแก้)
             .set(data, SetOptions.merge())
             .addOnSuccessListener {
-                Toast.makeText(this, "บันทึกเรียบร้อย", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.success_profile_saved), Toast.LENGTH_SHORT).show()
             }
             .addOnFailureListener { e ->
-                Toast.makeText(this, "บันทึกไม่สำเร็จ: ${e.message}", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, getString(R.string.error_saving_failed, e.message), Toast.LENGTH_LONG).show()
             }
             .addOnCompleteListener {
-                btn.isEnabled = true
+                binding.btnSave.isEnabled = true
             }
     }
 
 
+    // (syncNumberFromDropdown, confirmTextDropdown เหมือนเดิม)
     private fun syncNumberFromDropdown(
         container: View,
         editText: TextInputEditText,
@@ -586,6 +597,7 @@ class EditProfile : AppCompatActivity() {
         container.visibility = View.GONE
     }
 
+    // (confirmNumberDropdown เหมือนเดิม - Toast เป็นไทยอยู่แล้ว)
     private fun confirmNumberDropdown(
         container: View,
         editText: TextInputEditText,
@@ -599,22 +611,19 @@ class EditProfile : AppCompatActivity() {
             label.text = "${trim0(value)}$suffix"
             container.visibility = View.GONE
         } else {
-            Toast.makeText(
-                this,
-                "Please enter a number between $min and $max",
-                Toast.LENGTH_SHORT
-            ).show()
+            val errorMsg = getString(R.string.error_number_out_of_range, min, max)
+            Toast.makeText(this, errorMsg, Toast.LENGTH_SHORT).show()
         }
     }
+
     // ---------- Helper สำหรับคำนวณ ----------
+    // (ฟังก์ชันทั้งหมดนี้ "ห้ามแก้ไข" เพราะเป็น Logic ภายใน)
 
     private enum class Sex { MALE, FEMALE }
 
-    // คำนวณอายุจาก dobCal (ปี)
     private fun calcAgeFromDobCal(): Int {
         val today = Calendar.getInstance()
         val birth = dobCal
-
         var age = today.get(Calendar.YEAR) - birth.get(Calendar.YEAR)
         if (today.get(Calendar.DAY_OF_YEAR) < birth.get(Calendar.DAY_OF_YEAR)) {
             age--
@@ -647,5 +656,3 @@ class EditProfile : AppCompatActivity() {
     }
 
 } //class
-
-

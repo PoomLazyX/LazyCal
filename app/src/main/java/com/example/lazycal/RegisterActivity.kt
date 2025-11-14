@@ -5,7 +5,6 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.Editable
-import android.text.InputType
 import android.text.TextWatcher
 import android.text.method.HideReturnsTransformationMethod
 import android.text.method.PasswordTransformationMethod
@@ -15,6 +14,7 @@ import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
+import com.example.lazycal.databinding.PageRegisterBinding // <<< 1. Import View Binding
 import kotlin.math.min
 
 class RegisterActivity : AppCompatActivity() {
@@ -22,57 +22,40 @@ class RegisterActivity : AppCompatActivity() {
     // Firebase
     private lateinit var auth: FirebaseAuth
 
-    private lateinit var etname: EditText
-    // U
-    private lateinit var btnSignUp: Button
-    private lateinit var etEmail: EditText
-    private lateinit var etPassword: EditText
-    private lateinit var etConfirm: EditText
-    private var progress: ProgressBar? = null
+    // <<< 2. ประกาศ Binding
+    private lateinit var binding: PageRegisterBinding
 
-    // strength badges
-    private lateinit var tvLow: TextView
-    private lateinit var tvMedium: TextView
-    private lateinit var tvHigh: TextView
+    // (ลบตัวแปร View ทั้งหมด: etname, btnSignUp, etEmail ฯลฯ)
+    // (ลบ tvLow, tvMedium, tvHigh)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.page_register)
+
+        // <<< 3. ตั้งค่า View Binding
+        binding = PageRegisterBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         // --------- Firebase ----------
         FirebaseApp.initializeApp(this)
         auth = FirebaseAuth.getInstance()
 
         // --------- bind views ----------
-        findViewById<ImageButton>(R.id.btnBack)?.setOnClickListener { finish() }
-
-        etname     = findViewById(R.id.etname)
-        etEmail = findViewById(R.id.etEmail)
-        etPassword = findViewById(R.id.etPassword)
-        etConfirm = findViewById(R.id.etConfirmPassword)
-        btnSignUp = findViewById(R.id.btnSignUp)
-        progress = findViewById(R.id.progress)   // ถ้าไม่มีใน layout จะเป็น null (ไม่ crash)
-
-        tvLow = findViewById(R.id.tvLow)
-        tvMedium = findViewById(R.id.tvMedium)
-        tvHigh = findViewById(R.id.tvHigh)
+        // (ลบ findViewById ทั้งหมด)
+        binding.btnBack.setOnClickListener { finish() }
 
         // เรียกใช้ password toggle ให้ทั้งสองช่อง
-        setupPasswordToggle(etPassword)
-        setupPasswordToggle(etConfirm)
-
-        val btnSignUp: Button = findViewById(R.id.btnSignUp)
-
+        setupPasswordToggle(binding.etPassword)
+        setupPasswordToggle(binding.etConfirmPassword)
 
         // เอฟเฟกต์โฮเวอร์/กด ให้ทุกปุ่ม
-        listOf(btnSignUp).forEach { b ->
+        listOf(binding.btnSignUp).forEach { b -> // <<< 4. ใช้ binding
             addHoverGrowEffect(b)
             addPressShrinkEffect(b)
         }
 
         // --------- strength meter ----------
         updateStrengthBadge(Strength.LOW)
-        etPassword.addTextChangedListener(object : TextWatcher {
+        binding.etPassword.addTextChangedListener(object : TextWatcher { // <<< 4. ใช้ binding
             override fun afterTextChanged(s: Editable?) {
                 val strength = evaluatePassword(s?.toString().orEmpty())
                 updateStrengthBadge(strength)
@@ -82,20 +65,28 @@ class RegisterActivity : AppCompatActivity() {
         })
 
         // --------- Sign Up ----------
-        btnSignUp.setOnClickListener { signUp() }
+        binding.btnSignUp.setOnClickListener { signUp() } // <<< 4. ใช้ binding
     }
 
     // ============== Actions ==============
 
     private fun signUp() {
-        val email = etEmail.text.toString().trim()
-        val pw = etPassword.text.toString()
-        val confirm = etConfirm.text.toString()
-        val name = etname.text.toString().trim()   // << อ่านชื่อจาก etName
+        // <<< 4. ใช้ binding
+        val email = binding.etEmail.text.toString().trim()
+        val pw = binding.etPassword.text.toString()
+        val confirm = binding.etConfirmPassword.text.toString()
+        val name = binding.etname.text.toString().trim()
 
-        if (name.isEmpty()) { etname.error = "กรอกชื่อ"; etname.requestFocus(); return }
+        // <<< 5. ใช้ String Resource สำหรับ Error
+        if (name.isEmpty()) {
+            binding.etname.error = getString(R.string.error_name_required)
+            binding.etname.requestFocus()
+            return
+        }
         if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            etEmail.error = "อีเมลไม่ถูกต้อง"; etEmail.requestFocus(); return
+            binding.etEmail.error = getString(R.string.error_invalid_email)
+            binding.etEmail.requestFocus()
+            return
         }
         val validLength = pw.length in 8..16
         val has2Kinds = listOf(
@@ -104,17 +95,24 @@ class RegisterActivity : AppCompatActivity() {
             pw.any { !it.isLetterOrDigit() }
         ).count { it } >= 2
         if (!(validLength && has2Kinds)) {
-            etPassword.error = "รหัสผ่าน 8–16 ตัว และต้องมีอย่างน้อย 2 ประเภท"
-            etPassword.requestFocus(); return
+            binding.etPassword.error = getString(R.string.error_password_rules_toast)
+            binding.etPassword.requestFocus()
+            return
         }
-        if (pw != confirm) { etConfirm.error = "รหัสผ่านไม่ตรงกัน"; etConfirm.requestFocus(); return }
+        if (pw != confirm) {
+            binding.etConfirmPassword.error = getString(R.string.error_password_mismatch)
+            binding.etConfirmPassword.requestFocus()
+            return
+        }
 
         setLoading(true)
         auth.createUserWithEmailAndPassword(email, pw)
             .addOnCompleteListener { t ->
                 setLoading(false)
                 if (t.isSuccessful) {
-                    Toast.makeText(this, "สมัครสำเร็จ: ${auth.currentUser?.email}", Toast.LENGTH_SHORT).show()
+                    // <<< 5. ใช้ String Resource สำหรับ Toast
+                    val userEmail = auth.currentUser?.email ?: ""
+                    Toast.makeText(this, getString(R.string.register_success_toast, userEmail), Toast.LENGTH_SHORT).show()
 
                     val i = Intent(this, SpecifyActivity::class.java).apply {
                         putExtra("etname", name) // ส่งชื่อไปให้หน้า Specify
@@ -122,22 +120,19 @@ class RegisterActivity : AppCompatActivity() {
                     }
                     startActivity(i)
                 } else {
-                    Toast.makeText(this, t.exception?.localizedMessage ?: "สมัครไม่สำเร็จ", Toast.LENGTH_LONG).show()
+                    // <<< 5. ใช้ String Resource สำหรับ Toast
+                    Toast.makeText(this, t.exception?.localizedMessage ?: getString(R.string.register_fail_toast), Toast.LENGTH_LONG).show()
                 }
             }
     }
 
 
     // ============== Password Toggle ==============
-
+    // (ฟังก์ชันนี้เหมือนเดิม ไม่ต้องแก้)
     private fun setupPasswordToggle(editText: EditText) {
         var visible = false
-
-        // บันทึกค่าฟอนต์/ระยะเดิมไว้
         val originalTypeface = editText.typeface
         val originalLetterSpacing = editText.letterSpacing
-
-        // ตั้งค่าเริ่มต้น: ซ่อนรหัส + ไอคอนตาปิด
         editText.transformationMethod = PasswordTransformationMethod.getInstance()
         editText.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.ic_visibility_off, 0)
 
@@ -147,23 +142,15 @@ class RegisterActivity : AppCompatActivity() {
                 if (tappedRight) {
                     visible = !visible
                     val sel = editText.selectionEnd
-
                     if (visible) {
                         editText.transformationMethod = HideReturnsTransformationMethod.getInstance()
-                        editText.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                            0, 0, R.drawable.ic_visibility_off, 0
-                        )
+                        editText.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.ic_visibility_off, 0)
                     } else {
                         editText.transformationMethod = PasswordTransformationMethod.getInstance()
-                        editText.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                            0, 0, R.drawable.ic_visibility_off, 0
-                        )
+                        editText.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.ic_visibility_off, 0)
                     }
-
-                    // 🔧 สำคัญ: คืนฟอนต์/ระยะเดิมทุกครั้งหลังสลับ
                     editText.typeface = originalTypeface
                     editText.letterSpacing = originalLetterSpacing
-
                     editText.setSelection(sel)
                     return@setOnTouchListener true
                 }
@@ -173,16 +160,18 @@ class RegisterActivity : AppCompatActivity() {
     }
 
     private fun setLoading(b: Boolean) {
-        progress?.visibility = if (b) View.VISIBLE else View.GONE
-        btnSignUp.isEnabled = !b
-        etEmail.isEnabled = !b
-        etPassword.isEnabled = !b
-        etConfirm.isEnabled = !b
-        btnSignUp.alpha = if (b) 0.6f else 1f
+        // <<< 4. ใช้ binding
+        binding.progress.visibility = if (b) View.VISIBLE else View.GONE
+        binding.btnSignUp.isEnabled = !b
+        binding.etEmail.isEnabled = !b
+        binding.etPassword.isEnabled = !b
+        binding.etConfirmPassword.isEnabled = !b
+        binding.etname.isEnabled = !b // <<< ⭐️ เพิ่ม: ปิดการใช้งานช่องชื่อด้วย
+        binding.btnSignUp.alpha = if (b) 0.6f else 1f
     }
 
     // ============== Strength meter ==============
-
+    // (ฟังก์ชันนี้เหมือนเดิม ไม่ต้องแก้)
     enum class Strength { LOW, MEDIUM, HIGH }
 
     private fun evaluatePassword(pw: String): Strength {
@@ -222,35 +211,39 @@ class RegisterActivity : AppCompatActivity() {
             tv.setTextColor(dark)
             tv.setTypeface(null, Typeface.NORMAL)
         }
-        neutral(tvLow); neutral(tvMedium); neutral(tvHigh)
+
+        // <<< 4. ใช้ binding
+        neutral(binding.tvLow); neutral(binding.tvMedium); neutral(binding.tvHigh)
 
         when (level) {
-            Strength.LOW    -> { tvLow.background = pill(red);   tvLow.setTextColor(white); tvLow.setTypeface(null, Typeface.BOLD) }
-            Strength.MEDIUM -> { tvMedium.background = pill(mid); tvMedium.setTextColor(dark); tvMedium.setTypeface(null, Typeface.BOLD) }
-            Strength.HIGH   -> { tvHigh.background = pill(green); tvHigh.setTextColor(white); tvHigh.setTypeface(null, Typeface.BOLD) }
+            Strength.LOW    -> { binding.tvLow.background = pill(red);   binding.tvLow.setTextColor(white); binding.tvLow.setTypeface(null, Typeface.BOLD) }
+            Strength.MEDIUM -> { binding.tvMedium.background = pill(mid); binding.tvMedium.setTextColor(dark); binding.tvMedium.setTypeface(null, Typeface.BOLD) }
+            Strength.HIGH   -> { binding.tvHigh.background = pill(green); binding.tvHigh.setTextColor(white); binding.tvHigh.setTypeface(null, Typeface.BOLD) }
         }
     }
-}
-private fun addHoverGrowEffect(view: View, growTo: Float = 1.06f, duration: Long = 120L) {
-    view.setOnHoverListener { v, e ->
-        when (e.action) {
-            MotionEvent.ACTION_HOVER_ENTER ->
-                v.animate().scaleX(growTo).scaleY(growTo).setDuration(duration).start()
-            MotionEvent.ACTION_HOVER_EXIT  ->
-                v.animate().scaleX(1f).scaleY(1f).setDuration(duration).start()
-        }
-        false
-    }
-}
 
-private fun addPressShrinkEffect(view: View, shrinkTo: Float = 0.98f, duration: Long = 70L) {
-    view.setOnTouchListener { v, e ->
-        when (e.action) {
-            MotionEvent.ACTION_DOWN ->
-                v.animate().scaleX(shrinkTo).scaleY(shrinkTo).setDuration(duration).start()
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
-                v.animate().scaleX(1f).scaleY(1f).setDuration(duration).start()
+    // <<< ⭐️ 6. ย้ายฟังก์ชัน Helper เข้ามาในคลาส ⭐️ >>>
+    private fun addHoverGrowEffect(view: View, growTo: Float = 1.06f, duration: Long = 120L) {
+        view.setOnHoverListener { v, e ->
+            when (e.action) {
+                MotionEvent.ACTION_HOVER_ENTER ->
+                    v.animate().scaleX(growTo).scaleY(growTo).setDuration(duration).start()
+                MotionEvent.ACTION_HOVER_EXIT  ->
+                    v.animate().scaleX(1f).scaleY(1f).setDuration(duration).start()
+            }
+            false
         }
-        false
+    }
+
+    private fun addPressShrinkEffect(view: View, shrinkTo: Float = 0.98f, duration: Long = 70L) {
+        view.setOnTouchListener { v, e ->
+            when (e.action) {
+                MotionEvent.ACTION_DOWN ->
+                    v.animate().scaleX(shrinkTo).scaleY(shrinkTo).setDuration(duration).start()
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
+                    v.animate().scaleX(1f).scaleY(1f).setDuration(duration).start()
+            }
+            false
+        }
     }
 }

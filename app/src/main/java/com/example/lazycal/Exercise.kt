@@ -17,6 +17,7 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.lazycal.databinding.ActivityExerciseBinding // <<< 1. Import View Binding
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.Query
@@ -29,52 +30,58 @@ import java.util.Locale
 class ExerciseActivity : AppCompatActivity() {
 
     private val db = Firebase.firestore
+
+    // (สันนิษฐานว่า HistoryAdapter และ ExerciseEntity อยู่อีกไฟล์)
     private lateinit var adapter: HistoryAdapter
-    private lateinit var etSearch: EditText
-    private lateinit var emptyView: TextView
+
+    // <<< 2. เปลี่ยนมาใช้ View Binding
+    private lateinit var binding: ActivityExerciseBinding
+
+    // (ลบ etSearch, emptyView)
 
     // เก็บทั้งหมดจาก Firestore สำหรับ filter
     private var allItems: MutableList<ExerciseEntity> = mutableListOf()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_exercise)
 
-        etSearch = findViewById(R.id.searchExercise)
-        emptyView = findViewById(R.id.tvEmpty)
+        // <<< 3. ตั้งค่า View Binding
+        binding = ActivityExerciseBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        // (ลบ findViewById)
 
         adapter = HistoryAdapter()
-        val rv = findViewById<RecyclerView>(R.id.rvHistory)
-        rv.layoutManager = LinearLayoutManager(this)
-        rv.adapter = adapter
+        binding.rvHistory.layoutManager = LinearLayoutManager(this) // <<< 4. ใช้ binding
+        binding.rvHistory.adapter = adapter
 
         // โหลด history จาก Firestore
         listenHistoryFromFirebase()
 
         // Back
-        findViewById<ImageButton>(R.id.btnBack).setOnClickListener { finish() }
+        binding.btnBack.setOnClickListener { finish() } // <<< 4. ใช้ binding
 
         // ไปหน้าเพิ่ม Exercise
-        findViewById<AppCompatButton>(R.id.btnCreate).setOnClickListener {
+        binding.btnCreate.setOnClickListener { // <<< 4. ใช้ binding
             startActivity(Intent(this, NewExerciseActivity::class.java))
         }
 
         // Realtime search
-        etSearch.addTextChangedListener(object : TextWatcher {
+        binding.searchExercise.addTextChangedListener(object : TextWatcher { // <<< 4. ใช้ binding
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 val q = s?.toString().orEmpty()
-                adapter.setQuery(q)
+                adapter.setQuery(q) // (นี่คือ custom function ของคุณ)
                 applyFilter(q)
             }
             override fun afterTextChanged(s: Editable?) {}
         })
 
-        etSearch.setOnEditorActionListener { _, actionId, _ ->
+        binding.searchExercise.setOnEditorActionListener { _, actionId, _ -> // <<< 4. ใช้ binding
             if (actionId == EditorInfo.IME_ACTION_SEARCH ||
                 actionId == EditorInfo.IME_ACTION_DONE
             ) {
-                etSearch.clearFocus()
+                binding.searchExercise.clearFocus() // <<< 4. ใช้ binding
                 true
             } else false
         }
@@ -92,7 +99,7 @@ class ExerciseActivity : AppCompatActivity() {
                 val pos = vh.bindingAdapterPosition
                 if (pos == RecyclerView.NO_POSITION) return
 
-                val item = adapter.getItemAt(pos)
+                val item = adapter.getItemAt(pos) // (นี่คือ custom function ของคุณ)
 
                 // 1) ลบใน Firestore
                 deleteHistoryFromFirebase(item)
@@ -127,7 +134,9 @@ class ExerciseActivity : AppCompatActivity() {
                         bg
                     )
 
-                    val text = "Delete"
+                    // <<< 5. เปลี่ยน "Delete" เป็น String Resource
+                    val text = getString(R.string.common_delete)
+
                     val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                         color = Color.WHITE
                         textSize = 42f
@@ -142,7 +151,7 @@ class ExerciseActivity : AppCompatActivity() {
             }
         }
 
-        ItemTouchHelper(swipe).attachToRecyclerView(rv)
+        ItemTouchHelper(swipe).attachToRecyclerView(binding.rvHistory) // <<< 4. ใช้ binding
     }
 
     // ===== ฟัง realtime จากทุก ๆ users/{uid}/exercises/{dateKey}/history =====
@@ -178,7 +187,7 @@ class ExerciseActivity : AppCompatActivity() {
                     )
                 }.toMutableList()
 
-                val q = etSearch.text?.toString().orEmpty()
+                val q = binding.searchExercise.text?.toString().orEmpty() // <<< 4. ใช้ binding
                 applyFilter(q)   // อัปเดต adapter + emptyView
             }
     }
@@ -200,7 +209,7 @@ class ExerciseActivity : AppCompatActivity() {
         }
 
         adapter.submitList(filtered)
-        emptyView.isVisible = filtered.isEmpty()
+        binding.tvEmpty.isVisible = filtered.isEmpty() // <<< 4. ใช้ binding
     }
 
     // ===== ลบ doc ใน Firestore ตาม path ใหม่ =====
@@ -208,7 +217,7 @@ class ExerciseActivity : AppCompatActivity() {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
         if (item.firestoreId.isBlank()) return
 
-        val dateKey = if (item.dateKey.isNotBlank()) item.dateKey
+        val dateKey = if (item.dateKey.isNotBlank()) item.dateKey // (ดูเหมือน item.dateKey จะไม่มีใน Entity)
         else SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(Date())
 
         db.collection("users")

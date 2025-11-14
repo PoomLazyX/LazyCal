@@ -69,27 +69,22 @@ class HomeActivity : AppCompatActivity() {
     )
 
     /**
-     * ⭐ คำนวณเป้าหมายแคล + macro (กรัม) จาก TDEE + EatingGoal
+     * ⭐ คำนณเป้าหมายแคล + macro (กรัม) จาก TDEE + EatingGoal
      * eatingGoal = "balance" | "high_carb" | "high_protein" | "low_fat"
      */
+    // (ฟังก์ชันนี้เป็น Logic ภายใน - ไม่ต้องแก้)
     private fun computeMacroGoals(tdee: Double, eatingGoal: String?): MacroGoals {
         val calGoal = tdee.roundToInt()
-
-        // เลือกสัดส่วน % ตาม Eating Goal
-        // คุณอยากปรับค่าเมื่อไหร่ก็แก้ตรงนี้ได้เลย
         val (carbRatio, proteinRatio, fatRatio) = when (eatingGoal) {
-            "high_carb" -> Triple(0.60, 0.15, 0.25)      // คาร์บเยอะ
-            "high_protein" -> Triple(0.40, 0.30, 0.30)   // โปรตีนเยอะ
-            "low_fat" -> Triple(0.50, 0.25, 0.25)        // ไขมันน้อย
+            "high_carb" -> Triple(0.60, 0.15, 0.25)
+            "high_protein" -> Triple(0.40, 0.30, 0.30)
+            "low_fat" -> Triple(0.50, 0.25, 0.25)
             "balance", null -> Triple(CARB_RATIO, PROTEIN_RATIO, FAT_RATIO)
             else -> Triple(CARB_RATIO, PROTEIN_RATIO, FAT_RATIO)
         }
-
-        // แคล -> กรัม
         val carbsG   = (calGoal * carbRatio / 4.0).roundToInt()
         val proteinG = (calGoal * proteinRatio / 4.0).roundToInt()
         val fatG     = (calGoal * fatRatio / 9.0).roundToInt()
-
         return MacroGoals(
             calGoal    = calGoal,
             carbsGoal  = carbsG,
@@ -130,8 +125,7 @@ class HomeActivity : AppCompatActivity() {
                         true
                     }
                     R.id.action_sign_out -> {
-                        // ✅ เรียก dialog ยืนยันแล้ว logout ตามที่เขียนไว้
-                        confirmSignOut()
+                        confirmSignOut() // <<< แก้ไข Dialog แล้ว
                         true
                     }
                     else -> false
@@ -154,7 +148,7 @@ class HomeActivity : AppCompatActivity() {
             binding.tvDate3, binding.tvDate4, binding.tvDate5, binding.tvDate6
         )
 
-        setupWeekRow()   // เติม label + วันที่ + ไฮไลต์วันนี้
+        setupWeekRow()   // <<< แก้ไขแล้ว
 
         glassViews = listOf(
             binding.glass0, binding.glass1, binding.glass2, binding.glass3,
@@ -165,8 +159,8 @@ class HomeActivity : AppCompatActivity() {
         foodCal = 0
         exerciseCal = 0
         updateCalUI()
-        updateMacrosUI()
-        renderWaterRow()
+        updateMacrosUI() // <<< แก้ไขแล้ว
+        renderWaterRow() // <<< แก้ไขแล้ว
 
         // Navigation cards
         binding.cardCalculator.setOnClickListener {
@@ -184,19 +178,18 @@ class HomeActivity : AppCompatActivity() {
             iv.setOnClickListener { onGlassClicked(index) }
         }
 
-        // Header row toggles expand/collapse (ใช้แอนิเมชันและ arrow rotation แบบ baseline)
+        // Header row toggles expand/collapse
         val toggle = View.OnClickListener { toggleFoodCard() }
         binding.foodHeader.setOnClickListener(toggle)
         binding.ivFoodArrow.setOnClickListener(toggle)
 
-        // ตั้งค่าแถวอาหาร 4 มื้อ (ใช้ binding แบบ baseline แต่ส่ง mealType ไปด้วย)
-        setFoodRow(root = binding.rowBreakfast.root, title = "Breakfast", iconRes = R.drawable.ic_breakfast, mealType = "breakfast")
-        setFoodRow(root = binding.rowLunch.root,     title = "Lunch",     iconRes = R.drawable.ic_lunch,     mealType = "lunch")
-        setFoodRow(root = binding.rowDinner.root,    title = "Dinner",    iconRes = R.drawable.ic_dinner,    mealType = "dinner")
-        setFoodRow(root = binding.rowSnacks.root,    title = "Snacks",    iconRes = R.drawable.ic_snack,     mealType = "snack")
+        // <<< ⭐️ แก้ไข: ตั้งค่าแถวอาหาร (ใช้ String Resource) ⭐️ >>>
+        setFoodRow(binding.rowBreakfast.root, getString(R.string.meal_breakfast), R.drawable.ic_breakfast, "breakfast")
+        setFoodRow(binding.rowLunch.root,     getString(R.string.meal_lunch),     R.drawable.ic_lunch,     "lunch")
+        setFoodRow(binding.rowDinner.root,    getString(R.string.meal_dinner),    R.drawable.ic_dinner,    "dinner")
+        setFoodRow(binding.rowSnacks.root,    getString(R.string.meal_snacks),    R.drawable.ic_snack,     "snack")
 
-        // โหลดเป้าหมายจาก Firestore (tdee/bmr)
-        loadUserGoalsFromFirestore()
+        loadUserGoalsFromFirestore() // <<< แก้ไขแล้ว
     }
 
     // ---- start/stop realtime listener ----
@@ -218,14 +211,20 @@ class HomeActivity : AppCompatActivity() {
 
     // ------------------------------ UI helpers ------------------------------
 
+    // <<< ⭐️ แก้ไข: ใช้ Array วันภาษาไทย ⭐️ >>>
     private fun setupWeekRow() {
         val today = LocalDate.now()
         val startOfWeek = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY))
-        val dowLabels = arrayOf("S","M","T","W","Th","F","Sa")
+        // (ดึง Array วันภาษาไทยจาก strings.xml)
+        val dowLabels = arrayOf(
+            getString(R.string.dow_sun), getString(R.string.dow_mon), getString(R.string.dow_tue),
+            getString(R.string.dow_wed), getString(R.string.dow_thu), getString(R.string.dow_fri),
+            getString(R.string.dow_sat)
+        )
 
         for (i in 0..6) {
             val date = startOfWeek.plusDays(i.toLong())
-            tvDows[i].text  = dowLabels[i]
+            tvDows[i].text  = dowLabels[i] // (ใช้ภาษาไทย)
             tvDates[i].text = date.dayOfMonth.toString()
 
             // default style
@@ -248,29 +247,24 @@ class HomeActivity : AppCompatActivity() {
         return remaining.coerceAtLeast(0)
     }
 
+    // <<< ⭐️ แก้ไข: อัปเดต tvFoodKcal ให้ใช้ Format string ⭐️ >>>
     private fun updateCalUI() {
         binding.calGauge.setMax(calMax)
         binding.calGauge.setValue(remainingCalories())
         binding.tvFoodCal.text = foodCal.toString()
         binding.tvExerciseCal.text = exerciseCal.toString()
+
+        // (อัปเดตการ์ด Food Today ด้วย)
+        binding.tvFoodKcal.text = getString(R.string.home_kcal_format, foodCal)
     }
 
-    // call from other screens
-    fun addFood(kcal: Int) {
-        foodCal = (foodCal + kcal).coerceAtLeast(0)
-        updateCalUI()
-    }
+    // (addFood, addExercise, setCalorieGoal - เหมือนเดิม)
+    fun addFood(kcal: Int) { foodCal = (foodCal + kcal).coerceAtLeast(0); updateCalUI() }
+    fun addExercise(kcal: Int) { exerciseCal = (exerciseCal + kcal).coerceAtLeast(0); updateCalUI() }
+    fun setCalorieGoal(newMax: Int) { calMax = newMax.coerceAtLeast(1); updateCalUI() }
 
-    fun addExercise(kcal: Int) {
-        exerciseCal = (exerciseCal + kcal).coerceAtLeast(0)
-        updateCalUI()
-    }
 
-    fun setCalorieGoal(newMax: Int) {
-        calMax = newMax.coerceAtLeast(1)
-        updateCalUI()
-    }
-
+    // <<< ⭐️ แก้ไข: ใช้ Format string (%1$d/%2$dg) ⭐️ >>>
     private fun updateMacrosUI() {
         val carbsPct   = if (carbsGoal > 0) (carbsG * 100 / carbsGoal).coerceIn(0, 100) else 0
         val fatPct     = if (fatGoal > 0)   (fatG   * 100 / fatGoal).coerceIn(0, 100) else 0
@@ -280,21 +274,22 @@ class HomeActivity : AppCompatActivity() {
         binding.progFat.setProgressCompat(fatPct, true)
         binding.progProtein.setProgressCompat(proteinPct, true)
 
-        binding.tvCarbGrams.text = "${carbsG}/${carbsGoal}g"
-        binding.tvFatGrams.text = "${fatG}/${fatGoal}g"
-        binding.tvProteinGrams.text = "${proteinG}/${proteinGoal}g"
+        binding.tvCarbGrams.text = getString(R.string.home_macro_grams, carbsG, carbsGoal)
+        binding.tvFatGrams.text = getString(R.string.home_macro_grams, fatG, fatGoal)
+        binding.tvProteinGrams.text = getString(R.string.home_macro_grams, proteinG, proteinGoal)
     }
 
+    // (addCarbs, addFat, addProtein, setMacroGoals - เหมือนเดิม)
     fun addCarbs(g: Int)   { carbsG   = (carbsG + g).coerceAtLeast(0);   updateMacrosUI() }
     fun addFat(g: Int)     { fatG     = (fatG + g).coerceAtLeast(0);     updateMacrosUI() }
     fun addProtein(g: Int) { proteinG = (proteinG + g).coerceAtLeast(0); updateMacrosUI() }
-
     fun setMacroGoals(carbs: Int, fat: Int, protein: Int) {
         carbsGoal = carbs.coerceAtLeast(1)
         fatGoal = fat.coerceAtLeast(1)
         proteinGoal = protein.coerceAtLeast(1)
         updateMacrosUI()
     }
+
 
     private fun renderWaterRow() {
         // Set each glass to full / plus / empty
@@ -305,35 +300,34 @@ class HomeActivity : AppCompatActivity() {
                 else -> R.drawable.glass_empty
             }
             glassViews[i].setImageResource(res)
-            updateWaterLabel() // (ตามโค้ดเดิม เรียกในลูปเพื่อไม่ให้ behavior เปลี่ยน)
         }
+        // (ย้าย updateWaterLabel() ออกมานอกลูป)
+        updateWaterLabel()
     }
 
+    // (onGlassClicked - เหมือนเดิม)
     private fun onGlassClicked(index: Int) {
         when {
-            // tap on the "+" glass -> fill it
             index == waterCount && waterCount < maxGlasses -> {
                 waterCount++
                 renderWaterRow()
             }
-            // tap on the latest full glass -> unfill it
             index == waterCount - 1 && waterCount > 0 -> {
                 waterCount--
                 renderWaterRow()
             }
-            else -> {
-                // ignore
-            }
+            else -> {}
         }
     }
 
+    // <<< ⭐️ แก้ไข: ใช้ Format string ⭐️ >>>
     private fun updateWaterLabel() {
         val liters = waterCount * 0.25
-        binding.watertrack.text = String.format("Water %.2f L (0.25 L each)", liters)
+        binding.watertrack.text = getString(R.string.home_water_label_format, liters)
     }
 
+    // (toggleFoodCard - เหมือนเดิม)
     private fun toggleFoodCard() {
-        // Animate size change + arrow rotation (baseline behavior)
         TransitionManager.beginDelayedTransition(binding.cardFood, AutoTransition())
         foodExpanded = !foodExpanded
         binding.foodContent.isVisible = foodExpanded
@@ -348,19 +342,20 @@ class HomeActivity : AppCompatActivity() {
         root.findViewById<ImageView>(R.id.ivIcon).setImageResource(iconRes)
         root.findViewById<View>(R.id.btnAdd).setOnClickListener {
             val i = Intent(this, MealActivity::class.java)
-                .putExtra("mealType", mealType)
+                .putExtra("mealType", mealType) // (mealType "ห้ามแปล")
             startActivity(i)
         }
     }
 
+    // <<< ⭐️ แก้ไข: Dialog เป็นภาษาไทย ⭐️ >>>
     private fun confirmSignOut() {
         MaterialAlertDialogBuilder(this)
-            .setTitle("Sign out?")
-            .setMessage("You’ll need to log in again next time.")
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("Sign out") { _, _ ->
+            .setTitle(getString(R.string.home_sign_out_confirm_title))
+            .setMessage(getString(R.string.home_sign_out_confirm_message))
+            .setNegativeButton(getString(R.string.common_cancel), null)
+            .setPositiveButton(getString(R.string.common_sign_out)) { _, _ ->
                 FirebaseAuth.getInstance().signOut()
-                Toast.makeText(this, "Signed out", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.home_toast_signed_out), Toast.LENGTH_SHORT).show()
                 val intent = Intent(this, LoginActivity::class.java)
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 startActivity(intent)
@@ -372,9 +367,8 @@ class HomeActivity : AppCompatActivity() {
     // =========================
     // Goals from Firestore
     // =========================
-    // =========================
-    // Goals from Firestore
-    // =========================
+
+    // <<< ⭐️ แก้ไข: โหลด Username มาแสดง ⭐️ >>>
     private fun loadUserGoalsFromFirestore() {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
         Firebase.firestore
@@ -382,27 +376,34 @@ class HomeActivity : AppCompatActivity() {
             .document(uid)
             .get()
             .addOnSuccessListener { doc ->
+                if (!doc.exists()) return@addOnSuccessListener
+
+                // 1. โหลด TDEE และ EatingGoal (เหมือนเดิม)
                 val tdee = doc.getDouble("tdee")
-                val eatingGoal = doc.getString("eatingGoal") // ⭐ ดึงมาจาก SpecifyActivity
+                val eatingGoal = doc.getString("eatingGoal")
 
                 if (tdee != null && tdee > 0) {
                     applyGoalsFromProfile(tdee, eatingGoal)
                 }
+
+                // 2. โหลด Username
+                val username = doc.getString("username")
+                if (!username.isNullOrEmpty()) {
+                    binding.tvGreeting.text = getString(R.string.home_greeting, username)
+                } else {
+                    binding.tvGreeting.text = getString(R.string.home_greeting_default)
+                }
             }
             .addOnFailureListener {
-                // เงียบไว้เพื่อ UX ที่เนียน หรือจะแจ้งเตือนเบาๆ ก็ได้
+                // (ถ้าโหลดไม่สำเร็จ ก็ใช้ค่า default ใน XML)
             }
     }
 
 
-    // ⭐ ใช้ TDEE + EatingGoal คำนวณเป้าหมายทั้งหมดแล้วอัปเดต UI
+    // (applyGoalsFromProfile - ไม่ต้องแก้)
     private fun applyGoalsFromProfile(tdee: Double, eatingGoal: String?) {
         val macros = computeMacroGoals(tdee, eatingGoal)
-
-        // ตั้งเป้าหมายแคลรวม
         setCalorieGoal(macros.calGoal)
-
-        // ตั้งเป้าหมาย macro (g)
         setMacroGoals(
             carbs  = macros.carbsGoal,
             fat    = macros.fatGoal,
@@ -461,6 +462,8 @@ class HomeActivity : AppCompatActivity() {
                 )
             }
     }
+
+    // (saveDailySummaryToday - ไม่ต้องแก้)
     private fun saveDailySummaryToday(
         dateKey: String,
         totalKcal: Double,
@@ -509,7 +512,7 @@ class HomeActivity : AppCompatActivity() {
     }
 
 
-    // ---- รูปแบบ dd-MM-yyyy ----
+    // (todayKey - ไม่ต้องแก้)
     private fun todayKey(): String {
         val cal = java.util.Calendar.getInstance()
         val d = String.format("%02d", cal.get(java.util.Calendar.DAY_OF_MONTH))

@@ -19,7 +19,7 @@
         android:id="@+id/tvTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Welcome"
+        android:text="@string/register_title"
         android:textColor="#333333"
         android:textSize="28sp"
         android:layout_centerHorizontal="true" />
@@ -39,7 +39,7 @@
             android:background="@drawable/edt_box"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="User Name"
+            android:hint="@string/register_username_hint"
             android:inputType="textPersonName"
             android:layout_marginBottom="12dp" />
 
@@ -49,7 +49,7 @@
             android:background="@drawable/edt_box"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Email Address"
+            android:hint="@string/register_email_hint"
             android:inputType="textEmailAddress"
             android:layout_marginBottom="12dp" />
 
@@ -64,7 +64,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/edt_box"
-                android:hint="Password"
+                android:hint="@string/register_password_hint"
                 android:inputType="textPassword"
                 android:drawableEnd="@drawable/ic_visibility_off"
                 android:drawablePadding="8dp"
@@ -83,7 +83,7 @@
                 android:background="@drawable/edt_box"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Confirm Password"
+                android:hint="@string/register_confirm_password_hint"
                 android:inputType="textPassword"
                 android:drawableEnd="@drawable/ic_visibility_off"
                 android:drawablePadding="8dp"
@@ -91,8 +91,6 @@
                 android:paddingEnd="12dp"/>
 
         </RelativeLayout>
-
-
 
         <RelativeLayout
             android:layout_width="match_parent"
@@ -103,12 +101,12 @@
                 android:id="@+id/tvPasswordLevel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Password security level:"
+                android:text="@string/register_security_level"
                 android:textSize="14sp"
                 android:textColor="#757575"
                 android:layout_marginTop="6dp" />
 
-        <!-- ระดับความปลอดภัย (Low / Medium / High) -->
+            <!-- ระดับความปลอดภัย (Low / Medium / High) -->
             <LinearLayout
                 android:id="@+id/llStrength"
                 android:layout_width="wrap_content"
@@ -117,35 +115,35 @@
                 android:layout_alignParentEnd="true"
                 android:layout_centerVertical="true">
 
-            <TextView
-                android:id="@+id/tvLow"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="6dp"
-                android:text="Low"
-                android:textColor="#FFFFFF"
-                android:background="#E74C3C" />
+                <TextView
+                    android:id="@+id/tvLow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:padding="6dp"
+                    android:text="@string/register_strength_low"
+                    android:textColor="#FFFFFF"
+                    android:background="#E74C3C" />
 
-            <TextView
-                android:id="@+id/tvMedium"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="6dp"
-                android:text="Medium"
-                android:textColor="#000000"
-                android:background="#E0E0E0"
-                android:layout_marginStart="6dp" />
+                <TextView
+                    android:id="@+id/tvMedium"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:padding="6dp"
+                    android:text="@string/register_strength_medium"
+                    android:textColor="#000000"
+                    android:background="#E0E0E0"
+                    android:layout_marginStart="6dp" />
 
-            <TextView
-                android:id="@+id/tvHigh"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="6dp"
-                android:text="High"
-                android:textColor="#000000"
-                android:background="#E0E0E0"
-                android:layout_marginStart="6dp" />
-        </LinearLayout>
+                <TextView
+                    android:id="@+id/tvHigh"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:padding="6dp"
+                    android:text="@string/register_strength_high"
+                    android:textColor="#000000"
+                    android:background="#E0E0E0"
+                    android:layout_marginStart="6dp" />
+            </LinearLayout>
         </RelativeLayout>
         <!-- กฎของ Password -->
         <TextView
@@ -153,27 +151,28 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="• 8 - 16 character\n• combining at least 2 of the following: digits, letters, and special symbols"
+            android:text="@string/register_password_rules"
             android:textSize="14sp"
             android:textColor="#757575" />
 
-        <!-- ปุ่ม Sign Up -->
-        <Button
+        <!-- ⭐️ แก้ไข: เปลี่ยนเป็น MaterialButton ⭐️ -->
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSignUp"
             android:layout_width="match_parent"
             app:backgroundTint="@color/brandGreen"
             android:layout_height="48dp"
-            android:text="Sign up"
+            android:text="@string/register_button_signup"
             android:background="@drawable/bt_corner"
             android:textColor="#121212"
             android:layout_marginTop="20dp"/>
+
         <ProgressBar
             android:id="@+id/progress"
             android:visibility="gone"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
             android:layout_marginTop="16dp"/>
-
 
     </LinearLayout>
 </RelativeLayout>

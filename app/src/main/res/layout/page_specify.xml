@@ -6,168 +6,166 @@
     android:background="@color/white"
     android:padding="24dp">
 
-
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerHorizontal="true"
         android:id="@+id/tvTitle"
         android:textColor="#333333"
-        android:text="Personal Info"
+        android:text="@string/specify_title"
         android:textSize="18sp"
         android:textStyle="bold"/>
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/tvTitle"
-        android:orientation="vertical"
-        android:layout_marginTop="20dp">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textSize="14sp"
-            android:text="Birth date"/>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:endIconMode="custom"
-            app:endIconDrawable="@drawable/ic_calender">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etBirthdate"
-                android:textColorHint="@color/brandGreen"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="YYYY/MM/DD"
-                android:focusable="false"
-                android:clickable="true"
-                android:longClickable="false" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Gender"
-            android:textSize="14sp"
-            android:layout_marginTop="8dp"/>
-
-        <RadioGroup
-            android:id="@+id/rgSex"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <com.google.android.material.radiobutton.MaterialRadioButton
-                android:id="@+id/rbMale"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:useMaterialThemeColors="true"
-                app:buttonTint="@color/brandGreen"
-                android:text="male" />
-
-            <com.google.android.material.radiobutton.MaterialRadioButton
-                android:id="@+id/rbFemale"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:useMaterialThemeColors="true"
-                app:buttonTint="@color/brandGreen"
-                android:text="female" />
-        </RadioGroup>
-
-        <EditText
-            android:id="@+id/etHeight"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="8dp"
-            android:hint="Height"
-            android:background="@drawable/edt_box"/>
-
-        <EditText
-            android:id="@+id/etWeight"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="8dp"
-            android:hint="Weight"
-            android:background="@drawable/edt_box"/>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Bloodtype"
-            android:layout_marginTop="8dp"
-            android:textSize="14sp"/>
-
-        <RelativeLayout
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-            android:background="@drawable/edt_box"
-            android:layout_marginTop="8dp">
-        <Spinner
-            android:id="@+id/spinnerBloodType"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:entries="@array/blood_types"
-           />
-        </RelativeLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="ActivityLevel"
-            android:layout_marginTop="8dp"
-            android:textSize="14sp"/>
-        <RelativeLayout
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:background="@drawable/edt_box"
-            android:layout_marginTop="8dp">
-            <Spinner
-                android:id="@+id/spinnerActivityLevel"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:entries="@array/activity_levels" />
-        </RelativeLayout>
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Eating Goals"
-            android:layout_marginTop="8dp"
-            android:textSize="14sp"/>
-
-        <RelativeLayout
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:background="@drawable/edt_box"
-            android:layout_marginTop="8dp">
-
-            <Spinner
-                android:id="@+id/spinnerEatingGoals"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:entries="@array/eating_goals" />
-        </RelativeLayout>
-
-
-    </LinearLayout>
-
-
-    <Button
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/btnOk"
         style="@style/Widget.Material3.Button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="OK"
+        android:text="@string/common_ok"
         android:background="@drawable/bt_corner"
         app:backgroundTint="#53B175"
         android:textColor="@color/white"
         android:layout_alignParentBottom="true"
         android:layout_margin="16dp"/>
 
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/tvTitle"
+        android:layout_above="@id/btnOk"
+        android:layout_marginTop="20dp"
+        android:fillViewport="true">
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="14sp"
+                android:text="@string/specify_birth_date"/>
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:endIconMode="custom"
+                app:endIconDrawable="@drawable/ic_calender">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etBirthdate"
+                    android:textColorHint="@color/brandGreen"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/specify_birth_date_hint"
+                    android:focusable="false"
+                    android:clickable="true"
+                    android:longClickable="false" />
+            </com.google.android.material.textfield.TextInputLayout>
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/specify_gender"
+                android:textSize="14sp"
+                android:layout_marginTop="8dp"/>
+
+            <RadioGroup
+                android:id="@+id/rgSex"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/rbMale"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:useMaterialThemeColors="true"
+                    app:buttonTint="@color/brandGreen"
+                    android:text="@string/gender_male" />
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/rbFemale"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:useMaterialThemeColors="true"
+                    app:buttonTint="@color/brandGreen"
+                    android:text="@string/gender_female" />
+            </RadioGroup>
+
+            <EditText
+                android:id="@+id/etHeight"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="8dp"
+                android:hint="@string/specify_height_hint"
+                android:inputType="numberDecimal"
+            android:background="@drawable/edt_box"/>
+
+            <EditText
+                android:id="@+id/etWeight"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="8dp"
+                android:hint="@string/specify_weight_hint"
+                android:inputType="numberDecimal"
+            android:background="@drawable/edt_box"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/specify_bloodtype"
+                android:layout_marginTop="8dp"
+                android:textSize="14sp"/>
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@drawable/edt_box"
+                android:layout_marginTop="8dp">
+                <Spinner
+                    android:id="@+id/spinnerBloodType"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    />
+            </RelativeLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/specify_activity_level"
+                android:layout_marginTop="8dp"
+                android:textSize="14sp"/>
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@drawable/edt_box"
+                android:layout_marginTop="8dp">
+                <Spinner
+                    android:id="@+id/spinnerActivityLevel"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    />
+            </RelativeLayout>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/specify_eating_goals"
+                android:layout_marginTop="8dp"
+                android:textSize="14sp"/>
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@drawable/edt_box"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="16dp">
+                <Spinner
+                    android:id="@+id/spinnerEatingGoals"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    />
+            </RelativeLayout>
+
+        </LinearLayout>
+    </ScrollView>
 
 </RelativeLayout>

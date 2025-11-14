@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
@@ -33,7 +34,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Calculator"
+                android:text="@string/calculator_title"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:textColor="@color/black"
@@ -62,7 +63,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Your info"
+                    android:text="@string/calculator_your_info"
                     android:textStyle="bold"
                     android:textColor="@color/textPrimary"
                     android:layout_marginBottom="8dp" />
@@ -75,7 +76,7 @@
                     android:layout_height="wrap_content"
                     app:boxStrokeColor="#53B175"
                     app:hintTextColor="#53B175"
-                    android:hint="Weight (kg)">
+                    android:hint="@string/calculator_weight_hint">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:layout_width="match_parent"
@@ -91,7 +92,7 @@
                     android:layout_height="wrap_content"
                     app:boxStrokeColor="#53B175"
                     app:hintTextColor="#53B175"
-                    android:hint="Height (cm)"
+                    android:hint="@string/calculator_height_hint"
                     android:layout_marginTop="8dp">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -108,7 +109,7 @@
                     android:layout_height="wrap_content"
                     app:boxStrokeColor="#53B175"
                     app:hintTextColor="#53B175"
-                    android:hint="Age"
+                    android:hint="@string/calculator_age_hint"
                     android:layout_marginTop="8dp">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -131,7 +132,7 @@
                         android:layout_height="wrap_content"
                         app:useMaterialThemeColors="true"
                         app:buttonTint="@color/brandGreen"
-                        android:text="Male"
+                        android:text="@string/gender_male"
                         android:checked="true" />
 
                     <com.google.android.material.radiobutton.MaterialRadioButton
@@ -140,7 +141,7 @@
                         android:layout_height="wrap_content"
                         app:useMaterialThemeColors="true"
                         app:buttonTint="@color/brandGreen"
-                        android:text="Female"
+                        android:text="@string/gender_female"
                         android:layout_marginStart="16dp" />
                 </RadioGroup>
 
@@ -148,7 +149,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Activity level"
+                    android:text="@string/activity_level"
                     android:textColor="@color/textPrimary"
                     android:layout_marginTop="8dp" />
 
@@ -156,7 +157,8 @@
                     android:id="@+id/spActivity"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp" />
+                    android:layout_marginTop="4dp"
+                    android:entries="@array/activity_levels" /> <!-- ⭐️ อันนี้สำคัญ ⭐️ -->
 
                 <!-- Buttons -->
                 <LinearLayout
@@ -172,14 +174,14 @@
                         android:layout_height="wrap_content"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:textColor="@color/black"
-                        android:text="Reset" />
+                        android:text="@string/common_reset" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCalc"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         style="@style/Widget.Material3.Button"
-                        android:text="Calculate"
+                        android:text="@string/common_calculate"
                         android:layout_marginStart="8dp"
                         app:backgroundTint="@color/brandGreen" />
                 </LinearLayout>
@@ -204,7 +206,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Results"
+                    android:text="@string/calculator_results_title"
                     android:textStyle="bold"
                     android:textColor="@color/textPrimary"
                     android:layout_marginBottom="8dp" />
@@ -233,7 +235,7 @@
                             android:id="@+id/tvBmiValue"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="--"
+                            android:text="@string/calculator_results_empty"
                             android:textSize="22sp"
                             android:textStyle="bold" />
                         <TextView
@@ -260,13 +262,13 @@
                             android:id="@+id/tvBmrValue"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="--"
+                            android:text="@string/calculator_results_empty"
                             android:textSize="22sp"
                             android:textStyle="bold" />
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="kcal/day"
+                            android:text="@string/calculator_results_unit"
                             android:textColor="@color/textSecondary" />
                     </LinearLayout>
 
@@ -286,13 +288,13 @@
                             android:id="@+id/tvTdeeValue"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="--"
+                            android:text="@string/calculator_results_empty"
                             android:textSize="22sp"
                             android:textStyle="bold" />
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="kcal/day"
+                            android:text="@string/calculator_results_unit"
                             android:textColor="@color/textSecondary" />
                     </LinearLayout>
                 </LinearLayout>

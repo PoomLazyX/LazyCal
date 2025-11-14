@@ -9,71 +9,68 @@ import android.view.View
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.auth.FirebaseAuth
+import com.example.lazycal.databinding.PageLoginBinding // <<< 1. Import View Binding
 
 class LoginActivity : AppCompatActivity() {
 
     private lateinit var auth: FirebaseAuth
+    private lateinit var binding: PageLoginBinding // <<< 2. ประกาศตัวแปร Binding
 
-    private lateinit var etEmail: EditText
-    private lateinit var etPassword: EditText
-    private lateinit var btnLogin: Button
-    private lateinit var btnGoogle: Button
-    private lateinit var btnApple: Button
-    private lateinit var btnFacebook: Button
+    // (ลบตัวแปร etEmail, etPassword, btnLogin ฯลฯ)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.page_login)
+
+        // <<< 3. ตั้งค่า View Binding
+        binding = PageLoginBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         auth = FirebaseAuth.getInstance()
 
-        // ---- bind views ----
-        etEmail    = findViewById(R.id.etEmail)
-        etPassword = findViewById(R.id.etPassword)
-        btnLogin   = findViewById(R.id.btnLogin)
-        btnGoogle  = findViewById(R.id.btnGoogle)
-        btnApple   = findViewById(R.id.btnApple)
-        btnFacebook= findViewById(R.id.btnFacebook)
+        // (ลบ findViewById ทั้งหมด)
 
         // ปุ่มแอ็กชันอื่นๆ (มี/ไม่มี ก็ได้)
-        listOf(btnLogin, btnGoogle, btnApple, btnFacebook).forEach { b ->
+        // <<< 4. เปลี่ยนมาใช้ binding
+        listOf(binding.btnLogin, binding.btnGoogle, binding.btnApple, binding.btnFacebook).forEach { b ->
             addHoverGrowEffect(b); addPressShrinkEffect(b)
         }
 
         // ลืมรหัส / สมัครสมาชิก
-        findViewById<TextView>(R.id.tvforgotpassword).setOnClickListener {
+        binding.tvforgotpassword.setOnClickListener { // <<< 4. เปลี่ยนมาใช้ binding
             startActivity(Intent(this, ForgotPWActivity::class.java))
         }
-        findViewById<TextView>(R.id.tvCreateAccount).setOnClickListener {
+        binding.tvCreateAccount.setOnClickListener { // <<< 4. เปลี่ยนมาใช้ binding
             startActivity(Intent(this, RegisterActivity::class.java))
         }
 
         // toggle รูปตา
-        setupPasswordToggle(etPassword)
+        setupPasswordToggle(binding.etPassword) // <<< 4. เปลี่ยนมาใช้ binding
 
         // ✅ ล็อกอินด้วยอีเมล/รหัส → เข้า Home และ "ล้าง back stack"
-        btnLogin.setOnClickListener {
-            val email = etEmail.text.toString().trim()
-            val pass  = etPassword.text.toString()
+        binding.btnLogin.setOnClickListener { // <<< 4. เปลี่ยนมาใช้ binding
+            val email = binding.etEmail.text.toString().trim()
+            val pass  = binding.etPassword.text.toString()
 
             if (email.isEmpty() || pass.isEmpty()) {
-                Toast.makeText(this, "กรุณากรอกอีเมลและรหัสผ่าน", Toast.LENGTH_SHORT).show()
+                // <<< 5. แก้ไข Toast
+                Toast.makeText(this, getString(R.string.login_error_fill_email_password), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
-            btnLogin.isEnabled = false
+            binding.btnLogin.isEnabled = false
 
             auth.signInWithEmailAndPassword(email, pass)
                 .addOnCompleteListener { task ->
-                    btnLogin.isEnabled = true
+                    binding.btnLogin.isEnabled = true
                     if (task.isSuccessful) {
                         val i = Intent(this, HomeActivity::class.java)
                         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                         startActivity(i)
                     } else {
+                        // <<< 5. แก้ไข Toast (Fallback)
                         Toast.makeText(
                             this,
-                            task.exception?.localizedMessage ?: "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
+                            task.exception?.localizedMessage ?: getString(R.string.login_error_login_failed),
                             Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -82,6 +79,7 @@ class LoginActivity : AppCompatActivity() {
     }
 
     // ---- UI helpers (ของเดิมคุณ) ----
+    // (ฟังก์ชันเหล่านี้ไม่จำเป็นต้องแก้ไข)
     private fun setupPasswordToggle(editText: EditText) {
         var visible = false
         val originalTypeface = editText.typeface

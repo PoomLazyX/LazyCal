@@ -23,9 +23,14 @@ class CalculatorActivity : AppCompatActivity() {
         binding.btnBack.setOnClickListener { finish() }
 
         // spinner
-        ArrayAdapter.createFromResource(
-            this, R.array.activity_levels, android.R.layout.simple_spinner_item
-        ).also { ad ->
+        val activityUiOptions = arrayOf(
+            getString(R.string.activity_level_sedentary),
+            getString(R.string.activity_level_light),
+            getString(R.string.activity_level_moderate),
+            getString(R.string.activity_level_very),
+            getString(R.string.activity_level_extra)
+        )
+        ArrayAdapter(this, android.R.layout.simple_spinner_item, activityUiOptions).also { ad ->
             ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
             binding.spActivity.adapter = ad
         }
@@ -37,7 +42,8 @@ class CalculatorActivity : AppCompatActivity() {
     private fun parseFloat(til: TextInputLayout): Float? {
         val s = til.editText?.text?.toString()?.trim().orEmpty()
         return s.toFloatOrNull().also {
-            til.error = if (it == null || it <= 0f) "Required" else null
+            // <<< ⭐️ แก้ไข Error ⭐️ >>>
+            til.error = if (it == null || it <= 0f) getString(R.string.calculator_error_required) else null
         }
     }
 
@@ -47,6 +53,8 @@ class CalculatorActivity : AppCompatActivity() {
         val age = parseFloat(binding.tilAge)?.roundToInt() ?: return
 
         val isMale = binding.rbMale.isChecked
+
+        // (Logic นี้ถูกต้อง 100% เพราะอิงจาก "ลำดับ" ไม่ใช่ "ข้อความ")
         val activityIndex = binding.spActivity.selectedItemPosition
         val factor = when (activityIndex) {
             0 -> 1.2f
@@ -58,17 +66,18 @@ class CalculatorActivity : AppCompatActivity() {
 
         // BMI
         val bmi = kg / (cm / 100f).pow(2)
+        // <<< ⭐️ แก้ไข BMI Status ⭐️ >>>
         val bmiText = when {
-            bmi < 18.5f -> "Underweight"
-            bmi < 25f   -> "Normal"
-            bmi < 30f   -> "Overweight"
-            else        -> "Obese"
+            bmi < 18.5f -> getString(R.string.bmi_status_underweight)
+            bmi < 25f   -> getString(R.string.bmi_status_normal)
+            bmi < 30f   -> getString(R.string.bmi_status_overweight)
+            else        -> getString(R.string.bmi_status_obese)
         }
 
-        // BMR (Mifflin–St Jeor)
+        // BMR (Mifflin–St Jeor) - (Logic ไม่ต้องแก้)
         val bmr = (10f * kg + 6.25f * cm - 5f * age + if (isMale) 5f else -161f)
 
-        // TDEE
+        // TDEE - (Logic ไม่ต้องแก้)
         val tdee = bmr * factor
 
         // bind to UI
@@ -77,12 +86,12 @@ class CalculatorActivity : AppCompatActivity() {
         binding.tvBmrValue.text = bmr.roundToInt().toString()
         binding.tvTdeeValue.text = tdee.roundToInt().toString()
 
-        // small tip under results
+        // <<< ⭐️ แก้ไข Tips ⭐️ >>>
         binding.tvTip.text = when {
-            bmi < 18.5f -> "Tip: increase calories with protein & whole grains."
-            bmi < 25f   -> "Tip: maintain with balanced macros & activity."
-            bmi < 30f   -> "Tip: consider a small calorie deficit and more steps."
-            else        -> "Tip: speak with a professional; start with gentle activity."
+            bmi < 18.5f -> getString(R.string.calculator_tip_underweight)
+            bmi < 25f   -> getString(R.string.calculator_tip_normal)
+            bmi < 30f   -> getString(R.string.calculator_tip_overweight)
+            else        -> getString(R.string.calculator_tip_obese)
         }
     }
 
@@ -91,12 +100,16 @@ class CalculatorActivity : AppCompatActivity() {
         binding.tilHeight.editText?.setText("")
         binding.tilAge.editText?.setText("")
         binding.rbMale.isChecked = true
-        binding.spActivity.setSelection(1)
-        binding.tvBmiValue.text = "--"
+        binding.spActivity.setSelection(1) // (ตั้งค่าเริ่มต้นไปที่ "Light")
+
+        // <<< ⭐️ แก้ไข Reset ⭐️ >>>
+        val emptyResult = getString(R.string.calculator_results_empty)
+        binding.tvBmiValue.text = emptyResult
         binding.tvBmiStatus.text = ""
-        binding.tvBmrValue.text = "--"
-        binding.tvTdeeValue.text = "--"
+        binding.tvBmrValue.text = emptyResult
+        binding.tvTdeeValue.text = emptyResult
         binding.tvTip.text = ""
+
         listOf(binding.tilWeight, binding.tilHeight, binding.tilAge).forEach { it.error = null }
     }
 }

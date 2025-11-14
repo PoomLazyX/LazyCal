@@ -18,7 +18,7 @@
         android:id="@+id/tvTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Forgot Password "
+        android:text="@string/check_email_title"
         android:textColor="#333333"
         android:textSize="18sp"
         android:layout_centerHorizontal="true" />
@@ -35,19 +35,20 @@
             android:layout_height="wrap_content"
             android:textStyle="bold"
             android:textSize="18sp"
-            android:text="Check your mail!" />
+            android:text="@string/check_email_header" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="We’ve sent you an email with instructions on how to rest your password" />
+            android:text="@string/check_email_instructions" />
 
-        <Button
+        <!-- ⭐️ แก้ไขจาก Button เป็น MaterialButton ⭐️ -->
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnok"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:backgroundTint="#53B175"
-            android:text="Ok"
+            android:text="@string/common_ok"
             android:background="@drawable/bt_corner"
             android:layout_marginTop="20dp"/>
 
