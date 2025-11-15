@@ -31,7 +31,7 @@
             android:textColor="@color/textPrimary" />
 
         <TextView
-            android:id="@+id/tvKcal"
+            android:id="@+id/tvSubtitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="100 kcal"

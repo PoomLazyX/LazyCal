@@ -111,7 +111,9 @@
     <string name="meal_lunch">มื้อเที่ยง</string>
     <string name="meal_dinner">มื้อเย็น</string>
     <string name="meal_snacks">ของว่าง</string>
-    <string name="home_exercise_goal_placeholder">เป้าหมาย 0/03:00 ชม.</string>
+    <string name="home_exercise_weekly_goal_format">สัปดาห์นี้ออกกำลังกายแล้ว %1$d/%2$d kcal</string>
+    <string name="home_exercise_weekly_burn_only_format">สัปดาห์นี้ออกกำลังกายแล้ว %1$d kcal</string>
+    <string name="home_exercise_goal_placeholder">0/1000 kcal burned</string>
     <string name="home_menu_profile">แก้ไขโปรไฟล์</string>
     <string name="home_menu_sign_out">ออกจากระบบ</string>
     <string name="home_sign_out_confirm_title">ออกจากระบบ?</string>

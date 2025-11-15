@@ -2,6 +2,7 @@ package com.example.lazycal
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.ImageButton
 import android.widget.ImageView
@@ -22,6 +23,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
+import java.time.format.DateTimeFormatter
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.firestore
@@ -59,6 +61,15 @@ class HomeActivity : AppCompatActivity() {
     private val CARB_RATIO    = 0.50
     private val PROTEIN_RATIO = 0.20
     private val FAT_RATIO     = 0.30
+    // วันที่ที่กำลังแสดงบนหน้า Home (เริ่มจากวันนี้)
+    private var selectedDate: LocalDate = LocalDate.now()
+
+    // แปลง LocalDate -> "dd-MM-yyyy" ให้ตรงกับ key ใน Firestore
+    private fun dateKeyFor(date: LocalDate): String =
+        String.format("%02d-%02d-%04d", date.dayOfMonth, date.monthValue, date.year)
+
+    // key ของวันที่ที่เลือกอยู่ตอนนี้
+    private fun currentDateKey(): String = dateKeyFor(selectedDate)
 
     // ⭐ ใช้เก็บผลลัพธ์เป้าหมาย macro จาก TDEE + EatingGoal
     data class MacroGoals(
@@ -150,6 +161,16 @@ class HomeActivity : AppCompatActivity() {
 
         setupWeekRow()   // <<< แก้ไขแล้ว
 
+        // ---- ให้กดเปลี่ยนวันได้ ----
+        dayCells.forEachIndexed { index, view ->
+            view.setOnClickListener { onDayCellClicked(index) }
+        }
+
+        // รูปปฏิทิน -> DatePicker
+        binding.imgCalendar.setOnClickListener {
+            showDatePicker()
+        }
+
         glassViews = listOf(
             binding.glass0, binding.glass1, binding.glass2, binding.glass3,
             binding.glass4, binding.glass5, binding.glass6, binding.glass7
@@ -196,7 +217,48 @@ class HomeActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         loadUserGoalsFromFirestore()
-        startIntakeListener()
+        reloadForSelectedDate()
+        loadWeeklyExerciseGoalToUI()
+        loadStreakToUI()
+    }
+
+    /**
+     * โหลดเป้าออกกำลังกายต่อสัปดาห์ + รวมแคลที่เบิร์นจริงในสัปดาห์นี้
+     * แล้วเอาไปเซ็ตข้อความที่ TextView: home_exercise_goal_placeholder
+     */
+    private fun loadWeeklyExerciseGoalToUI() {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        val db = Firebase.firestore
+
+        // ดึงเป้า weekly จาก users/{uid}/exerciseGoal/weekly
+        db.collection("users").document(uid)
+            .collection("exerciseGoal").document("weekly")
+            .get()
+            .addOnSuccessListener { doc ->
+                val weeklyGoal = (doc.getLong("weeklyBurnGoal") ?: 0L).toInt()
+
+                // รวมแคลออกกำลังกายของ "สัปดาห์นี้" จาก collection exercises
+                fetchWeeklyExerciseBurn(uid, selectedDate) { burnedThisWeek ->
+
+                    val text = if (weeklyGoal > 0) {
+                        // strings.xml: "สัปดาห์นี้ออกกำลังกายแล้ว %1$d/%2$d kcal"
+                        getString(
+                            R.string.home_exercise_weekly_goal_format,
+                            burnedThisWeek,
+                            weeklyGoal
+                        )
+                    } else {
+                        // strings.xml: "สัปดาห์นี้ออกกำลังกายแล้ว %1$d kcal"
+                        getString(
+                            R.string.home_exercise_weekly_burn_only_format,
+                            burnedThisWeek
+                        )
+                    }
+
+                    // อัปเดต TextView บนการ์ดออกกำลังกาย
+                    binding.ExerciseGoal.text = text
+                }
+            }
     }
 
     override fun onStop() {
@@ -212,34 +274,68 @@ class HomeActivity : AppCompatActivity() {
     // ------------------------------ UI helpers ------------------------------
 
     // <<< ⭐️ แก้ไข: ใช้ Array วันภาษาไทย ⭐️ >>>
+    // แถวสัปดาห์ด้านบน – ใช้ selectedDate เป็นตัวกลาง
     private fun setupWeekRow() {
-        val today = LocalDate.now()
-        val startOfWeek = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY))
-        // (ดึง Array วันภาษาไทยจาก strings.xml)
+        val startOfWeek = selectedDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY))
         val dowLabels = arrayOf(
             getString(R.string.dow_sun), getString(R.string.dow_mon), getString(R.string.dow_tue),
             getString(R.string.dow_wed), getString(R.string.dow_thu), getString(R.string.dow_fri),
             getString(R.string.dow_sat)
         )
 
+        // set label และวันที่
         for (i in 0..6) {
             val date = startOfWeek.plusDays(i.toLong())
-            tvDows[i].text  = dowLabels[i] // (ใช้ภาษาไทย)
+            tvDows[i].text = dowLabels[i]
             tvDates[i].text = date.dayOfMonth.toString()
 
-            // default style
+            // reset style
             tvDows[i].setTextColor(getColor(R.color.textSecondary))
             tvDates[i].setTextColor(getColor(R.color.textSecondary))
             dayCells[i].background = null
         }
 
-        // highlight TODAY
-        val idxToday = ChronoUnit.DAYS.between(startOfWeek, today).toInt()
-        if (idxToday in 0..6) {
-            dayCells[idxToday].background = getDrawable(R.drawable.bg_today_chip)
-            tvDows[idxToday].setTextColor(getColor(android.R.color.white))
-            tvDates[idxToday].setTextColor(getColor(android.R.color.white))
+        // highlight วันที่ที่เลือก
+        val idxSelected = ChronoUnit.DAYS.between(startOfWeek, selectedDate).toInt()
+        if (idxSelected in 0..6) {
+            dayCells[idxSelected].background = getDrawable(R.drawable.bg_today_chip)
+            tvDows[idxSelected].setTextColor(getColor(android.R.color.white))
+            tvDates[idxSelected].setTextColor(getColor(android.R.color.white))
         }
+    }
+
+    // กดที่ช่องวัน (อา–ส) ด้านบน
+    private fun onDayCellClicked(index: Int) {
+        val startOfWeek = selectedDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY))
+        // อัปเดต selectedDate เป็นวันนั้น
+        selectedDate = startOfWeek.plusDays(index.toLong())
+        setupWeekRow()
+        reloadForSelectedDate()
+    }
+
+    // กดไอคอนปฏิทิน -> เปิด DatePicker แล้วไปวันนั้น
+    private fun showDatePicker() {
+        val d = selectedDate
+        val dialog = android.app.DatePickerDialog(
+            this,
+            { _, year, month, dayOfMonth ->
+                // month จาก DatePicker เริ่ม 0 ต้อง +1 กลับ
+                selectedDate = LocalDate.of(year, month + 1, dayOfMonth)
+                setupWeekRow()
+                reloadForSelectedDate()
+            },
+            d.year,
+            d.monthValue - 1,
+            d.dayOfMonth
+        )
+        dialog.show()
+    }
+    // โหลดข้อมูลทุกอย่างของวันที่เลือก (อาหาร, macro, น้ำ, แคลออกกำลัง)
+    private fun reloadForSelectedDate() {
+        loadTodayWaterFromSummary()   // ตอนนี้จะใช้ currentDateKey()
+        loadTodayExerciseBurn()       // ใช้ currentDateKey()
+        startIntakeListener()         // ใช้ currentDateKey()
+        loadWeeklyExerciseGoalToUI()
     }
 
     private fun remainingCalories(): Int {
@@ -253,8 +349,6 @@ class HomeActivity : AppCompatActivity() {
         binding.calGauge.setValue(remainingCalories())
         binding.tvFoodCal.text = foodCal.toString()
         binding.tvExerciseCal.text = exerciseCal.toString()
-
-        // (อัปเดตการ์ด Food Today ด้วย)
         binding.tvFoodKcal.text = getString(R.string.home_kcal_format, foodCal)
     }
 
@@ -289,7 +383,68 @@ class HomeActivity : AppCompatActivity() {
         proteinGoal = protein.coerceAtLeast(1)
         updateMacrosUI()
     }
+    // Map meal types (English/Thai) -> canonical keys
+    private fun normalizeMealType(raw: String?): String = when (raw?.trim()?.lowercase()) {
+        "breakfast", "มื้อเช้า" -> "breakfast"
+        "lunch", "มื้อเที่ยง"   -> "lunch"
+        "dinner", "มื้อเย็น"    -> "dinner"
+        "snack", "ของว่าง"      -> "snack"
+        else -> "snack"
+    }
 
+    // Set "xx kcal" on row's subtitle TextView
+    private fun setRowKcal(root: View, kcal: Int) {
+        root.findViewById<TextView>(R.id.tvSubtitle)?.text = "${kcal} kcal"
+    }
+
+    // Push totals to UI (Breakfast/Lunch/Dinner/Snacks)
+    private fun updateMealKcalSummaries(byMeal: Map<String, Int>) {
+        setRowKcal(binding.rowBreakfast.root, byMeal["breakfast"] ?: 0)
+        setRowKcal(binding.rowLunch.root,     byMeal["lunch"] ?: 0)
+        setRowKcal(binding.rowDinner.root,    byMeal["dinner"] ?: 0)
+        setRowKcal(binding.rowSnacks.root,    byMeal["snack"] ?: 0)
+    }
+    // ดึง kcal ที่ออกกำลังกายทั้งหมดของ "วันนี้" มาใส่ใน tvExerciseCal
+    private fun loadTodayExerciseBurn() {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        val dateKey = currentDateKey()
+        val db = Firebase.firestore
+
+        db.collection("users").document(uid)
+            .collection("exercises").document(dateKey)
+            .collection("history")
+            .addSnapshotListener { snap, err ->
+                if (err != null) return@addSnapshotListener
+
+                var totalBurn = 0.0
+                snap?.documents?.forEach { d ->
+                    val burned = (d.get("caloriesBurned") as? Number)?.toDouble() ?: 0.0
+                    totalBurn += burned
+                }
+
+                // อัปเดตตัวแปรกลาง แล้วให้ updateCalUI() เป็นคนเซ็ต TextView
+                exerciseCal = totalBurn.roundToInt()
+                updateCalUI()
+            }
+    }
+
+    private fun loadTodayWaterFromSummary() {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        val dateKey = currentDateKey()
+        val db = Firebase.firestore
+
+        db.collection("users").document(uid)
+            .collection("dailySummary")
+            .document(dateKey)
+            .get()
+            .addOnSuccessListener { doc ->
+                if (doc != null && doc.exists()) {
+                    val glasses = (doc.getLong("waterGlasses") ?: 0L).toInt()
+                    waterCount = glasses.coerceIn(0, maxGlasses)
+                    renderWaterRow()   // รีเฟรชรูปแก้ว + label
+                }
+            }
+    }
 
     private fun renderWaterRow() {
         // Set each glass to full / plus / empty
@@ -311,14 +466,17 @@ class HomeActivity : AppCompatActivity() {
             index == waterCount && waterCount < maxGlasses -> {
                 waterCount++
                 renderWaterRow()
+                saveWaterToDailySummary()   // <--- เพิ่มบรรทัดนี้
             }
             index == waterCount - 1 && waterCount > 0 -> {
                 waterCount--
                 renderWaterRow()
+                saveWaterToDailySummary()   // <--- และตรงนี้
             }
             else -> {}
         }
     }
+
 
     // <<< ⭐️ แก้ไข: ใช้ Format string ⭐️ >>>
     private fun updateWaterLabel() {
@@ -340,12 +498,15 @@ class HomeActivity : AppCompatActivity() {
     private fun setFoodRow(root: View, title: String, iconRes: Int, mealType: String) {
         root.findViewById<TextView>(R.id.tvTitle).text = title
         root.findViewById<ImageView>(R.id.ivIcon).setImageResource(iconRes)
+        root.findViewById<TextView>(R.id.tvSubtitle)?.text = "0 g"  // default summary
+
         root.findViewById<View>(R.id.btnAdd).setOnClickListener {
             val i = Intent(this, MealActivity::class.java)
-                .putExtra("mealType", mealType) // (mealType "ห้ามแปล")
+                .putExtra("mealType", mealType) // keep english key
             startActivity(i)
         }
     }
+
 
     // <<< ⭐️ แก้ไข: Dialog เป็นภาษาไทย ⭐️ >>>
     private fun confirmSignOut() {
@@ -381,6 +542,23 @@ class HomeActivity : AppCompatActivity() {
                 // 1. โหลด TDEE และ EatingGoal (เหมือนเดิม)
                 val tdee = doc.getDouble("tdee")
                 val eatingGoal = doc.getString("eatingGoal")
+                // หลังโหลดค่า user profile แล้วให้สร้าง exercise goal
+                val bmi = doc.getDouble("bmi") ?: 22.0
+                val tdeeUser = doc.getDouble("tdee") ?: 1600.0
+                val weightKg = doc.getDouble("weightKg") ?: 60.0
+                val targetKg = doc.getDouble("targetKg") ?: weightKg
+                val activityLevel = doc.getString("activityLevel")
+
+                val exerciseGoal = generateWeeklyExerciseGoal(
+                    bmi, tdeeUser, weightKg, targetKg, activityLevel
+                )
+
+                // บันทึกลง Firestore
+                Firebase.firestore.collection("users")
+                    .document(uid)
+                    .collection("exerciseGoal")
+                    .document("weekly")
+                    .set(exerciseGoal, SetOptions.merge())
 
                 if (tdee != null && tdee > 0) {
                     applyGoalsFromProfile(tdee, eatingGoal)
@@ -394,9 +572,46 @@ class HomeActivity : AppCompatActivity() {
                     binding.tvGreeting.text = getString(R.string.home_greeting_default)
                 }
             }
+
             .addOnFailureListener {
                 // (ถ้าโหลดไม่สำเร็จ ก็ใช้ค่า default ใน XML)
             }
+
+    }
+    // สร้างเป้าหมายออกกำลังกายจาก BMI / TDEE / น้ำหนัก / ActivityLevel
+    private fun generateWeeklyExerciseGoal(
+        bmi: Double,
+        tdee: Double,
+        weightKg: Double,
+        targetKg: Double,
+        activityLevel: String?
+    ): Map<String, Any> {
+
+        // 1) กำหนดจำนวนวันที่ควรออกกำลังตาม Lifestyle
+        val sessionDays = when (activityLevel?.lowercase()) {
+            "sedentary" -> 3
+            "lightly active", "light" -> 4
+            "moderately active", "moderate" -> 5
+            "very active" -> 6
+            else -> 4
+        }
+
+        // 2) คำนวณการเผาผลาญ/วัน
+        val minBurn = (tdee * 0.10).toInt()
+        val recBurn = (tdee * 0.20).toInt()
+
+        // 3) สร้างแผนรายสัปดาห์
+        val weeklyBurn = recBurn * sessionDays
+
+        return mapOf(
+            "sessionDays" to sessionDays,
+            "dailyBurnMin" to minBurn,
+            "dailyBurnRecommended" to recBurn,
+            "weeklyBurnGoal" to weeklyBurn,
+            "bmi" to bmi,
+            "weightKg" to weightKg,
+            "targetKg" to targetKg
+        )
     }
 
 
@@ -416,9 +631,9 @@ class HomeActivity : AppCompatActivity() {
     // ==================================
     private fun startIntakeListener() {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
-        val dateKey = todayKey() // ให้ตรงกับ MealFragment (dd-MM-yyyy)
+        val dateKey = currentDateKey()
 
-        stopIntakeListener() // กันซ้ำ
+        stopIntakeListener()
 
         intakeListener = Firebase.firestore
             .collection("users").document(uid)
@@ -432,26 +647,40 @@ class HomeActivity : AppCompatActivity() {
                 var sumProtein = 0.0
                 var sumFat = 0.0
 
+                // THAI ONLY meal keys
+                val kcalByMeal = mutableMapOf(
+                    "breakfast" to 0.0,
+                    "lunch" to 0.0,
+                    "dinner" to 0.0,
+                    "snack" to 0.0
+                )
+
                 snap?.documents?.forEach { d ->
                     val n = d.get("nutrients") as? Map<*, *>
                     val kcal    = (n?.get("kcal") as? Number)?.toDouble() ?: 0.0
-                    val protein = (n?.get("protein") as? Number)?.toDouble() ?: 0.0
                     val carbs   = (n?.get("carbs") as? Number)?.toDouble() ?: 0.0
                     val fat     = (n?.get("fat") as? Number)?.toDouble() ?: 0.0
+                    val protein = (n?.get("protein") as? Number)?.toDouble() ?: 0.0
 
                     sumKcal    += kcal
-                    sumProtein += protein
                     sumCarb    += carbs
+                    sumProtein += protein
                     sumFat     += fat
+
+                    val mealKey = normalizeMealType(d.getString("mealType"))
+                    kcalByMeal[mealKey] = (kcalByMeal[mealKey] ?: 0.0) + kcal
                 }
 
                 foodCal  = sumKcal.roundToInt()
                 carbsG   = sumCarb.roundToInt()
                 proteinG = sumProtein.roundToInt()
                 fatG     = sumFat.roundToInt()
-
                 updateCalUI()
                 updateMacrosUI()
+
+                // convert Double → Int
+                val intKcal = kcalByMeal.mapValues { it.value.roundToInt() }
+                updateMealKcalSummaries(intKcal)
 
                 saveDailySummaryToday(
                     dateKey = dateKey,
@@ -462,6 +691,8 @@ class HomeActivity : AppCompatActivity() {
                 )
             }
     }
+
+
 
     // (saveDailySummaryToday - ไม่ต้องแก้)
     private fun saveDailySummaryToday(
@@ -477,7 +708,7 @@ class HomeActivity : AppCompatActivity() {
         // 1) ดึงแคลเผาจาก exercises ของวันเดียวกัน
         db.collection("users").document(uid)
             .collection("exercises").document(dateKey)
-            .collection("items")
+            .collection("history")
             .get()
             .addOnSuccessListener { exSnap ->
                 var totalBurn = 0.0
@@ -507,10 +738,157 @@ class HomeActivity : AppCompatActivity() {
                             .collection("dailySummary")
                             .document(dateKey)
                             .set(summary, SetOptions.merge())
+                            .addOnSuccessListener {
+                                // ✅ สรุปของวันนั้นบันทึกสำเร็จแล้ว → คำนวณ streak ใหม่ทันที
+                                loadStreakToUI()
+                            }
+                            .addOnFailureListener {
+                                // ถ้าอยาก log ดู error ก็ใส่เพิ่มได้
+                                Log.w("HomeActivity", "saveDailySummary failed", it)
+                            }
                     }
             }
     }
 
+
+    private fun saveWaterToDailySummary() {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        val dateKey = currentDateKey()
+        val db = Firebase.firestore
+
+        val liters = waterCount * 0.25   // แก้วละ 0.25 L
+
+        val data = hashMapOf(
+            "waterGlasses" to waterCount,
+            "waterLiters" to liters
+        )
+
+        db.collection("users").document(uid)
+            .collection("dailySummary")
+            .document(dateKey)
+            .set(data, SetOptions.merge())   // merge เพื่อไม่ทับ field อื่น
+    }
+
+    // รวมแคลออกกำลังกายของทั้งสัปดาห์ (อาทิตย์–เสาร์) จาก collection exercises
+    // รวมแคลออกกำลังกายของทั้งสัปดาห์ (อาทิตย์–เสาร์) จาก collection exercises
+    private fun fetchWeeklyExerciseBurn(
+        uid: String,
+        baseDate: LocalDate,          // <- เพิ่มพารามิเตอร์วันที่ฐาน
+        onResult: (Int) -> Unit
+    ) {
+        val db = Firebase.firestore
+
+        // ใช้ baseDate แทน today
+        val startOfWeek = baseDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY))
+
+        // list dateKey ของ 7 วันใน "อาทิตย์ของ baseDate"
+        val dateKeys = (0..6).map { offset ->
+            val d = startOfWeek.plusDays(offset.toLong())
+            String.format("%02d-%02d-%04d", d.dayOfMonth, d.monthValue, d.year)
+        }
+
+        var totalBurn = 0.0
+        var remaining = dateKeys.size
+
+        if (remaining == 0) {
+            onResult(0)
+            return
+        }
+
+        dateKeys.forEach { dateKey ->
+            db.collection("users").document(uid)
+                .collection("exercises").document(dateKey)
+                .collection("history")
+                .get()
+                .addOnSuccessListener { snap ->
+                    snap?.documents?.forEach { d ->
+                        val burn = (d.get("caloriesBurned") as? Number)?.toDouble() ?: 0.0
+                        totalBurn += burn
+                    }
+                }
+                .addOnCompleteListener {
+                    remaining--
+                    if (remaining == 0) {
+                        onResult(totalBurn.roundToInt())
+                    }
+                }
+        }
+    }
+
+    // ===============================
+    // STREAK (🔥) จาก dailySummary
+    // ===============================
+
+    // เช็คว่าวันนั้นทำเกจเต็มไหม จาก document dailySummary
+    private fun isDaySuccess(doc: com.google.firebase.firestore.DocumentSnapshot): Boolean {
+        val goal = doc.getDouble("goalKcal") ?: return false
+        val intake = doc.getDouble("totalIntakeKcal") ?: 0.0
+        val burn = doc.getDouble("totalBurnKcal") ?: 0.0
+
+        val remaining = goal - intake + burn
+        // ถ้า remaining <= 0 แปลว่า "เกจเต็มแล้ว"
+        return remaining <= 0.0
+    }
+
+    // คำนวณ streak นับจาก today ลงไปเรื่อย ๆ (consecutive success days)
+    private fun calculateStreak(
+        uid: String,
+        startDate: LocalDate,
+        onResult: (Int) -> Unit
+    ) {
+        val db = Firebase.firestore
+        var streak = 0
+
+        fun checkDay(date: LocalDate) {
+            // กัน loop ยาวเกินไป สมมติไม่เกิน 365 วันพอ
+            if (ChronoUnit.DAYS.between(date, startDate) > 365) {
+                onResult(streak)
+                return
+            }
+
+            val dateKey = dateKeyFor(date)
+
+            db.collection("users").document(uid)
+                .collection("dailySummary")
+                .document(dateKey)
+                .get()
+                .addOnSuccessListener { doc ->
+                    if (!doc.exists()) {
+                        // ไม่มีข้อมูลวันนั้น = สาย = หยุดนับ
+                        onResult(streak)
+                        return@addOnSuccessListener
+                    }
+
+                    val success = isDaySuccess(doc)
+                    if (success) {
+                        streak++
+                        // ไปเช็ควันก่อนหน้า
+                        val prev = date.minusDays(1)
+                        checkDay(prev)
+                    } else {
+                        // มีข้อมูลแต่ไม่สำเร็จ = จบ streak
+                        onResult(streak)
+                    }
+                }
+                .addOnFailureListener {
+                    // error อะไรก็แล้วแต่ คืนค่าที่นับได้ตอนนี้ไปก่อน
+                    onResult(streak)
+                }
+        }
+
+        checkDay(startDate)
+    }
+
+    // โหลด streak แล้วอัปเดตที่ tvStreak
+    private fun loadStreakToUI() {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        // ใช้ LocalDate.now() เสมอ จะไม่ผูกกับ selectedDate
+        val today = LocalDate.now()
+
+        calculateStreak(uid, today) { streakCount ->
+            binding.tvStreak.text = streakCount.toString()
+        }
+    }
 
     // (todayKey - ไม่ต้องแก้)
     private fun todayKey(): String {

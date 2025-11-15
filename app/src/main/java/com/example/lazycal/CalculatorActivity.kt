@@ -8,8 +8,11 @@ import androidx.core.view.WindowInsetsCompat
 import android.widget.*
 import com.google.android.material.textfield.TextInputLayout
 import com.example.lazycal.databinding.ActivityCalculatorBinding
+import com.google.firebase.Firebase
 import kotlin.math.pow
 import kotlin.math.roundToInt
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.firestore
 
 class CalculatorActivity : AppCompatActivity() {
     private lateinit var binding: ActivityCalculatorBinding
@@ -37,6 +40,7 @@ class CalculatorActivity : AppCompatActivity() {
 
         binding.btnCalc.setOnClickListener { calculate() }
         binding.btnReset.setOnClickListener { resetForm() }
+        loadUserProfileDefaults()
     }
 
     private fun parseFloat(til: TextInputLayout): Float? {
@@ -111,5 +115,91 @@ class CalculatorActivity : AppCompatActivity() {
         binding.tvTip.text = ""
 
         listOf(binding.tilWeight, binding.tilHeight, binding.tilAge).forEach { it.error = null }
+    }
+    private fun loadUserProfileDefaults() {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        val db = Firebase.firestore
+
+        db.collection("users").document(uid)
+            .get()
+            .addOnSuccessListener { doc ->
+                if (!doc.exists()) return@addOnSuccessListener
+
+                // ดึงค่าจาก profile
+                val weight = doc.getDouble("weightKg") ?: 0.0
+                val height = doc.getDouble("heightCm") ?: 0.0
+                val ageYears = (doc.getLong("ageYears") ?: 0L).toInt()
+                val sex = (doc.getString("sex") ?: doc.getString("gender") ?: "").uppercase()
+                val activityFactor = doc.getDouble("activityFactor") ?: 1.2
+                val activityLevelStr = doc.getString("activityLevel") ?: ""
+                val bmr = doc.getDouble("bmr")
+                val tdee = doc.getDouble("tdee")
+
+                // เติมค่าในช่อง input ถ้ามี
+                if (weight > 0.0) {
+                    binding.tilWeight.editText?.setText(
+                        if (weight % 1.0 == 0.0) weight.toInt().toString() else weight.toString()
+                    )
+                }
+
+                if (height > 0.0) {
+                    binding.tilHeight.editText?.setText(
+                        if (height % 1.0 == 0.0) height.toInt().toString() else height.toString()
+                    )
+                }
+
+                if (ageYears > 0) {
+                    binding.tilAge.editText?.setText(ageYears.toString())
+                }
+
+                // เพศ
+                if (sex == "MALE" || sex == "ชาย".uppercase()) {
+                    binding.rbMale.isChecked = true
+                } else if (sex == "FEMALE" || sex == "หญิง".uppercase()) {
+                    binding.rbFemale.isChecked = true
+                }
+
+                // เลือก Spinner ตาม activityLevel / activityFactor
+                val idx = when {
+                    activityLevelStr.contains("ไม่ออก", ignoreCase = true) || activityFactor < 1.25 -> 0
+                    activityLevelStr.contains("เบา", ignoreCase = true) || activityFactor < 1.45 -> 1
+                    activityLevelStr.contains("ปานกลาง", ignoreCase = true) || activityFactor < 1.65 -> 2
+                    activityLevelStr.contains("หนัก", ignoreCase = true) || activityFactor < 1.85 -> 3
+                    else -> 4
+                }
+                binding.spActivity.setSelection(idx.coerceIn(0, 4))
+
+                // ถ้ามีค่า bmr/tdee ใน DB แล้วให้โชว์เลย
+                if (bmr != null) {
+                    binding.tvBmrValue.text = bmr.roundToInt().toString()
+                }
+                if (tdee != null) {
+                    binding.tvTdeeValue.text = tdee.roundToInt().toString()
+                }
+
+                // คำนวณ BMI + tip จาก weight/height ที่ดึงมา (ถ้าครบ)
+                if (weight > 0.0 && height > 0.0) {
+                    val kg = weight.toFloat()
+                    val cm = height.toFloat()
+                    val bmi = kg / (cm / 100f).pow(2)
+
+                    val bmiText = when {
+                        bmi < 18.5f -> getString(R.string.bmi_status_underweight)
+                        bmi < 25f   -> getString(R.string.bmi_status_normal)
+                        bmi < 30f   -> getString(R.string.bmi_status_overweight)
+                        else        -> getString(R.string.bmi_status_obese)
+                    }
+
+                    binding.tvBmiValue.text = String.format("%.1f", bmi)
+                    binding.tvBmiStatus.text = bmiText
+
+                    binding.tvTip.text = when {
+                        bmi < 18.5f -> getString(R.string.calculator_tip_underweight)
+                        bmi < 25f   -> getString(R.string.calculator_tip_normal)
+                        bmi < 30f   -> getString(R.string.calculator_tip_overweight)
+                        else        -> getString(R.string.calculator_tip_obese)
+                    }
+                }
+            }
     }
 }
