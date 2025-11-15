@@ -196,7 +196,12 @@ class NewExerciseActivity : AppCompatActivity() {
     ) {
         val currentUser = FirebaseAuth.getInstance().currentUser ?: return
         val uid = currentUser.uid
-        val dateKey = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(Date())
+
+        // 👇 ใช้วันที่ที่ส่งมาจาก Home/ExerciseActivity ถ้ามี
+        val passedDateKey = intent.getStringExtra("dateKey")
+        val dateKey = passedDateKey
+            ?: SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(Date())
+
         val data = hashMapOf(
             "exerciseName" to name,
             "category" to category,
@@ -208,6 +213,7 @@ class NewExerciseActivity : AppCompatActivity() {
             "ownerUid" to uid,
             "ts" to FieldValue.serverTimestamp()
         )
+
         db.collection("users")
             .document(uid)
             .collection("exercises")
@@ -215,6 +221,7 @@ class NewExerciseActivity : AppCompatActivity() {
             .collection("history")
             .add(data)
     }
+
 
     private fun loadWeightFromFirestore(done: (Boolean) -> Unit = {}) {
         val auth = FirebaseAuth.getInstance()

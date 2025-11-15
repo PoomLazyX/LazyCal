@@ -191,8 +191,11 @@ class HomeActivity : AppCompatActivity() {
             startActivity(Intent(this, page_foodrecommend::class.java))
         }
         binding.cardExercise.setOnClickListener {
-            startActivity(Intent(this, ExerciseActivity::class.java))
+            val intent = Intent(this, ExerciseActivity::class.java)
+                .putExtra("dateKey", currentDateKey())   // 👈 ส่งวันที่ที่เลือกอยู่ เช่น 14-11-2025
+            startActivity(intent)
         }
+
 
         // Water tracker clicks
         glassViews.forEachIndexed { index, iv ->

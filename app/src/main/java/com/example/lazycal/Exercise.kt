@@ -8,87 +8,114 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.inputmethod.EditorInfo
-import android.widget.EditText
-import android.widget.ImageButton
-import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.AppCompatButton
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.lazycal.databinding.ActivityExerciseBinding // <<< 1. Import View Binding
+import com.example.lazycal.databinding.ActivityExerciseBinding
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.firestore
 import java.text.SimpleDateFormat
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
-
 
 class ExerciseActivity : AppCompatActivity() {
 
     private val db = Firebase.firestore
 
-    // (สันนิษฐานว่า HistoryAdapter และ ExerciseEntity อยู่อีกไฟล์)
     private lateinit var adapter: HistoryAdapter
-
-    // <<< 2. เปลี่ยนมาใช้ View Binding
     private lateinit var binding: ActivityExerciseBinding
-
-    // (ลบ etSearch, emptyView)
 
     // เก็บทั้งหมดจาก Firestore สำหรับ filter
     private var allItems: MutableList<ExerciseEntity> = mutableListOf()
 
+    // ชุด dateKey (dd-MM-yyyy) ของทั้งอาทิตย์ที่ต้องแสดงในหน้านี้
+    private var weekKeysForScreen: Set<String> = emptySet()
+
+    // วันที่ที่เลือกจากหน้า Home (เป็น string แบบ dd-MM-yyyy)
+    private var selectedDateKey: String =
+        SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(Date())
+
+    // formatter สำหรับ parse/format สัปดาห์
+    private val weekFormatter: DateTimeFormatter =
+        DateTimeFormatter.ofPattern("dd-MM-yyyy")
+
+    // สร้าง set ของ dateKey สำหรับทั้งอาทิตย์ของ baseDate
+    private fun getWeekDateKeys(baseDate: LocalDate): Set<String> {
+        // ถ้าอยากให้เริ่มวันจันทร์ → เปลี่ยนเป็น DayOfWeek.MONDAY
+        val startOfWeek = baseDate.with(DayOfWeek.SUNDAY)
+        return (0..6).map { offset ->
+            startOfWeek.plusDays(offset.toLong()).format(weekFormatter)
+        }.toSet()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // <<< 3. ตั้งค่า View Binding
         binding = ActivityExerciseBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // (ลบ findViewById)
+        // 1) รับ dateKey จาก Intent (ส่งมาจากหน้า Home)
+        val rawDateKey = intent.getStringExtra("dateKey")
+        if (!rawDateKey.isNullOrBlank()) {
+            selectedDateKey = rawDateKey
+        }
 
+        // 2) แปลงเป็น LocalDate ถ้า parse ไม่ได้ให้ fallback เป็นวันนี้
+        val baseDate = try {
+            LocalDate.parse(selectedDateKey, weekFormatter)
+        } catch (e: Exception) {
+            LocalDate.now()
+        }
+
+        // 3) คำนวณชุด dateKey สำหรับทั้งอาทิตย์นี้
+        weekKeysForScreen = getWeekDateKeys(baseDate)
+
+        // ตั้งค่า RecyclerView + Adapter
         adapter = HistoryAdapter()
-        binding.rvHistory.layoutManager = LinearLayoutManager(this) // <<< 4. ใช้ binding
+        binding.rvHistory.layoutManager = LinearLayoutManager(this)
         binding.rvHistory.adapter = adapter
 
         // โหลด history จาก Firestore
         listenHistoryFromFirebase()
 
         // Back
-        binding.btnBack.setOnClickListener { finish() } // <<< 4. ใช้ binding
+        binding.btnBack.setOnClickListener { finish() }
 
-        // ไปหน้าเพิ่ม Exercise
-        binding.btnCreate.setOnClickListener { // <<< 4. ใช้ binding
-            startActivity(Intent(this, NewExerciseActivity::class.java))
+        // ไปหน้าเพิ่ม Exercise (ส่ง dateKey ไปด้วย)
+        binding.btnCreate.setOnClickListener {
+            val i = Intent(this, NewExerciseActivity::class.java)
+                .putExtra("dateKey", selectedDateKey)
+            startActivity(i)
         }
 
         // Realtime search
-        binding.searchExercise.addTextChangedListener(object : TextWatcher { // <<< 4. ใช้ binding
+        binding.searchExercise.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 val q = s?.toString().orEmpty()
-                adapter.setQuery(q) // (นี่คือ custom function ของคุณ)
+                adapter.setQuery(q)
                 applyFilter(q)
             }
             override fun afterTextChanged(s: Editable?) {}
         })
 
-        binding.searchExercise.setOnEditorActionListener { _, actionId, _ -> // <<< 4. ใช้ binding
+        binding.searchExercise.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH ||
                 actionId == EditorInfo.IME_ACTION_DONE
             ) {
-                binding.searchExercise.clearFocus() // <<< 4. ใช้ binding
+                binding.searchExercise.clearFocus()
                 true
             } else false
         }
 
-        // ===== Swipe ลบแบบเดียวจบ =====
+        // ===== Swipe ลบ =====
         val swipe = object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
-
             override fun onMove(
                 rv: RecyclerView,
                 vh: RecyclerView.ViewHolder,
@@ -99,7 +126,7 @@ class ExerciseActivity : AppCompatActivity() {
                 val pos = vh.bindingAdapterPosition
                 if (pos == RecyclerView.NO_POSITION) return
 
-                val item = adapter.getItemAt(pos) // (นี่คือ custom function ของคุณ)
+                val item = adapter.getItemAt(pos)
 
                 // 1) ลบใน Firestore
                 deleteHistoryFromFirebase(item)
@@ -134,9 +161,7 @@ class ExerciseActivity : AppCompatActivity() {
                         bg
                     )
 
-                    // <<< 5. เปลี่ยน "Delete" เป็น String Resource
                     val text = getString(R.string.common_delete)
-
                     val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                         color = Color.WHITE
                         textSize = 42f
@@ -151,7 +176,7 @@ class ExerciseActivity : AppCompatActivity() {
             }
         }
 
-        ItemTouchHelper(swipe).attachToRecyclerView(binding.rvHistory) // <<< 4. ใช้ binding
+        ItemTouchHelper(swipe).attachToRecyclerView(binding.rvHistory)
     }
 
     // ===== ฟัง realtime จากทุก ๆ users/{uid}/exercises/{dateKey}/history =====
@@ -159,18 +184,22 @@ class ExerciseActivity : AppCompatActivity() {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
 
         Firebase.firestore
-            .collectionGroup("history")                 // ดึงทุก subcollection ที่ชื่อ history
-            .whereEqualTo("ownerUid", uid)              // ของ user คนนี้เท่านั้น
+            .collectionGroup("history")
+            .whereEqualTo("ownerUid", uid)
             .addSnapshotListener { snap, e ->
                 if (e != null || snap == null) {
                     android.util.Log.e("ExerciseActivity", "history listen error", e)
                     return@addSnapshotListener
                 }
 
-                // map เอกสารทั้งหมดเป็น ExerciseEntity
-                allItems = snap.documents.map { d ->
+                val weekKeys = weekKeysForScreen
+
+                allItems = snap.documents.mapNotNull { d ->
+                    val dateKey = d.getString("dateKey") ?: return@mapNotNull null
+                    if (!weekKeys.contains(dateKey)) return@mapNotNull null
+
                     ExerciseEntity(
-                        firestoreId = d.id,  // ใช้ต่อสำหรับลบ
+                        firestoreId = d.id,
                         description = d.getString("description")
                             ?: d.getString("exerciseName")
                             ?: "",
@@ -183,20 +212,14 @@ class ExerciseActivity : AppCompatActivity() {
                         startTimeMillis = d.getLong("startTimeMillis")
                             ?: d.getLong("startMillis")
                             ?: 0L,
-                        createdAt = d.getLong("createdAt") ?: 0L
+                        createdAt = d.getLong("createdAt") ?: 0L,
+                        dateKey = dateKey
                     )
                 }.toMutableList()
 
-                val q = binding.searchExercise.text?.toString().orEmpty() // <<< 4. ใช้ binding
-                applyFilter(q)   // อัปเดต adapter + emptyView
+                val q = binding.searchExercise.text?.toString().orEmpty()
+                applyFilter(q)
             }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        // ทุกครั้งที่กลับมาหน้านี้ (เช่นจาก NewExerciseActivity.finish())
-        // ให้โหลด history ใหม่จาก Firestore
-        listenHistoryFromFirebase()
     }
 
     private fun applyFilter(query: String) {
@@ -209,15 +232,15 @@ class ExerciseActivity : AppCompatActivity() {
         }
 
         adapter.submitList(filtered)
-        binding.tvEmpty.isVisible = filtered.isEmpty() // <<< 4. ใช้ binding
+        binding.tvEmpty.isVisible = filtered.isEmpty()
     }
 
-    // ===== ลบ doc ใน Firestore ตาม path ใหม่ =====
+    // ===== ลบ doc ใน Firestore ตาม path =====
     private fun deleteHistoryFromFirebase(item: ExerciseEntity) {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
         if (item.firestoreId.isBlank()) return
 
-        val dateKey = if (item.dateKey.isNotBlank()) item.dateKey // (ดูเหมือน item.dateKey จะไม่มีใน Entity)
+        val dateKey = if (item.dateKey.isNotBlank()) item.dateKey
         else SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(Date())
 
         db.collection("users")
