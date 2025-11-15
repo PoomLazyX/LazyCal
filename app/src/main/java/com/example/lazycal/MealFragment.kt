@@ -40,9 +40,11 @@ data class MealLog(
     val grams: Int = 0,
     val nutrients: Nutrients = Nutrients(),
     val mealType: String = "breakfast",
+    val imageUrl: String? = null,   // 👈 เพิ่มบรรทัดนี้
     val ts: com.google.firebase.Timestamp = com.google.firebase.Timestamp.now(),
     val dateKey: String = ""
 )
+
 
 data class MealSummary(
     var kcal: Double = 0.0,
@@ -55,15 +57,20 @@ data class MealSummary(
 class MealFragment : Fragment(R.layout.fragment_meal) {
 
     private val mealType by lazy { arguments?.getString("mealType") ?: "breakfast" }
-
+    private val dateKey by lazy {                      // 👈 เพิ่มตัวนี้
+        arguments?.getString("dateKey") ?: todayKey()
+    }
     // views
     private lateinit var etFoodName: EditText
     private lateinit var btnSearch: ImageButton
     private lateinit var listMeals: LinearLayout
 
     companion object {
-        fun newInstance(mealType: String) = MealFragment().apply {
-            arguments = bundleOf("mealType" to mealType)
+        fun newInstance(mealType: String, dateKey: String) = MealFragment().apply {
+            arguments = bundleOf(
+                "mealType" to mealType,
+                "dateKey" to dateKey           // 👈 ส่งไปพร้อมกัน
+            )
         }
     }
 
@@ -73,10 +80,10 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
         // set title ตาม mealType (ใช้ตัวแปรชั้นบน ไม่ประกาศซ้ำ)
         val tvTitle = view.findViewById<TextView>(R.id.tvMealTitle)
         tvTitle.text = when (mealType.lowercase()) {
-            "breakfast" -> "Breakfast"
-            "lunch"     -> "Lunch"
-            "dinner"    -> "Dinner"
-            "snack"     -> "Snack"
+            "breakfast" -> "มื้อเช้า"
+            "lunch"     -> "มื้อเที่ยง"
+            "dinner"    -> "มื้อบ่าย"
+            "snack"     -> "อาหารว่าง"
             else        -> "Meal"
         }
 
@@ -114,6 +121,7 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
                 true
             } else false
         }
+        loadExistingMealsForThisMeal()
     }
 
     // ---------- Firestore search ----------
@@ -138,6 +146,26 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
                 Toast.makeText(requireContext(), "ค้นหาล้มเหลว: ${e.message}", Toast.LENGTH_LONG).show()
             }
     }
+    private fun loadExistingMealsForThisMeal() {
+        val uid = Firebase.auth.currentUser?.uid ?: return
+        val db = Firebase.firestore
+
+        // ล้าง list ก่อน กันซ้อน
+        listMeals.removeAllViews()
+
+        db.collection("users").document(uid)
+            .collection("intake").document(dateKey)
+            .collection("items")
+            .whereEqualTo("mealType", mealType)
+            .get()
+            .addOnSuccessListener { snap ->
+                for (doc in snap.documents) {
+                    val log = doc.toObject(MealLog::class.java) ?: continue
+                    addLockedCardFromLog(log)
+                }
+            }
+    }
+
 
     // ---------- Add card ----------
     private fun addEditableCard(food: Food) {
@@ -175,7 +203,7 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
             tvCarb.text    = String.format("%.1f", n.carbs)
             tvFat.text     = String.format("%.1f", n.fat)
             //  แก้ตรงนี้: ใช้ชื่อ portionKey จริง
-            tvPortion.text = "$qty $portionKey"
+            tvPortion.text =                                                                "$qty $portionKey"
         }
         refresh()
 
@@ -193,9 +221,12 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
                 qty = qty,
                 grams = grams,
                 nutrients = n,
-                mealType = mealType, // ✅ เปลี่ยนตาม mealType
-                dateKey = todayKey()
+                mealType = mealType,
+                imageUrl = food.imageUrl,
+                dateKey = dateKey              // ✅ ใช้วันที่ถูกเลือกจากหน้า Home
             )
+
+
 
             saveMealToFirestore(
                 log,
@@ -211,6 +242,37 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
 
         listMeals.addView(card)
     }
+
+    private fun addLockedCardFromLog(log: MealLog) {
+        val card = layoutInflater.inflate(R.layout.item_meal_card, listMeals, false)
+
+        val ivIcon   = card.findViewById<ShapeableImageView>(R.id.ivFoodIcon)
+        val tvName    = card.findViewById<TextView>(R.id.tvFoodName)
+        val tvCal     = card.findViewById<TextView>(R.id.tvCal)
+        val tvProtein = card.findViewById<TextView>(R.id.tvProtein)
+        val tvCarb    = card.findViewById<TextView>(R.id.tvCarb)
+        val tvFat     = card.findViewById<TextView>(R.id.tvFat)
+        val tvPortion = card.findViewById<TextView>(R.id.tvPortion)
+
+        tvName.text = log.name
+        tvCal.text = log.nutrients.kcal.toInt().toString()
+        tvProtein.text = String.format("%.1f", log.nutrients.protein)
+        tvCarb.text = String.format("%.1f", log.nutrients.carbs)
+        tvFat.text = String.format("%.1f", log.nutrients.fat)
+        tvPortion.text = "${log.qty} ${log.portionKey}"
+
+        // 👇 โหลดรูปถ้ามี url
+        if (!log.imageUrl.isNullOrBlank()) {
+            ivIcon.load(log.imageUrl) {
+                crossfade(true)
+            }
+        }
+
+        lockCard(card)
+        listMeals.addView(card)
+    }
+
+
 
     // ---------- helpers ----------
     private fun calcForPortion(food: Food, portionKey: String, qty: Int = 1): Nutrients {
@@ -266,6 +328,7 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
                 "fat" to log.nutrients.fat
             ),
             "mealType" to log.mealType,
+            "imageUrl" to log.imageUrl,
             "dateKey" to log.dateKey,
             "ts" to com.google.firebase.Timestamp.now()
         )
@@ -282,5 +345,4 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
         val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         imm.hideSoftInputFromWindow(view.windowToken, 0)
     }
-
 }

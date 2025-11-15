@@ -498,11 +498,13 @@ class HomeActivity : AppCompatActivity() {
     private fun setFoodRow(root: View, title: String, iconRes: Int, mealType: String) {
         root.findViewById<TextView>(R.id.tvTitle).text = title
         root.findViewById<ImageView>(R.id.ivIcon).setImageResource(iconRes)
-        root.findViewById<TextView>(R.id.tvSubtitle)?.text = "0 g"  // default summary
-
         root.findViewById<View>(R.id.btnAdd).setOnClickListener {
+            val formatter = java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy")
+            val dateKey = selectedDate.format(formatter)   // 👈 แปลง LocalDate → key
+
             val i = Intent(this, MealActivity::class.java)
-                .putExtra("mealType", mealType) // keep english key
+                .putExtra("mealType", mealType)
+                .putExtra("dateKey", dateKey)              // ✅ ส่งไปด้วย
             startActivity(i)
         }
     }
