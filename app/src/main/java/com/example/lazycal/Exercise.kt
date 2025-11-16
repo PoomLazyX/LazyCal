@@ -23,6 +23,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
+import java.time.temporal.TemporalAdjusters
 
 class ExerciseActivity : AppCompatActivity() {
 
@@ -47,8 +48,9 @@ class ExerciseActivity : AppCompatActivity() {
 
     // สร้าง set ของ dateKey สำหรับทั้งอาทิตย์ของ baseDate
     private fun getWeekDateKeys(baseDate: LocalDate): Set<String> {
-        // ถ้าอยากให้เริ่มวันจันทร์ → เปลี่ยนเป็น DayOfWeek.MONDAY
-        val startOfWeek = baseDate.with(DayOfWeek.SUNDAY)
+        // ใช้ "อาทิตย์ที่แล้วหรือวันอาทิตย์ของสัปดาห์นี้" เหมือนใน HomeActivity
+        val startOfWeek = baseDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY))
+
         return (0..6).map { offset ->
             startOfWeek.plusDays(offset.toLong()).format(weekFormatter)
         }.toSet()
