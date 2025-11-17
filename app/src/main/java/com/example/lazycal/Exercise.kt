@@ -128,12 +128,18 @@ class ExerciseActivity : AppCompatActivity() {
                 val pos = vh.bindingAdapterPosition
                 if (pos == RecyclerView.NO_POSITION) return
 
-                val item = adapter.getItemAt(pos)
+                // ขอ exercise เฉพาะถ้า row นี้เป็นการ์ด exercise จริง ๆ
+                val item = adapter.getExerciseAt(pos)
+                if (item == null) {
+                    // ถ้าเป็น header วัน → ไม่ลบอะไร แล้วรีเซ็ต swipe กลับ
+                    adapter.notifyItemChanged(pos)
+                    return
+                }
 
                 // 1) ลบใน Firestore
                 deleteHistoryFromFirebase(item)
 
-                // 2) ลบใน list ปัจจุบันให้ UI หายทันที
+                // 2) ลบใน list ปัจจุบันให้ UI หายทันที (ใช้โค้ดเดิมของพีพี)
                 val newList = adapter.currentList.toMutableList()
                 if (pos in newList.indices) {
                     newList.removeAt(pos)
@@ -239,16 +245,28 @@ class ExerciseActivity : AppCompatActivity() {
             }
         }
 
-        // ✅ จัดเรียงตามวัน + เวลา
+        // เรียงตามวัน + เวลา
         val sorted = base.sortedWith(
             compareBy<ExerciseEntity> { it.dateKey }
                 .thenBy { it.startTimeMillis }
                 .thenBy { it.createdAt }
         )
 
-        adapter.submitList(sorted)
-        binding.tvEmpty.isVisible = sorted.isEmpty()
+        // แปลงเป็น list ของ HistoryRow (หัววัน + exercise)
+        val rows = mutableListOf<HistoryRow>()
+        var lastDate: String? = null
+        for (e in sorted) {
+            if (e.dateKey != lastDate) {
+                rows.add(HistoryRow.DayHeader(e.dateKey))
+                lastDate = e.dateKey
+            }
+            rows.add(HistoryRow.ExerciseItem(e))
+        }
+
+        adapter.submitList(rows)
+        binding.tvEmpty.isVisible = rows.isEmpty()
     }
+
 
     // ===== ลบ doc ใน Firestore ตาม path =====
     private fun deleteHistoryFromFirebase(item: ExerciseEntity) {
