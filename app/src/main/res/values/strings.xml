@@ -101,7 +101,7 @@
     <string name="home_macro_grams">%1$d/%2$dg</string>
     <string name="home_card_calculator">BMI, BMR, TDEE</string>
     <string name="home_card_food_rec">แนะนำอาหาร</string>
-    <string name="home_tracker">ตัวติดตาม</string>
+    <string name="home_tracker">น้ำที่คุณดื่มวันนี้</string>
     <string name="home_water_title_placeholder">น้ำ (0.25 L)</string>
     <string name="home_water_label_format">น้ำ %.2f L (แก้วละ 0.25 L)</string>
     <string name="home_food_today">อาหารวันนี้</string>

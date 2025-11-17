@@ -181,6 +181,12 @@ class ExerciseActivity : AppCompatActivity() {
         ItemTouchHelper(swipe).attachToRecyclerView(binding.rvHistory)
     }
 
+    override fun onResume() {
+        super.onResume()
+        // เรียกโหลดใหม่ทุกครั้งที่กลับเข้าหน้า
+        listenHistoryFromFirebase()
+    }
+
     // ===== ฟัง realtime จากทุก ๆ users/{uid}/exercises/{dateKey}/history =====
     private fun listenHistoryFromFirebase() {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
@@ -225,7 +231,7 @@ class ExerciseActivity : AppCompatActivity() {
     }
 
     private fun applyFilter(query: String) {
-        val filtered = if (query.isBlank()) {
+        val base = if (query.isBlank()) {
             allItems
         } else {
             allItems.filter {
@@ -233,8 +239,15 @@ class ExerciseActivity : AppCompatActivity() {
             }
         }
 
-        adapter.submitList(filtered)
-        binding.tvEmpty.isVisible = filtered.isEmpty()
+        // ✅ จัดเรียงตามวัน + เวลา
+        val sorted = base.sortedWith(
+            compareBy<ExerciseEntity> { it.dateKey }
+                .thenBy { it.startTimeMillis }
+                .thenBy { it.createdAt }
+        )
+
+        adapter.submitList(sorted)
+        binding.tvEmpty.isVisible = sorted.isEmpty()
     }
 
     // ===== ลบ doc ใน Firestore ตาม path =====
