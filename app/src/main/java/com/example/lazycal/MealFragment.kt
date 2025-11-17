@@ -83,8 +83,8 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
         tvTitle.text = when (mealType.lowercase()) {
             "breakfast" -> "มื้อเช้า"
             "lunch"     -> "มื้อเที่ยง"
-            "dinner"    -> "มื้อบ่าย"
-            "snack"     -> "อาหารว่าง"
+            "dinner"    -> "มื้อเย็น"
+            "snack"     -> "ของว่าง"
             else        -> "Meal"
         }
 
