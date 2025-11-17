@@ -128,23 +128,43 @@ class ExerciseActivity : AppCompatActivity() {
                 val pos = vh.bindingAdapterPosition
                 if (pos == RecyclerView.NO_POSITION) return
 
-                // ขอ exercise เฉพาะถ้า row นี้เป็นการ์ด exercise จริง ๆ
-                val item = adapter.getExerciseAt(pos)
-                if (item == null) {
-                    // ถ้าเป็น header วัน → ไม่ลบอะไร แล้วรีเซ็ต swipe กลับ
+                // list ปัจจุบันของ adapter (เป็น HistoryRow ทั้ง header + exercise)
+                val rows = adapter.currentList.toMutableList()
+                val row = rows.getOrNull(pos)
+
+                // ถ้าเป็น header ให้ยกเลิกการลบ
+                val exerciseRow = row as? HistoryRow.ExerciseItem
+                if (exerciseRow == null) {
                     adapter.notifyItemChanged(pos)
                     return
                 }
 
-                // 1) ลบใน Firestore
-                deleteHistoryFromFirebase(item)
+                val entity = exerciseRow.entity
+                val dateKey = entity.dateKey
 
-                // 2) ลบใน list ปัจจุบันให้ UI หายทันที (ใช้โค้ดเดิมของพีพี)
-                val newList = adapter.currentList.toMutableList()
-                if (pos in newList.indices) {
-                    newList.removeAt(pos)
-                    adapter.submitList(newList)
+                // 1) ลบแถว exercise ออกจาก list UI ก่อน
+                rows.removeAt(pos)
+
+                // 2) เช็กว่ายังมี exercise ของวันเดียวกันเหลือไหม
+                val stillHasExerciseSameDay = rows.any {
+                    it is HistoryRow.ExerciseItem && it.entity.dateKey == dateKey
                 }
+
+                // 3) ถ้าไม่มี exercise วันนั้นแล้ว → ลบ header ของวันนั้นออกด้วย
+                if (!stillHasExerciseSameDay) {
+                    val headerIndex = rows.indexOfFirst {
+                        it is HistoryRow.DayHeader && it.dateKey == dateKey
+                    }
+                    if (headerIndex >= 0) {
+                        rows.removeAt(headerIndex)
+                    }
+                }
+
+                // 4) อัปเดต UI
+                adapter.submitList(rows)
+
+                // 5) ลบใน Firestore จริง ๆ
+                deleteHistoryFromFirebase(entity)
             }
 
             override fun onChildDraw(
