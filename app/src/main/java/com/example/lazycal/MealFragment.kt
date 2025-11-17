@@ -126,7 +126,10 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
     }
 
     private fun attachDeleteHandler(card: View, dateKey: String, docId: String) {
-        card.setOnLongClickListener {
+        val btnDelete = card.findViewById<ImageButton>(R.id.btnDelete)
+        btnDelete.visibility = View.VISIBLE   // โชว์ปุ่ม X เฉพาะรายการที่บันทึกแล้ว
+
+        btnDelete.setOnClickListener {
             MaterialAlertDialogBuilder(requireContext())
                 .setTitle("ลบรายการนี้?")
                 .setMessage("ต้องการลบ \"${card.findViewById<TextView>(R.id.tvFoodName).text}\" ออกจากมื้อนี้หรือไม่")
@@ -142,9 +145,9 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
                     }
                 }
                 .show()
-            true
         }
     }
+
 
     private fun deleteMealFromFirestore(dateKey: String, docId: String, done: (Boolean) -> Unit) {
         val uid = Firebase.auth.currentUser?.uid ?: return done(false)
@@ -215,6 +218,8 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
         val btnPlus   = card.findViewById<ImageButton>(R.id.btnPlus)
         val btnCancel = card.findViewById<Button>(R.id.btnCancel)
         val btnConfirm= card.findViewById<Button>(R.id.btnConfirm)
+        val btnDelete = card.findViewById<ImageButton>(R.id.btnDelete)
+        btnDelete.visibility = View.GONE
 
         // ชื่อ + รูป
         tvName.text = food.name.ifBlank { food.name_en ?: "" }
@@ -327,10 +332,12 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
     }
 
     private fun lockCard(card: View) {
+        // ซ่อนปุ่มยกเลิก + ยืนยัน
         card.findViewById<Button>(R.id.btnCancel).visibility = View.GONE
         card.findViewById<Button>(R.id.btnConfirm).visibility = View.GONE
-        card.findViewById<ImageButton>(R.id.btnMinus).isEnabled = false
-        card.findViewById<ImageButton>(R.id.btnPlus).isEnabled  = false
+        // ซ่อนปุ่ม + / -
+        card.findViewById<ImageButton>(R.id.btnMinus).visibility = View.GONE
+        card.findViewById<ImageButton>(R.id.btnPlus).visibility  = View.GONE
         card.alpha = 0.96f
     }
 

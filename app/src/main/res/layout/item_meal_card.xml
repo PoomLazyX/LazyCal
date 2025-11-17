@@ -94,6 +94,17 @@
                     android:src="@drawable/ic_add"
                     android:tint="#43A047"/>
             </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/btnDelete"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginStart="4dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/close"
+                app:tint="#FF2C2C"
+                android:contentDescription="delete"
+                android:visibility="gone" />
         </LinearLayout>
 
         <!-- เส้นคั่นบาง ๆ เพื่อความสะอาด -->
