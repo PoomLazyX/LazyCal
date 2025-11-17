@@ -14,6 +14,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.firestore
 import java.text.SimpleDateFormat
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.util.*
 
 // ------- Data models (ยกมาจากของเก่า) -------
@@ -124,6 +125,38 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
         loadExistingMealsForThisMeal()
     }
 
+    private fun attachDeleteHandler(card: View, dateKey: String, docId: String) {
+        card.setOnLongClickListener {
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle("ลบรายการนี้?")
+                .setMessage("ต้องการลบ \"${card.findViewById<TextView>(R.id.tvFoodName).text}\" ออกจากมื้อนี้หรือไม่")
+                .setNegativeButton("ยกเลิก", null)
+                .setPositiveButton("ลบ") { _, _ ->
+                    deleteMealFromFirestore(dateKey, docId) { success ->
+                        if (success) {
+                            listMeals.removeView(card)
+                            Toast.makeText(requireContext(), "ลบแล้ว", Toast.LENGTH_SHORT).show()
+                        } else {
+                            Toast.makeText(requireContext(), "ลบไม่สำเร็จ", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+                .show()
+            true
+        }
+    }
+
+    private fun deleteMealFromFirestore(dateKey: String, docId: String, done: (Boolean) -> Unit) {
+        val uid = Firebase.auth.currentUser?.uid ?: return done(false)
+        Firebase.firestore.collection("users").document(uid)
+            .collection("intake").document(dateKey)
+            .collection("items").document(docId)
+            .delete()
+            .addOnSuccessListener { done(true) }
+            .addOnFailureListener { done(false) }
+    }
+
+
     // ---------- Firestore search ----------
     private fun searchAndAddCard(query: String) {
         val db = Firebase.firestore
@@ -161,7 +194,7 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
             .addOnSuccessListener { snap ->
                 for (doc in snap.documents) {
                     val log = doc.toObject(MealLog::class.java) ?: continue
-                    addLockedCardFromLog(log)
+                    addLockedCardFromLog(log, doc.id)
                 }
             }
     }
@@ -230,8 +263,9 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
 
             saveMealToFirestore(
                 log,
-                onOk = {
+                onOk = { docId ->
                     lockCard(card)
+                    attachDeleteHandler(card, dateKey, docId)  // 👈 ผูกลบให้การ์ดนี้
                     Toast.makeText(requireContext(), "บันทึกแล้ว", Toast.LENGTH_SHORT).show()
                 },
                 onErr = {
@@ -243,7 +277,7 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
         listMeals.addView(card)
     }
 
-    private fun addLockedCardFromLog(log: MealLog) {
+    private fun addLockedCardFromLog(log: MealLog, docId: String) {
         val card = layoutInflater.inflate(R.layout.item_meal_card, listMeals, false)
 
         val ivIcon   = card.findViewById<ShapeableImageView>(R.id.ivFoodIcon)
@@ -261,16 +295,16 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
         tvFat.text = String.format("%.1f", log.nutrients.fat)
         tvPortion.text = "${log.qty} ${log.portionKey}"
 
-        // 👇 โหลดรูปถ้ามี url
+        // โหลดรูป
         if (!log.imageUrl.isNullOrBlank()) {
-            ivIcon.load(log.imageUrl) {
-                crossfade(true)
-            }
+            ivIcon.load(log.imageUrl) { crossfade(true) }
         }
 
         lockCard(card)
+        attachDeleteHandler(card, dateKey, docId)   // ใช้ docId ที่รับมา
         listMeals.addView(card)
     }
+
 
 
 
@@ -307,7 +341,7 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
 
     private fun saveMealToFirestore(
         log: MealLog,
-        onOk: () -> Unit,
+        onOk: (String) -> Unit,
         onErr: (Exception) -> Unit
     ) {
         val uid = Firebase.auth.currentUser?.uid
@@ -337,7 +371,9 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
             .collection("intake").document(log.dateKey)
             .collection("items")
             .add(data)
-            .addOnSuccessListener { onOk() }
+            .addOnSuccessListener { docRef ->
+                onOk(docRef.id)
+            }
             .addOnFailureListener { onErr(it) }
     }
 
