@@ -318,6 +318,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:textSize="12dp"
                             android:text="@string/home_food"
                             android:textColor="@color/textSecondary" />
                     </LinearLayout>
@@ -357,6 +358,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:textSize="12dp"
                             android:text="@string/home_exercise"
                             android:textColor="@color/textSecondary" />
                     </LinearLayout>
@@ -493,8 +495,8 @@
                 android:foreground="?attr/selectableItemBackground"
                 app:cardCornerRadius="12dp"
                 app:cardUseCompatPadding="true"
-                app:strokeColor="@color/dotInactive"
-                app:strokeWidth="1dp">
+                app:strokeWidth="1dp"
+                app:cardBackgroundColor="@color/white">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
@@ -526,8 +528,8 @@
                 android:foreground="?attr/selectableItemBackground"
                 app:cardCornerRadius="12dp"
                 app:cardUseCompatPadding="true"
-                app:strokeColor="@color/dotInactive"
-                app:strokeWidth="1dp">
+                app:strokeWidth="1dp"
+                app:cardBackgroundColor="@color/white">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"

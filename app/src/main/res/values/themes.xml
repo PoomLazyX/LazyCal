@@ -16,6 +16,12 @@
         <item name="colorOnSecondaryContainer">@color/white</item>
         <item name="fontFamily">@font/poppins_regular</item>
         <item name="android:fontFamily">@font/poppins_regular</item>
+
+        <!-- สี status bar -->
+        <item name="android:statusBarColor">@color/white</item>
+
+        <!-- ให้ไอคอน status bar เป็นสีเข้ม ถ้าพื้นหลัง status bar อ่อน -->
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 
     <style name="CircleImage" parent="">
