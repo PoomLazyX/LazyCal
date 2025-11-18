@@ -10,14 +10,17 @@ import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import coil.load
 import com.google.android.material.imageview.ShapeableImageView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.firestore
 import java.text.SimpleDateFormat
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import android.widget.AutoCompleteTextView
+import android.widget.ArrayAdapter
 import java.util.*
 
-// ------- Data models (ยกมาจากของเก่า) -------
+// ------- Data models -------
+
 data class Nutrients(
     val kcal: Double = 0.0,
     val protein: Double = 0.0,
@@ -41,11 +44,10 @@ data class MealLog(
     val grams: Int = 0,
     val nutrients: Nutrients = Nutrients(),
     val mealType: String = "breakfast",
-    val imageUrl: String? = null,   // 👈 เพิ่มบรรทัดนี้
+    val imageUrl: String? = null,
     val ts: com.google.firebase.Timestamp = com.google.firebase.Timestamp.now(),
     val dateKey: String = ""
 )
-
 
 data class MealSummary(
     var kcal: Double = 0.0,
@@ -55,22 +57,26 @@ data class MealSummary(
 )
 
 // ------- Main Fragment -------
+
 class MealFragment : Fragment(R.layout.fragment_meal) {
 
     private val mealType by lazy { arguments?.getString("mealType") ?: "breakfast" }
-    private val dateKey by lazy {                      // 👈 เพิ่มตัวนี้
+    private val dateKey by lazy {
         arguments?.getString("dateKey") ?: todayKey()
     }
-    // views
-    private lateinit var etFoodName: EditText
+
+    private lateinit var etFoodName: AutoCompleteTextView
     private lateinit var btnSearch: ImageButton
     private lateinit var listMeals: LinearLayout
+
+    private lateinit var suggestionAdapter: ArrayAdapter<String>
+    private val allKeywords = mutableListOf<String>()
 
     companion object {
         fun newInstance(mealType: String, dateKey: String) = MealFragment().apply {
             arguments = bundleOf(
                 "mealType" to mealType,
-                "dateKey" to dateKey           // 👈 ส่งไปพร้อมกัน
+                "dateKey" to dateKey
             )
         }
     }
@@ -78,7 +84,7 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // set title ตาม mealType (ใช้ตัวแปรชั้นบน ไม่ประกาศซ้ำ)
+        // title ตามมื้อ
         val tvTitle = view.findViewById<TextView>(R.id.tvMealTitle)
         tvTitle.text = when (mealType.lowercase()) {
             "breakfast" -> "มื้อเช้า"
@@ -88,7 +94,7 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
             else        -> "Meal"
         }
 
-// ตั้งค่าไอคอนมื้ออาหาร (ต้องมี ImageView id=ivMealIcon ใน XML header)
+        // icon มื้อ
         val ivMealIcon = view.findViewById<ImageView>(R.id.ivMealIcon)
         when (mealType.lowercase()) {
             "breakfast" -> ivMealIcon.setImageResource(R.drawable.ic_weather)
@@ -97,14 +103,35 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
             "snack"     -> ivMealIcon.setImageResource(R.drawable.ic_snack_1)
         }
 
-
         val btnBack = view.findViewById<ImageView>(R.id.btnBack)
-        btnBack.setOnClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
+        btnBack.setOnClickListener {
+            requireActivity().onBackPressedDispatcher.onBackPressed()
+        }
 
         etFoodName = view.findViewById(R.id.etFoodName)
         btnSearch  = view.findViewById(R.id.btnSearch)
         listMeals  = view.findViewById(R.id.listMeals)
 
+        // ---------- ตั้งค่า auto-complete ----------
+        suggestionAdapter = ArrayAdapter(
+            requireContext(),
+            android.R.layout.simple_dropdown_item_1line,
+            allKeywords
+        )
+        etFoodName.setAdapter(suggestionAdapter)
+        etFoodName.threshold = 1
+        // พิมพ์เมื่อไหร่ให้โชว์ dropdown เลย
+        etFoodName.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                if (!s.isNullOrEmpty()) {
+                    etFoodName.showDropDown()
+                }
+            }
+            override fun afterTextChanged(s: android.text.Editable?) {}
+        })
+        // โหลด keyword มาทั้งหมดครั้งเดียว
+        preloadFoodKeywords()
         btnSearch.setOnClickListener {
             val q = etFoodName.text.toString().trim()
             if (q.isNotEmpty()) {
@@ -122,12 +149,38 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
                 true
             } else false
         }
+
+        // ⬅️ สำคัญ: โหลดเมนูเก่าของมื้อนี้/วันนี้ (หรือวันที่ถูกเลือกจากหน้า Home)
         loadExistingMealsForThisMeal()
     }
+    private fun preloadFoodKeywords() {
+        val db = Firebase.firestore
+        db.collection("foods")
+            .get()
+            .addOnSuccessListener { snap ->
+                allKeywords.clear()
+                for (doc in snap.documents) {
+                    val kws = doc.get("keywords") as? List<*> ?: emptyList<Any>()
+                    for (k in kws) {
+                        val s = k?.toString()?.trim().orEmpty()
+                        if (s.isNotEmpty() && !allKeywords.contains(s)) {
+                            allKeywords.add(s)
+                        }
+                    }
+                }
+                suggestionAdapter.notifyDataSetChanged()
+            }
+            .addOnFailureListener {
+                // เงียบ ๆ ไปก็ได้ หรือ Toast เบา ๆ
+            }
+    }
+
+
+    // ---------- ลบด้วยปุ่ม X ----------
 
     private fun attachDeleteHandler(card: View, dateKey: String, docId: String) {
         val btnDelete = card.findViewById<ImageButton>(R.id.btnDelete)
-        btnDelete.visibility = View.VISIBLE   // โชว์ปุ่ม X เฉพาะรายการที่บันทึกแล้ว
+        btnDelete.visibility = View.VISIBLE
 
         btnDelete.setOnClickListener {
             MaterialAlertDialogBuilder(requireContext())
@@ -148,7 +201,6 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
         }
     }
 
-
     private fun deleteMealFromFirestore(dateKey: String, docId: String, done: (Boolean) -> Unit) {
         val uid = Firebase.auth.currentUser?.uid ?: return done(false)
         Firebase.firestore.collection("users").document(uid)
@@ -159,34 +211,61 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
             .addOnFailureListener { done(false) }
     }
 
+    // ---------- Search + เลือกเมนูจาก dialog ----------
 
     // ---------- Firestore search ----------
     private fun searchAndAddCard(query: String) {
         val db = Firebase.firestore
-        val q = query.lowercase()
+
+        val raw   = query.trim()           // ที่ผู้ใช้พิมพ์จริง
+        val lower = raw.lowercase()        // แปลงเป็นตัวเล็กไว้เผื่อ
 
         db.collection("foods")
-            .whereArrayContains("keywords", q)
-            .limit(1)
+            // หาได้ทั้งคำเดิมและคำตัวเล็ก (เผื่อใน keywords มีทั้งแบบใหญ่/เล็ก)
+            .whereArrayContainsAny("keywords", listOf(raw, lower))
+            .limit(10)
             .get()
             .addOnSuccessListener { res ->
-                val food = res.documents.firstOrNull()?.toObject(Food::class.java)
-                if (food == null) {
+                if (res.isEmpty) {
                     Toast.makeText(requireContext(), "ไม่พบ \"$query\"", Toast.LENGTH_SHORT).show()
-                } else {
-                    addEditableCard(food)
-                    etFoodName.setText("")
+                    return@addOnSuccessListener
                 }
+
+                val foods = res.documents.mapNotNull { it.toObject(Food::class.java) }
+
+                // ถ้ามีแค่ 1 เมนู ก็เพิ่มการ์ดให้เลย
+                if (foods.size == 1) {
+                    addEditableCard(foods[0])
+                    etFoodName.setText("")
+                    return@addOnSuccessListener
+                }
+
+                // ถ้ามีหลายเมนู → โชว์ dialog ให้เลือก
+                val labels = foods.map { f ->
+                    f.name.ifBlank { f.name_en ?: "" }
+                }.toTypedArray()
+
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle("เลือกเมนูอาหาร")
+                    .setItems(labels) { _, which ->
+                        addEditableCard(foods[which])
+                        etFoodName.setText("")
+                    }
+                    .setNegativeButton("ยกเลิก", null)
+                    .show()
             }
             .addOnFailureListener { e ->
                 Toast.makeText(requireContext(), "ค้นหาล้มเหลว: ${e.message}", Toast.LENGTH_LONG).show()
             }
     }
+
+
+    // ---------- โหลดรายการเก่าของมื้อนี้ ----------
+
     private fun loadExistingMealsForThisMeal() {
         val uid = Firebase.auth.currentUser?.uid ?: return
         val db = Firebase.firestore
 
-        // ล้าง list ก่อน กันซ้อน
         listMeals.removeAllViews()
 
         db.collection("users").document(uid)
@@ -202,52 +281,47 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
             }
     }
 
+    // ---------- การ์ดแบบ editable ตอนเพิ่มใหม่ ----------
 
-    // ---------- Add card ----------
     private fun addEditableCard(food: Food) {
         val card = layoutInflater.inflate(R.layout.item_meal_card, listMeals, false)
 
         val ivIcon   = card.findViewById<ShapeableImageView>(R.id.ivFoodIcon)
-        val tvName    = card.findViewById<TextView>(R.id.tvFoodName)
-        val tvCal     = card.findViewById<TextView>(R.id.tvCal)
-        val tvProtein = card.findViewById<TextView>(R.id.tvProtein)
-        val tvCarb    = card.findViewById<TextView>(R.id.tvCarb)
-        val tvFat     = card.findViewById<TextView>(R.id.tvFat)
-        val tvPortion = card.findViewById<TextView>(R.id.tvPortion)
-        val btnMinus  = card.findViewById<ImageButton>(R.id.btnMinus)
-        val btnPlus   = card.findViewById<ImageButton>(R.id.btnPlus)
-        val btnCancel = card.findViewById<Button>(R.id.btnCancel)
-        val btnConfirm= card.findViewById<Button>(R.id.btnConfirm)
-        val btnDelete = card.findViewById<ImageButton>(R.id.btnDelete)
-        btnDelete.visibility = View.GONE
+        val tvName   = card.findViewById<TextView>(R.id.tvFoodName)
+        val tvCal    = card.findViewById<TextView>(R.id.tvCal)
+        val tvProtein= card.findViewById<TextView>(R.id.tvProtein)
+        val tvCarb   = card.findViewById<TextView>(R.id.tvCarb)
+        val tvFat    = card.findViewById<TextView>(R.id.tvFat)
+        val tvPortion= card.findViewById<TextView>(R.id.tvPortion)
+        val btnMinus = card.findViewById<ImageButton>(R.id.btnMinus)
+        val btnPlus  = card.findViewById<ImageButton>(R.id.btnPlus)
+        val btnCancel= card.findViewById<Button>(R.id.btnCancel)
+        val btnConfirm = card.findViewById<Button>(R.id.btnConfirm)
+        val btnDelete  = card.findViewById<ImageButton>(R.id.btnDelete)
 
-        // ชื่อ + รูป
+        btnDelete.visibility = View.GONE   // ตอนยังไม่บันทึก ยังไม่ให้ลบด้วย X
+
         tvName.text = food.name.ifBlank { food.name_en ?: "" }
         if (!food.imageUrl.isNullOrBlank()) {
-            ivIcon.load(food.imageUrl) {
-                crossfade(true)
-            }
+            ivIcon.load(food.imageUrl) { crossfade(true) }
         }
 
-        // state
         var qty = 1
-        // ใช้ key แรกใน portions เป็นค่า default
         val portionKeyDefault = food.portions.keys.firstOrNull() ?: "100g"
         var portionKey = portionKeyDefault
+
         fun refresh() {
             val n = calcForPortion(food, portionKey, qty)
-            tvCal.text     = "${n.kcal.toInt()}"
+            tvCal.text     = n.kcal.toInt().toString()
             tvProtein.text = String.format("%.1f", n.protein)
             tvCarb.text    = String.format("%.1f", n.carbs)
             tvFat.text     = String.format("%.1f", n.fat)
-            //  แก้ตรงนี้: ใช้ชื่อ portionKey จริง
-            tvPortion.text =                                                                "$qty $portionKey"
+            tvPortion.text = "$qty $portionKey"
         }
         refresh()
 
         btnMinus.setOnClickListener { if (qty > 1) { qty--; refresh() } }
         btnPlus.setOnClickListener  { qty++; refresh() }
-
         btnCancel.setOnClickListener { listMeals.removeView(card) }
 
         btnConfirm.setOnClickListener {
@@ -261,16 +335,14 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
                 nutrients = n,
                 mealType = mealType,
                 imageUrl = food.imageUrl,
-                dateKey = dateKey              // ✅ ใช้วันที่ถูกเลือกจากหน้า Home
+                dateKey = dateKey
             )
-
-
 
             saveMealToFirestore(
                 log,
                 onOk = { docId ->
                     lockCard(card)
-                    attachDeleteHandler(card, dateKey, docId)  // 👈 ผูกลบให้การ์ดนี้
+                    attachDeleteHandler(card, dateKey, docId)
                     Toast.makeText(requireContext(), "บันทึกแล้ว", Toast.LENGTH_SHORT).show()
                 },
                 onErr = {
@@ -282,16 +354,18 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
         listMeals.addView(card)
     }
 
+    // ---------- การ์ดแบบล็อก (โหลดจาก Firestore) ----------
+
     private fun addLockedCardFromLog(log: MealLog, docId: String) {
         val card = layoutInflater.inflate(R.layout.item_meal_card, listMeals, false)
 
         val ivIcon   = card.findViewById<ShapeableImageView>(R.id.ivFoodIcon)
-        val tvName    = card.findViewById<TextView>(R.id.tvFoodName)
-        val tvCal     = card.findViewById<TextView>(R.id.tvCal)
-        val tvProtein = card.findViewById<TextView>(R.id.tvProtein)
-        val tvCarb    = card.findViewById<TextView>(R.id.tvCarb)
-        val tvFat     = card.findViewById<TextView>(R.id.tvFat)
-        val tvPortion = card.findViewById<TextView>(R.id.tvPortion)
+        val tvName   = card.findViewById<TextView>(R.id.tvFoodName)
+        val tvCal    = card.findViewById<TextView>(R.id.tvCal)
+        val tvProtein= card.findViewById<TextView>(R.id.tvProtein)
+        val tvCarb   = card.findViewById<TextView>(R.id.tvCarb)
+        val tvFat    = card.findViewById<TextView>(R.id.tvFat)
+        val tvPortion= card.findViewById<TextView>(R.id.tvPortion)
 
         tvName.text = log.name
         tvCal.text = log.nutrients.kcal.toInt().toString()
@@ -300,20 +374,17 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
         tvFat.text = String.format("%.1f", log.nutrients.fat)
         tvPortion.text = "${log.qty} ${log.portionKey}"
 
-        // โหลดรูป
         if (!log.imageUrl.isNullOrBlank()) {
             ivIcon.load(log.imageUrl) { crossfade(true) }
         }
 
         lockCard(card)
-        attachDeleteHandler(card, dateKey, docId)   // ใช้ docId ที่รับมา
+        attachDeleteHandler(card, dateKey, docId)
         listMeals.addView(card)
     }
 
-
-
-
     // ---------- helpers ----------
+
     private fun calcForPortion(food: Food, portionKey: String, qty: Int = 1): Nutrients {
         val gramsPerUnit = (food.portions[portionKey] ?: 100).toDouble()
         val grams = gramsPerUnit * qty
@@ -332,10 +403,8 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
     }
 
     private fun lockCard(card: View) {
-        // ซ่อนปุ่มยกเลิก + ยืนยัน
         card.findViewById<Button>(R.id.btnCancel).visibility = View.GONE
         card.findViewById<Button>(R.id.btnConfirm).visibility = View.GONE
-        // ซ่อนปุ่ม + / -
         card.findViewById<ImageButton>(R.id.btnMinus).visibility = View.GONE
         card.findViewById<ImageButton>(R.id.btnPlus).visibility  = View.GONE
         card.alpha = 0.96f
@@ -378,9 +447,7 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
             .collection("intake").document(log.dateKey)
             .collection("items")
             .add(data)
-            .addOnSuccessListener { docRef ->
-                onOk(docRef.id)
-            }
+            .addOnSuccessListener { docRef -> onOk(docRef.id) }
             .addOnFailureListener { onErr(it) }
     }
 

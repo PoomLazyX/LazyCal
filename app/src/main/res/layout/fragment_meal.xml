@@ -386,7 +386,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         android:gravity="center_vertical">
 
-        <EditText
+        <AutoCompleteTextView
             android:id="@+id/etFoodName"
             android:layout_width="0dp"
             android:layout_height="48dp"
@@ -396,6 +396,7 @@
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
             android:imeOptions="actionSearch"
+            android:popupBackground="@drawable/my_dropdown_background"
             android:inputType="text"/>
 
         <ImageButton
