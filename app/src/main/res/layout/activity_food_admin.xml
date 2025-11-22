@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp"
+    android:background="#FAFAFA">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="เพิ่มเมนูอาหาร (Admin)"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:paddingBottom="12dp"/>
+
+        <!-- ชื่อเมนู -->
+        <EditText
+            android:id="@+id/etNameTh"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="ชื่อเมนู (ภาษาไทย)"
+            android:inputType="textPersonName"
+            android:padding="10dp"
+            android:background="@android:drawable/edit_text"/>
+
+        <EditText
+            android:id="@+id/etNameEn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="ชื่อเมนูภาษาอังกฤษ (ถ้ามี)"
+            android:inputType="textPersonName"
+            android:padding="10dp"
+            android:layout_marginTop="8dp"
+            android:background="@android:drawable/edit_text"/>
+
+        <!-- per 100g -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="สารอาหารต่อ 100 กรัม"
+            android:layout_marginTop="12dp"
+            android:textStyle="bold"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:weightSum="4"
+            android:layout_marginTop="4dp">
+
+            <EditText
+                android:id="@+id/etKcal100"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="kcal"
+                android:inputType="numberDecimal"
+                android:padding="8dp"/>
+
+            <EditText
+                android:id="@+id/etProtein100"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:hint="โปรตีน"
+                android:inputType="numberDecimal"
+                android:padding="8dp"/>
+
+            <EditText
+                android:id="@+id/etCarb100"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:hint="คาร์บ"
+                android:inputType="numberDecimal"
+                android:padding="8dp"/>
+
+            <EditText
+                android:id="@+id/etFat100"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:hint="ไขมัน"
+                android:inputType="numberDecimal"
+                android:padding="8dp"/>
+        </LinearLayout>
+
+        <!-- portion -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="หน่วยเสิร์ฟหลัก"
+            android:layout_marginTop="12dp"
+            android:textStyle="bold"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etPortionLabel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="เช่น 1 จาน / 1 ชิ้น"
+                android:inputType="text"
+                android:padding="8dp"/>
+
+            <EditText
+                android:id="@+id/etPortionGram"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:hint="น้ำหนักกรัม (เช่น 250)"
+                android:inputType="number"
+                android:padding="8dp"/>
+        </LinearLayout>
+
+        <!-- Keywords -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Keywords (คั่นด้วย , หรือ space)"
+            android:layout_marginTop="12dp"
+            android:textStyle="bold"/>
+
+        <EditText
+            android:id="@+id/etKeywords"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="เช่น อกไก่, ไก่, chicken, chicken breast"
+            android:inputType="text"
+            android:padding="8dp"/>
+
+        <!-- Image URL -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Image URL (ถ้ามี)"
+            android:layout_marginTop="12dp"
+            android:textStyle="bold"/>
+
+        <EditText
+            android:id="@+id/etImageUrl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="https://..."
+            android:inputType="textUri"
+            android:padding="8dp"/>
+
+        <!-- Buttons -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="end"
+            android:layout_marginTop="16dp">
+
+            <Button
+                android:id="@+id/btnClearFood"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ล้างฟอร์ม"/>
+
+            <Button
+                android:id="@+id/btnSaveFood"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="บันทึกเมนู"
+                android:layout_marginStart="12dp"/>
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

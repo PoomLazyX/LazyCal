@@ -9,6 +9,7 @@ import android.widget.*
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import coil.load
+import android.content.Intent
 import com.google.android.material.imageview.ShapeableImageView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.Firebase
@@ -60,6 +61,9 @@ data class MealSummary(
 
 class MealFragment : Fragment(R.layout.fragment_meal) {
 
+    private var adminTapCount = 0
+    private val adminTapRequired = 10
+
     private val mealType by lazy { arguments?.getString("mealType") ?: "breakfast" }
     private val dateKey by lazy {
         arguments?.getString("dateKey") ?: todayKey()
@@ -85,6 +89,7 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
         super.onViewCreated(view, savedInstanceState)
 
         // title ตามมื้อ
+        // title ตามมื้อ
         val tvTitle = view.findViewById<TextView>(R.id.tvMealTitle)
         tvTitle.text = when (mealType.lowercase()) {
             "breakfast" -> "มื้อเช้า"
@@ -93,6 +98,20 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
             "snack"     -> "ของว่าง"
             else        -> "Meal"
         }
+
+// 🔐 กดชื่อมื้ออาหาร 10 ครั้งเพื่อเปิดหน้า Admin
+        tvTitle.setOnClickListener {
+            adminTapCount++
+
+            if (adminTapCount == adminTapRequired) {
+                adminTapCount = 0  // รีเซ็ตไว้รอบหน้า
+                Toast.makeText(requireContext(), "🔓 Admin Mode", Toast.LENGTH_SHORT).show()
+
+                val i = Intent(requireContext(), FoodAdminActivity::class.java)
+                startActivity(i)
+            }
+        }
+
 
         // icon มื้อ
         val ivMealIcon = view.findViewById<ImageView>(R.id.ivMealIcon)
