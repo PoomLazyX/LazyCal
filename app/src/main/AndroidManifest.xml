@@ -55,13 +55,16 @@
             android:exported="false" />
         <activity
             android:name=".MealActivity"
-            android:exported="false" />
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ExerciseActivity"
             android:exported="false" />
         <activity
             android:name=".NewExerciseActivity"
             android:exported="false" />
+<!--        <activity-->
+<!--            android:name=".MealActivity"-->
+<!--            android:windowSoftInputMode="adjustResize" />-->
     </application>
 
 </manifest>

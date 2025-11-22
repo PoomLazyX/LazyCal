@@ -134,13 +134,13 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
                 } else {
                     val filtered = allKeywords
                         .filter { it.contains(input, ignoreCase = true) }
-                        .take(8) // จำกัด 8 รายการพอ
+                        .take(8)  // จำกัดไม่เกิน 8 อัน
 
                     suggestionAdapter.clear()
                     suggestionAdapter.addAll(filtered)
                     suggestionAdapter.notifyDataSetChanged()
 
-                    if (filtered.isNotEmpty()) {
+                    if (filtered.isNotEmpty() && etFoodName.hasFocus()) {
                         etFoodName.showDropDown()
                     } else {
                         etFoodName.dismissDropDown()
@@ -150,6 +150,7 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
 
             override fun afterTextChanged(s: android.text.Editable?) {}
         })
+
 
         // โหลด keyword + ชื่อเมนูมาทั้งหมดครั้งเดียว
         preloadFoodKeywords()
