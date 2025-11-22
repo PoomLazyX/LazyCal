@@ -70,7 +70,7 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
     private lateinit var listMeals: LinearLayout
 
     private lateinit var suggestionAdapter: ArrayAdapter<String>
-    private val allKeywords = mutableListOf<String>()
+    private val allKeywords = mutableListOf<String>()   // เก็บ keyword ทั้งหมดจาก Firestore
 
     companion object {
         fun newInstance(mealType: String, dateKey: String) = MealFragment().apply {
@@ -113,25 +113,48 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
         listMeals  = view.findViewById(R.id.listMeals)
 
         // ---------- ตั้งค่า auto-complete ----------
+        // ใช้ adapter ที่เริ่มจาก "ว่าง" แล้วเราคุมข้อมูลเองผ่าน clear()/addAll()
         suggestionAdapter = ArrayAdapter(
             requireContext(),
             android.R.layout.simple_dropdown_item_1line,
-            allKeywords
+            mutableListOf<String>()
         )
         etFoodName.setAdapter(suggestionAdapter)
         etFoodName.threshold = 1
-        // พิมพ์เมื่อไหร่ให้โชว์ dropdown เลย
+
+        // เวลา user พิมพ์ → filter จาก allKeywords ด้วย contains()
         etFoodName.addTextChangedListener(object : android.text.TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                if (!s.isNullOrEmpty()) {
-                    etFoodName.showDropDown()
+                val input = s?.toString()?.trim().orEmpty()
+                if (input.isEmpty()) {
+                    // ถ้าไม่ได้พิมพ์อะไร → ไม่ต้องโชว์ dropdown
+                    suggestionAdapter.clear()
+                    etFoodName.dismissDropDown()
+                } else {
+                    // filter แบบ contains + จำกัดไม่เกิน 8 รายการ
+                    val filtered = allKeywords
+                        .filter { it.contains(input, ignoreCase = true) }
+                        .take(8)
+
+                    suggestionAdapter.clear()
+                    suggestionAdapter.addAll(filtered)
+
+                    if (filtered.isNotEmpty()) {
+                        etFoodName.showDropDown()
+                    } else {
+                        etFoodName.dismissDropDown()
+                    }
                 }
             }
+
             override fun afterTextChanged(s: android.text.Editable?) {}
         })
+
         // โหลด keyword มาทั้งหมดครั้งเดียว
         preloadFoodKeywords()
+
         btnSearch.setOnClickListener {
             val q = etFoodName.text.toString().trim()
             if (q.isNotEmpty()) {
@@ -139,6 +162,7 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
                 hideKeyboard(etFoodName)
             }
         }
+
         etFoodName.setOnEditorActionListener { v, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_GO || actionId == EditorInfo.IME_ACTION_SEARCH) {
                 val q = v.text.toString().trim()
@@ -150,9 +174,10 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
             } else false
         }
 
-        // ⬅️ สำคัญ: โหลดเมนูเก่าของมื้อนี้/วันนี้ (หรือวันที่ถูกเลือกจากหน้า Home)
+        // โหลดเมนูเก่าของมื้อนี้/วันนี้ (หรือวันที่ถูกเลือกจากหน้า Home)
         loadExistingMealsForThisMeal()
     }
+
     private fun preloadFoodKeywords() {
         val db = Firebase.firestore
         db.collection("foods")
@@ -168,13 +193,13 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
                         }
                     }
                 }
-                suggestionAdapter.notifyDataSetChanged()
+                // ไม่ต้องไปยุ่งกับ suggestionAdapter ตรงนี้
+                // เพราะเราจะใช้ allKeywords เป็น source แล้ว filter ตอนพิมพ์
             }
             .addOnFailureListener {
                 // เงียบ ๆ ไปก็ได้ หรือ Toast เบา ๆ
             }
     }
-
 
     // ---------- ลบด้วยปุ่ม X ----------
 
@@ -211,9 +236,8 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
             .addOnFailureListener { done(false) }
     }
 
-    // ---------- Search + เลือกเมนูจาก dialog ----------
-
     // ---------- Firestore search ----------
+
     private fun searchAndAddCard(query: String) {
         val db = Firebase.firestore
 
@@ -221,7 +245,6 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
         val lower = raw.lowercase()        // แปลงเป็นตัวเล็กไว้เผื่อ
 
         db.collection("foods")
-            // หาได้ทั้งคำเดิมและคำตัวเล็ก (เผื่อใน keywords มีทั้งแบบใหญ่/เล็ก)
             .whereArrayContainsAny("keywords", listOf(raw, lower))
             .limit(10)
             .get()
@@ -233,14 +256,12 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
 
                 val foods = res.documents.mapNotNull { it.toObject(Food::class.java) }
 
-                // ถ้ามีแค่ 1 เมนู ก็เพิ่มการ์ดให้เลย
                 if (foods.size == 1) {
                     addEditableCard(foods[0])
                     etFoodName.setText("")
                     return@addOnSuccessListener
                 }
 
-                // ถ้ามีหลายเมนู → โชว์ dialog ให้เลือก
                 val labels = foods.map { f ->
                     f.name.ifBlank { f.name_en ?: "" }
                 }.toTypedArray()
@@ -258,7 +279,6 @@ class MealFragment : Fragment(R.layout.fragment_meal) {
                 Toast.makeText(requireContext(), "ค้นหาล้มเหลว: ${e.message}", Toast.LENGTH_LONG).show()
             }
     }
-
 
     // ---------- โหลดรายการเก่าของมื้อนี้ ----------
 
