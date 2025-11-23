@@ -281,15 +281,18 @@ class HomeActivity : AppCompatActivity() {
     // แถวสัปดาห์ด้านบน – ใช้ selectedDate เป็นตัวกลาง
     private fun setupWeekRow() {
         val startOfWeek = selectedDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY))
+        val today = LocalDate.now()
+
         val dowLabels = arrayOf(
             getString(R.string.dow_sun), getString(R.string.dow_mon), getString(R.string.dow_tue),
             getString(R.string.dow_wed), getString(R.string.dow_thu), getString(R.string.dow_fri),
             getString(R.string.dow_sat)
         )
 
-        // set label และวันที่
         for (i in 0..6) {
             val date = startOfWeek.plusDays(i.toLong())
+            val isFuture = date.isAfter(today)
+
             tvDows[i].text = dowLabels[i]
             tvDates[i].text = date.dayOfMonth.toString()
 
@@ -297,6 +300,12 @@ class HomeActivity : AppCompatActivity() {
             tvDows[i].setTextColor(getColor(R.color.textSecondary))
             tvDates[i].setTextColor(getColor(R.color.textSecondary))
             dayCells[i].background = null
+
+            // ถ้าเป็นวันอนาคต -> กดไม่ได้ + จางลง
+            dayCells[i].isEnabled = !isFuture
+            val alpha = if (isFuture) 0.3f else 1f
+            tvDows[i].alpha = alpha
+            tvDates[i].alpha = alpha
         }
 
         // highlight วันที่ที่เลือก
@@ -311,8 +320,12 @@ class HomeActivity : AppCompatActivity() {
     // กดที่ช่องวัน (อา–ส) ด้านบน
     private fun onDayCellClicked(index: Int) {
         val startOfWeek = selectedDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY))
-        // อัปเดต selectedDate เป็นวันนั้น
-        selectedDate = startOfWeek.plusDays(index.toLong())
+        val candidate = startOfWeek.plusDays(index.toLong())
+        val today = LocalDate.now()
+
+        if (candidate.isAfter(today)) return
+
+        selectedDate = candidate
         setupWeekRow()
         reloadForSelectedDate()
     }
@@ -332,6 +345,9 @@ class HomeActivity : AppCompatActivity() {
             d.monthValue - 1,
             d.dayOfMonth
         )
+
+        dialog.datePicker.maxDate = System.currentTimeMillis()
+
         dialog.show()
     }
     // โหลดข้อมูลทุกอย่างของวันที่เลือก (อาหาร, macro, น้ำ, แคลออกกำลัง)
