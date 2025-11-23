@@ -6,18 +6,19 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import android.widget.ImageButton
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
-import com.example.lazycal.databinding.ActivityPageFoodrecommendBinding // <<< 1. Import View Binding
-import com.google.android.material.chip.ChipGroup
+import com.example.lazycal.databinding.ActivityPageFoodrecommendBinding
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 
-// --- Data Class (เหมือนเดิม) ---
+// --- Data Class ---
 data class FoodItem(
     val name: String = "",
     val serving: String = "",
@@ -32,49 +33,59 @@ data class FoodItem(
 
 class page_foodrecommend : AppCompatActivity() {
 
-    // <<< 2. เปลี่ยนมาใช้ View Binding
     private lateinit var binding: ActivityPageFoodrecommendBinding
     private lateinit var foodAdapter: FoodCardAdapter
     private lateinit var db: FirebaseFirestore
     private lateinit var layoutManager: LinearLayoutManager
-
-    // (ลบตัวแปร View อื่นๆ)
+    private lateinit var snapHelper: PagerSnapHelper // ตัวช่วยให้เลื่อนแล้วหยุดกึกๆ
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // <<< 3. ตั้งค่า View Binding
         binding = ActivityPageFoodrecommendBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        // ปุ่ม Back
         binding.btnBack.setOnClickListener {
             finish()
         }
 
-        // --- Initialize Views ---
+        // Initialize Firebase
         db = FirebaseFirestore.getInstance()
 
-        // --- Initialize Adapter ---
+        // Initialize Adapter
         foodAdapter = FoodCardAdapter(emptyList())
 
-        // === ตั้งค่า RecyclerView (ใช้ binding) ===
+        // === Setup RecyclerView ===
         layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         binding.viewPagerFood.layoutManager = layoutManager
         binding.viewPagerFood.adapter = foodAdapter
-        val snapHelper = PagerSnapHelper()
+
+        // Setup SnapHelper (เพื่อให้เลื่อนทีละการ์ด)
+        snapHelper = PagerSnapHelper()
         snapHelper.attachToRecyclerView(binding.viewPagerFood)
 
-        // --- ตั้งค่า Listener ให้ ChipGroup (ใช้ binding) ---
+        // === Listener สำหรับเปลี่ยนสีจุดตอนเลื่อน ===
+        binding.viewPagerFood.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                super.onScrollStateChanged(recyclerView, newState)
+                // เมื่อหยุดเลื่อน ให้คำนวณว่าอยู่หน้าไหน
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+                    val centerView = snapHelper.findSnapView(layoutManager)
+                    val pos = centerView?.let { layoutManager.getPosition(it) } ?: 0
+                    updateDots(pos)
+                }
+            }
+        })
+
+        // Listener ChipGroup
         setupChipGroupListener()
 
-        // --- โหลดข้อมูลครั้งแรก ---
+        // โหลดข้อมูล
         loadFoodDataFromFirestore("all")
     }
 
-
     private fun setupChipGroupListener() {
-        // (ใช้ binding.chipGroupFilters)
         binding.chipGroupFilters.setOnCheckedStateChangeListener { group, checkedIds ->
-
             val filterKey = if (checkedIds.isEmpty()) {
                 "all"
             } else {
@@ -93,7 +104,6 @@ class page_foodrecommend : AppCompatActivity() {
     }
 
     private fun loadFoodDataFromFirestore(filterKey: String) {
-        // (โค้ด Query เหมือนเดิม)
         val queryBase: Query = db.collection("food_recommend")
         val finalQuery = if (filterKey == "all") {
             queryBase
@@ -105,7 +115,6 @@ class page_foodrecommend : AppCompatActivity() {
             .addOnSuccessListener { querySnapshot ->
                 val tempList = mutableListOf<FoodItem>()
                 for (document in querySnapshot.documents) {
-                    // (ใช้ Data Class ของคุณ)
                     val foodItem = document.toObject(FoodItem::class.java)
                     if(foodItem != null) {
                         tempList.add(foodItem)
@@ -115,23 +124,54 @@ class page_foodrecommend : AppCompatActivity() {
                 foodAdapter.updateData(tempList)
                 Log.d("FirestoreDebug", "Successfully loaded ${tempList.size} items.")
 
-                if (tempList.isEmpty()) {
-                    Log.w("FirestoreDebug", "Query successful, but no items found for filter: $filterKey")
-                }
+                // *** สร้างจุดตามจำนวนข้อมูลที่โหลดมาได้ ***
+                setupDots(tempList.size)
             }
             .addOnFailureListener { e ->
                 Log.e("FirestoreDebug", "Error loading data: ", e)
             }
     }
 
+    // === ฟังก์ชันสร้างจุด (Dots) ===
+    private fun setupDots(count: Int) {
+        binding.layoutDots.removeAllViews() // ล้างจุดเก่าออกก่อน
+        if (count <= 1) return // ถ้ามีแค่ 1 หน้า ไม่ต้องโชว์จุด
 
-    // <<< ⭐️ 4. แก้ไข Adapter ให้ใช้ String Resource ⭐️ >>>
+        val dots = arrayOfNulls<ImageView>(count)
+        val params = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            setMargins(10, 0, 10, 0) // ระยะห่างระหว่างจุด
+        }
+
+        for (i in 0 until count) {
+            dots[i] = ImageView(this)
+            // ใช้รูปวงกลมที่เราสร้างใน bg_dot_selector.xml
+            dots[i]?.setImageDrawable(ContextCompat.getDrawable(this, R.drawable.bg_dot_selector))
+            // จุดแรกให้เป็นสีเขียว (Selected)
+            dots[i]?.isSelected = (i == 0)
+            binding.layoutDots.addView(dots[i], params)
+        }
+    }
+
+    // === ฟังก์ชันอัปเดตสีจุดเมื่อเลื่อน ===
+    private fun updateDots(position: Int) {
+        val count = binding.layoutDots.childCount
+        if (position >= count || position < 0) return
+
+        for (i in 0 until count) {
+            val dot = binding.layoutDots.getChildAt(i)
+            // ถ้า Index ตรงกับหน้าปัจจุบัน ให้เป็น true (สีเขียว), ถ้าไม่ตรงเป็น false (สีเทา)
+            dot.isSelected = (i == position)
+        }
+    }
+
+    // --- Adapter (เหมือนเดิม) ---
     class FoodCardAdapter(private var foodList: List<FoodItem>) :
         RecyclerView.Adapter<FoodCardAdapter.FoodViewHolder>() {
 
         class FoodViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-            // (ตรวจสอบ ID ให้ตรงกับ item_food_card.xml)
-            // (ผมเดา ID จากโค้ดเก่าของคุณ ถ้าไม่ตรงให้แก้ตาม layout item_food_card.xml)
             val tvFoodName: TextView = itemView.findViewById(R.id.tvFoodName)
             val tvServingSize: TextView = itemView.findViewById(R.id.tvServingSize)
             val btnCalories: Button = itemView.findViewById(R.id.btnCalories)
@@ -144,34 +184,27 @@ class page_foodrecommend : AppCompatActivity() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FoodViewHolder {
             val view = LayoutInflater.from(parent.context)
-                .inflate(R.layout.item_food_card, parent, false) // (ต้องมี layout นี้)
+                .inflate(R.layout.item_food_card, parent, false)
             return FoodViewHolder(view)
         }
 
         override fun onBindViewHolder(holder: FoodViewHolder, position: Int) {
             val food = foodList[position]
-            val context = holder.itemView.context // (ดึง Context)
 
-            // (ดึง String Resource)
-            val unitKcal = context.getString(R.string.food_card_kcal_unit)
-            val unitG = context.getString(R.string.food_card_gram_unit)
-            val unitMg = context.getString(R.string.food_card_mg_unit)
+            // ใช้ Hardcode เพื่อให้ Run ผ่านแน่นอน
+            val unitKcal = "kcal"
+            val unitG = "g."
+            val unitMg = "mg."
 
-            val labelFat = context.getString(R.string.food_card_fat)
-            val labelProtein = context.getString(R.string.food_card_protein)
-            val labelFiber = context.getString(R.string.food_card_fiber)
-            val labelSugar = context.getString(R.string.food_card_sugar)
-            val labelCarbs = context.getString(R.string.food_card_carbs)
-
-            // (ตั้งค่า View โดยใช้ String Resource)
             holder.tvFoodName.text = food.name
             holder.tvServingSize.text = food.serving
             holder.btnCalories.text = "${food.kcal} $unitKcal"
-            holder.tvFat.text = "$labelFat ${food.fat} $unitG"
-            holder.tvProtein.text = "$labelProtein ${food.protein} $unitG"
-            holder.tvFiber.text = "$labelFiber ${food.fiber} $unitMg"
-            holder.tvSugar.text = "$labelSugar ${food.sugar} $unitG"
-            holder.tvCarbs.text = "$labelCarbs ${food.carbs} $unitG"
+
+            holder.tvFat.text = "ไขมัน ${food.fat} $unitG"
+            holder.tvProtein.text = "โปรตีน ${food.protein} $unitG"
+            holder.tvFiber.text = "ใยอาหาร ${food.fiber} $unitMg"
+            holder.tvSugar.text = "น้ำตาล ${food.sugar} $unitG"
+            holder.tvCarbs.text = "คาร์บ ${food.carbs} $unitG"
         }
 
         override fun getItemCount(): Int {

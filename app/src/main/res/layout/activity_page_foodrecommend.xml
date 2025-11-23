@@ -6,11 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#FFFFFF"
-        tools:context=".page_foodrecommend">
-
-        <!-- Close Button - Tint changed to soft gray for modern look -->
-
-    <!-- Title - Increased top margin and used a darker text color for emphasis -->
+    tools:context=".page_foodrecommend">
 
     <ImageButton
         android:id="@+id/btnBack"
@@ -25,132 +21,120 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
-            android:id="@+id/tvTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="25dp"
-            android:text="แนะนำอาหาร"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:textColor="@color/black"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+        android:id="@+id/tvTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="25dp"
+        android:text="แนะนำอาหาร"
+        android:textColor="@color/black"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
-        <!-- Food Content Area (RecyclerView) - Added horizontal padding/margin for content inside -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/viewPagerFood"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:clipToPadding="false"
         android:layout_marginTop="30dp"
+        android:clipToPadding="false"
+        android:paddingStart="40dp"
+        android:paddingEnd="40dp"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="1.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tvTitle" />
 
-        <!-- ChipGroup - Adjusted margins and constraints for better centering and flow -->
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipGroupFilters"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            app:singleSelection="true"
-            app:singleLine="false"
-            android:gravity="center"
-            android:layout_marginTop="24dp"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            app:layout_constraintTop_toBottomOf="@id/viewPagerFood"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            android:layout_margin="30dp">
-
-            <!-- Good/Positive Tags - Used a light emerald green color (#D0F0C0) -->
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipLowFat"
-                style="@style/Widget.MaterialComponents.Chip.Choice"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="4dp"
-                app:chipStrokeWidth="0dp"
-                android:backgroundTint="@color/brandGreen"
-                android:textColor="@android:color/white"
-                android:text="ไขมันต่ำ" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipHighProtein"
-                style="@style/Widget.MaterialComponents.Chip.Choice"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="4dp"
-                app:chipStrokeWidth="0dp"
-                android:backgroundTint="@color/brandGreen"
-                android:textColor="@android:color/white"
-                android:text="โปรตีนสูง" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipHighFiber"
-                style="@style/Widget.MaterialComponents.Chip.Choice"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="4dp"
-                app:chipStrokeWidth="0dp"
-                android:backgroundTint="@color/brandGreen"
-                android:textColor="@android:color/white"
-                android:text="ไฟเบอร์สูง" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipLowSugar"
-                style="@style/Widget.MaterialComponents.Chip.Choice"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="4dp"
-                app:chipStrokeWidth="0dp"
-                android:backgroundTint="@color/brandGreen"
-                android:textColor="@android:color/white"
-                android:text="น้ำตาลน้อย" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipHighCarb"
-                style="@style/Widget.MaterialComponents.Chip.Choice"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="4dp"
-                app:chipStrokeWidth="0dp"
-                android:backgroundTint="@color/brandGreen"
-                android:textColor="@android:color/white"
-                android:text="คาร์บสูง" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipLowCarb"
-                style="@style/Widget.MaterialComponents.Chip.Choice"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="4dp"
-                app:chipStrokeWidth="0dp"
-                android:backgroundTint="@color/brandGreen"
-                android:textColor="@android:color/white"
-                android:text="คาร์บต่ำ" />
-
-        </com.google.android.material.chip.ChipGroup>
-
-
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/cardFoodRec"
-        android:layout_width="0dp"
+    <LinearLayout
+        android:id="@+id/layoutDots"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:cardCornerRadius="12dp"
-        app:cardUseCompatPadding="true"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginTop="16dp"
+        android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/chipGroupFilters"
-        android:backgroundTint="@color/brandGreen"
-        android:layout_marginLeft="40dp"
-        android:layout_marginRight="40dp"
-        android:layout_marginTop="100dp">
+        app:layout_constraintTop_toBottomOf="@id/viewPagerFood" />
 
-    </com.google.android.material.card.MaterialCardView>
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/chipGroupFilters"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_margin="30dp"
+        android:layout_marginTop="24dp"
+        android:gravity="center"
+        android:paddingStart="35dp"
+        android:paddingEnd="16dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/layoutDots"
+        app:singleLine="false"
+        app:singleSelection="true">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipLowFat"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="4dp"
+            android:backgroundTint="#4CAF50"
+            android:text="ไขมันต่ำ"
+            android:textColor="@android:color/white"
+            app:chipStrokeWidth="0dp"/>
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipHighProtein"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="4dp"
+            android:backgroundTint="#4CAF50"
+            android:text="โปรตีนสูง"
+            android:textColor="@android:color/white"
+            app:chipStrokeWidth="0dp" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipHighFiber"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="4dp"
+            android:backgroundTint="#4CAF50"
+            android:text="ไฟเบอร์สูง"
+            android:textColor="@android:color/white"
+            app:chipStrokeWidth="0dp" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipLowSugar"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="4dp"
+            android:backgroundTint="#4CAF50"
+            android:text="น้ำตาลน้อย"
+            android:textColor="@android:color/white"
+            app:chipStrokeWidth="0dp" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipHighCarb"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="4dp"
+            android:backgroundTint="#4CAF50"
+            android:text="คาร์บสูง"
+            android:textColor="@android:color/white"
+            app:chipStrokeWidth="0dp" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipLowCarb"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="4dp"
+            android:backgroundTint="#4CAF50"
+            android:text="คาร์บต่ำ"
+            android:textColor="@android:color/white"
+            app:chipStrokeWidth="0dp" />
+    </com.google.android.material.chip.ChipGroup>
+
 </androidx.constraintlayout.widget.ConstraintLayout>
