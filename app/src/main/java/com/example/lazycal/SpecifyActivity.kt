@@ -208,7 +208,8 @@ class SpecifyActivity : AppCompatActivity() {
             "bmr" to bmr,
             "tdee" to tdee,
             "eatingGoal" to eatingGoal,
-            "updatedAt" to com.google.firebase.Timestamp.now()
+            "updatedAt" to com.google.firebase.Timestamp.now(),
+            "profileCompleted" to true
         )
 
         Firebase.firestore.collection("users")
