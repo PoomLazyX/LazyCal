@@ -318,23 +318,46 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textSize="12dp"
+                            android:text="@string/home_unit"
+                            android:textColor="@color/textSecondary"
+                            android:textSize="12dp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
                             android:text="@string/home_food"
-                            android:textColor="@color/textSecondary" />
+                            android:textColor="@color/textSecondary"
+                            android:textSize="12dp" />
                     </LinearLayout>
 
                     <!-- Gauge center -->
-                    <com.example.lazycal.CalGaugeView
-                        android:id="@+id/calGauge"
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="2"
-                        app:gaugeBgColor="#DDDDDD"
-                        app:gaugeMax="2300"
-                        app:gaugeProgressColor="@color/brandGreen"
-                        app:gaugeStrokeWidth="16dp"
-                        app:gaugeTextColor="@color/textPrimary"
-                        app:gaugeValue="0" />
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <com.example.lazycal.CalGaugeView
+                            android:id="@+id/calGauge"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:gaugeBgColor="#DDDDDD"
+                            app:gaugeMax="2300"
+                            app:gaugeProgressColor="@color/brandGreen"
+                            app:gaugeStrokeWidth="16dp"
+                            app:gaugeTextColor="@color/textPrimary"
+                            app:gaugeValue="0" />
+
+                        <!-- NEW: unit text -->
+                        <TextView
+                            android:id="@+id/tvGaugeUnit"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="@string/home_unit"
+                            android:textColor="@color/textSecondary"
+                            android:textSize="14sp"/>
+                    </LinearLayout>
 
                     <!-- Exercise column -->
                     <LinearLayout
@@ -355,6 +378,12 @@
                             android:text="0"
                             android:textColor="@color/textPrimary"
                             android:textStyle="bold" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textSize="12dp"
+                            android:text="@string/home_unit"
+                            android:textColor="@color/textSecondary" />
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"

@@ -380,17 +380,35 @@ class HomeActivity : AppCompatActivity() {
 
     // <<< ⭐️ แก้ไข: ใช้ Format string (%1$d/%2$dg) ⭐️ >>>
     private fun updateMacrosUI() {
-        val carbsPct   = if (carbsGoal > 0) (carbsG * 100 / carbsGoal).coerceIn(0, 100) else 0
-        val fatPct     = if (fatGoal > 0)   (fatG   * 100 / fatGoal).coerceIn(0, 100) else 0
-        val proteinPct = if (proteinGoal > 0) (proteinG * 100 / proteinGoal).coerceIn(0, 100) else 0
+        // คิดเปอร์เซ็นต์ (เก็บ raw ไว้ดูว่าเกิน 100% รึยัง)
+        val carbsPctRaw   = if (carbsGoal > 0) (carbsG * 100 / carbsGoal) else 0
+        val fatPctRaw     = if (fatGoal > 0)   (fatG   * 100 / fatGoal)   else 0
+        val proteinPctRaw = if (proteinGoal > 0) (proteinG * 100 / proteinGoal) else 0
+
+        val carbsPct   = carbsPctRaw.coerceIn(0, 100)
+        val fatPct     = fatPctRaw.coerceIn(0, 100)
+        val proteinPct = proteinPctRaw.coerceIn(0, 100)
 
         binding.progCarbs.setProgressCompat(carbsPct, true)
         binding.progFat.setProgressCompat(fatPct, true)
         binding.progProtein.setProgressCompat(proteinPct, true)
 
+        // ตั้งค่า label ด้านล่าง
         binding.tvCarbGrams.text = getString(R.string.home_macro_grams, carbsG, carbsGoal)
         binding.tvFatGrams.text = getString(R.string.home_macro_grams, fatG, fatGoal)
         binding.tvProteinGrams.text = getString(R.string.home_macro_grams, proteinG, proteinGoal)
+
+        // เปลี่ยนสีเขียว/แดง ตามว่า "ถึงหรือเกินเป้า" หรือยัง
+        val green = ContextCompat.getColor(this, R.color.brandGreen)
+        val red   = ContextCompat.getColor(this, R.color.macroOver)
+
+        val carbOver    = carbsG   >= carbsGoal
+        val fatOver     = fatG     >= fatGoal
+        val proteinOver = proteinG >= proteinGoal
+
+        binding.progCarbs.setIndicatorColor(if (carbOver) red else green)
+        binding.progFat.setIndicatorColor(if (fatOver) red else green)
+        binding.progProtein.setIndicatorColor(if (proteinOver) red else green)
     }
 
     // (addCarbs, addFat, addProtein, setMacroGoals - เหมือนเดิม)

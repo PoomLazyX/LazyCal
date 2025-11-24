@@ -13,4 +13,5 @@
     <color name="textTertiary">#9E9E9E</color>
     <color name="dotInactive">#D6E8DE</color>
     <color name="dotActive">#2EAF6F</color>
+    <color name="macroOver">#FF5252</color>
 </resources>

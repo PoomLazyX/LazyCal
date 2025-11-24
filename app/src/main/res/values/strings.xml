@@ -92,6 +92,7 @@
     <string name="dow_thu">พฤ.</string>
     <string name="dow_fri">ศ.</string>
     <string name="dow_sat">ส.</string>
+    <string name="home_unit">kcal</string>
     <string name="home_food">อาหาร</string>
     <string name="home_exercise">ออกกำลังกาย</string>
     <string name="home_carbs">คาร์บ</string>
